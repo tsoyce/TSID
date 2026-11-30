@@ -184,11 +184,22 @@ final class OrgsController extends AdminBase
     public function access(string $id): never
     {
         $org = $this->org($id, 'orgs.write');
+        /* v5.6.1: в списке — только роли, которые можно выдать хоть в одном
+           портале. Role::all() показывал и суперадмина: пункт, который
+           выдавал бы роль на всю систему. Совпадение с выбранным порталом
+           сверяет действие grant_client. */
+        $allClients = Client::all();
+        $grantable = [];
+        foreach ($allClients as $c) {
+            foreach (\App\Core\RoleOffer::inScope(\App\Core\Scope::client((int)$c['id'])) as $r) {
+                $grantable[(int)$r['id']] = $r;
+            }
+        }
         org_page($org, 'access', 'admin/org/access', [
             'pageTitle' => t('Доступы — :name', ['name' => $org['name']]),
             'clients' => Org::clients((int)$org['id']),
-            'allClients' => Client::all(),
-            'allRoles' => Role::all(),
+            'allClients' => $allClients,
+            'allRoles' => array_values($grantable),
         ], '', $this->counts((int)$org['id']));
     }
 
@@ -370,7 +381,16 @@ final class OrgsController extends AdminBase
             case 'grant_client':
                 $client = Client::find((int)($_POST['client_id'] ?? 0));
                 if (!$client) break;
-                Org::grantClient($orgId, (int)$client['id'], (int)($_POST['role_id'] ?? 0) ?: null, (int)Auth::id());
+                /* v5.6.1: роль из формы сверяется с порталом. Без этого подменой
+                   поля сюда вставала любая роль, вплоть до суперадмина, и
+                   admin поднимал людей выше себя. */
+                $grantRole = (int)($_POST['role_id'] ?? 0) ?: null;
+                if ($grantRole !== null
+                    && !\App\Core\RoleOffer::allows(\App\Core\Scope::client((int)$client['id']), $grantRole)) {
+                    Flash::error(t('Эту роль нельзя выдать в этом портале.'));
+                    break;
+                }
+                Org::grantClient($orgId, (int)$client['id'], $grantRole, (int)Auth::id());
                 Audit::log('admin.org.client_grant', ['org' => $orgId, 'client' => (int)$client['id'],
                     'meta' => ['org' => $org['slug']]]);
                 Flash::success(t('Доступ к «:portal» выдан всей организации.', ['portal' => $client['name']]));
