@@ -29,8 +29,15 @@ final class Access
         $viaOrg = Org::accessVia($userId, (int)$client['id']);
         if ($viaOrg !== false) {
             self::grant($userId, (int)$client['id'], null, 'active');
-            if ($viaOrg['role_id'] !== null) {
-                Role::assign($userId, (int)$viaOrg['role_id'], null);
+            /* v5.6.1: роль — только в области этого портала и только из тех, что
+               там можно выдать. Role::assign() клал общую роль на всю систему:
+               «доступ организации к порталу с ролью Редактор» делал каждого её
+               участника редактором везде. Проверка здесь, а не только в форме:
+               живут строки, записанные до починки. */
+            $scope = \App\Core\Scope::client((int)$client['id']);
+            if ($viaOrg['role_id'] !== null
+                && \App\Core\RoleOffer::allows($scope, (int)$viaOrg['role_id'])) {
+                Role::assignScoped($userId, (int)$viaOrg['role_id'], $scope, null);
             }
             \App\Core\Audit::log('access.granted', ['on' => $userId, 'client' => (int)$client['id'],
                 'meta' => ['via' => 'org', 'org' => $viaOrg['slug']]]);

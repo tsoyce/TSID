@@ -251,6 +251,7 @@ return [
     'Эту роль в этом сервисе выдать нельзя: он её не знает.' => 'This role cannot be granted in this service: it does not know it.',
     'Эту роль нельзя выдать на всю систему: её место — в области сервиса или организации.' => 'This role cannot be granted system-wide: it belongs to a service or an organisation.',
     'Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.' => 'This role cannot be granted to an organisation: it belongs to the system or to a single service.',
+    'Эту роль нельзя выдать в этом портале.' => 'This role cannot be granted in this service.',
     'Сразу к содержимому' => 'Skip to content',
     /* Выдача роли из строки человека в разделе «Пользователи» портала. */
     'Роли в сервисе' => 'Roles here',
