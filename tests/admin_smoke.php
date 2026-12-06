@@ -3741,7 +3741,8 @@ foreach ($railLinks as $href) {
     [$st] = http('GET', SSO . $href);
     if ($st !== 200) $railBad[] = $href . ' → ' . $st;
 }
-ok(count($railLinks) >= 6 && $railBad === [],
+/* v5.8: раздел «Доступы» убран — разделов пять. */
+ok(count($railLinks) >= 5 && $railBad === [],
     'каждый раздел организации открывается по своему адресу (' . count($railLinks) . ')',
     implode('; ', $railBad));
 
@@ -3807,15 +3808,15 @@ $joined = (string)\App\Core\DB::val('SELECT created_at FROM {org_members} WHERE 
     [$orgId, $member]);
 http('POST', SSO . "/admin/orgs/$orgId/action",
     ['_csrf' => $csrf, 'action' => 'set_role', 'user_id' => $member, 'role' => 'admin']);
-$row = \App\Core\DB::row('SELECT role, created_at FROM {org_members} WHERE org_id = ? AND user_id = ?',
+$row = \App\Core\DB::row('SELECT created_at FROM {org_members} WHERE org_id = ? AND user_id = ?',
     [$orgId, $member]);
-ok($row['role'] === 'admin', 'роль участника меняется');
+/* v5.8: полномочие — в выдачах, колонку role больше не пишем. */
+ok(\App\Models\Org::roleOf($orgId, $member) === 'admin', 'роль участника меняется');
 ok((string)$row['created_at'] === $joined, 'дата добавления при смене роли сохраняется');
 
 http('POST', SSO . "/admin/orgs/$orgId/action",
     ['_csrf' => $csrf, 'action' => 'set_role', 'user_id' => $member, 'role' => 'выдуманная']);
-ok(\App\Core\DB::val('SELECT role FROM {org_members} WHERE org_id = ? AND user_id = ?',
-    [$orgId, $member]) === 'admin', 'несуществующая роль не применяется');
+ok(\App\Models\Org::roleOf($orgId, $member) === 'admin', 'несуществующая роль не применяется');
 
 /* Выключение — единственное действие, которое раньше не попадало в аудит. */
 http('POST', SSO . "/admin/orgs/$orgId/action", ['_csrf' => $csrf, 'action' => 'toggle']);
