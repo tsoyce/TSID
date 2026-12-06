@@ -54,14 +54,20 @@ final class RoleCatalog
             'desc' => 'Полный доступ: ключи подписи, системный раздел, вход от имени.',
             'perms' => ['*'],
         ],
+        /* v5.7: 50, а не 90. Число уезжает порталам, а порталы читают его как
+           «насколько главный»: bank.tsoy.in при 70+ открывал аудитору админку,
+           хотя роль — только чтение. Ступень того, кто смотрит, — Наблюдатель. */
         'auditor' => [
-            'level' => 90, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
+            'level' => 50, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
             'title' => 'Аудитор',
             'desc' => 'Видит всё, не меняет ничего: журнал, сессии, настройки — только чтение.',
             'perms' => ['logs.read', 'settings.read', 'users.read', 'clients.read', 'orgs.read', 'roles.read'],
         ],
+        /* v5.7: 90 — «Админ SSO» лестницы. На 70 он стоял вровень с админом
+           портала и по правилу «выдаёшь только ниже себя» не мог бы назначить
+           ни админа портала, ни владельца организации. */
         'admin' => [
-            'level' => 70, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
+            'level' => 90, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
             'title' => 'Администратор',
             'desc' => 'Люди, сервисы, организации, настройки. Без ключей и без системного раздела.',
             'perms' => ['users.read', 'users.write', 'users.delete', 'clients.read', 'clients.write',

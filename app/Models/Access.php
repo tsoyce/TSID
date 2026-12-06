@@ -35,8 +35,11 @@ final class Access
                участника редактором везде. Проверка здесь, а не только в форме:
                живут строки, записанные до починки. */
             $scope = \App\Core\Scope::client((int)$client['id']);
-            if ($viaOrg['role_id'] !== null
-                && \App\Core\RoleOffer::allows($scope, (int)$viaOrg['role_id'])) {
+            /* v5.7: и не выше потолка этажа портала. */
+            $viaRole = $viaOrg['role_id'] !== null ? Role::find((int)$viaOrg['role_id']) : null;
+            if ($viaRole !== null
+                && \App\Core\RoleOffer::allows($scope, (int)$viaOrg['role_id'])
+                && (int)$viaRole['access_level'] <= \App\Core\Ladder::ceiling($scope)) {
                 Role::assignScoped($userId, (int)$viaOrg['role_id'], $scope, null);
             }
             \App\Core\Audit::log('access.granted', ['on' => $userId, 'client' => (int)$client['id'],

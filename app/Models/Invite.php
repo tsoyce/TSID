@@ -58,8 +58,13 @@ final class Invite
                Проверка и здесь, а не только при создании: живут инвайты,
                созданные до починки. */
             $scope = \App\Core\Scope::client((int)$invite['client_id']);
-            if ($invite['role_id'] !== null
-                && \App\Core\RoleOffer::allows($scope, (int)$invite['role_id'])) {
+            /* v5.7: и по лестнице — ниже ступени создателя на момент приёма.
+               Разжалованный админ портала не раздаёт роли старыми ссылками. */
+            $role = $invite['role_id'] !== null ? Role::find((int)$invite['role_id']) : null;
+            if ($role !== null
+                && \App\Core\RoleOffer::allows($scope, (int)$invite['role_id'])
+                && ($invite['created_by'] === null
+                    || \App\Core\Ladder::mayGrant((int)$invite['created_by'], $role, $scope) === null)) {
                 Role::assignScoped($userId, (int)$invite['role_id'], $scope,
                     $invite['created_by'] !== null ? (int)$invite['created_by'] : null);
             }

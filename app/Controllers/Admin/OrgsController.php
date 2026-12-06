@@ -256,6 +256,22 @@ final class OrgsController extends AdminBase
         redirect('/admin/orgs/' . $org['id'] . '/danger');
     }
 
+    /**
+     * Можно ли выдать (или снять) полномочие организации — по лестнице (v5.7).
+     *
+     * Участник — без роли, его выдать может любой, кто сюда допущен. Владелец
+     * и админ организации — роли со своим уровнем: админ SSO на 70 делал
+     * владельцем организации (80) любого, в том числе себя.
+     */
+    private static function orgRoleRefusal(int $orgId, string $role): ?string
+    {
+        $slug = ['owner' => 'org_owner', 'admin' => 'org_admin'][$role] ?? null;
+        if ($slug === null) return null;
+        $r = Role::findBySlug($slug, null)
+            ?? ['access_level' => \App\Core\RoleCatalog::ROLES[$slug]['level'] ?? 0];
+        return \App\Core\Ladder::mayGrant((int)Auth::id(), $r, \App\Core\Scope::org($orgId));
+    }
+
     public function action(string $id): never
     {
         $this->requireGlobalAdmin();
@@ -327,6 +343,10 @@ final class OrgsController extends AdminBase
                     Flash::error(t('Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.'));
                     break;
                 }
+                if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, \App\Core\Scope::org($orgId))) !== null) {
+                    Flash::error($why);
+                    break;
+                }
                 /* Роль на организацию — участнику (v4.69). Её выдают теперь и
                    человеку из сервиса организации прямо в общем списке — он при
                    этом становится участником: роль без членства не видна ни в
@@ -344,6 +364,13 @@ final class OrgsController extends AdminBase
             case 'role_revoke':
                 $uid = (int)($_POST['user_id'] ?? 0);
                 $rid = (int)($_POST['role_id'] ?? 0);
+                /* v5.7: снять — то же, что выдать: равного не разжалуешь. */
+                $role = Role::find($rid);
+                if ($role && $uid !== (int)Auth::id()
+                    && ($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, \App\Core\Scope::org($orgId))) !== null) {
+                    Flash::error($why);
+                    break;
+                }
                 Role::revokeScoped($uid, $rid, \App\Core\Scope::org($orgId));
                 Audit::log('admin.org.role_revoke', ['org' => $orgId, 'on' => $uid,
                     'meta' => ['role_id' => $rid]]);
@@ -365,6 +392,10 @@ final class OrgsController extends AdminBase
                     Flash::error('Пользователь с такой почтой или логином не найден. Сначала пригласите его в систему.');
                     break;
                 }
+                if (($why = self::orgRoleRefusal($orgId, (string)($_POST['role'] ?? 'member'))) !== null) {
+                    Flash::error($why);
+                    break;
+                }
                 Org::addMember($orgId, (int)$user['id'], (string)($_POST['role'] ?? 'member'), (int)Auth::id());
                 Audit::log('admin.org.member_add', ['org' => $orgId, 'on' => (int)$user['id'], 'org' => (int)$org['id'], 'meta' => ['org' => $org['slug']]]);
                 Flash::success(t(':name добавлен в организацию.', ['name' => user_name($user)]));
@@ -372,6 +403,13 @@ final class OrgsController extends AdminBase
 
             case 'member_remove':
             case 'remove_member':
+                /* v5.7: убрать из состава — снять его полномочие тоже. */
+                $was = Org::roleOf($orgId, (int)($_POST['user_id'] ?? 0));
+                if ((int)($_POST['user_id'] ?? 0) !== (int)Auth::id()
+                    && ($why = self::orgRoleRefusal($orgId, $was)) !== null) {
+                    Flash::error($why);
+                    break;
+                }
                 Org::removeMember($orgId, (int)($_POST['user_id'] ?? 0));
                 Audit::log('admin.org.member_remove', ['org' => $orgId, 'on' => (int)($_POST['user_id'] ?? 0),
                     'meta' => ['org' => $org['slug']]]);
@@ -388,6 +426,11 @@ final class OrgsController extends AdminBase
                 if ($grantRole !== null
                     && !\App\Core\RoleOffer::allows(\App\Core\Scope::client((int)$client['id']), $grantRole)) {
                     Flash::error(t('Эту роль нельзя выдать в этом портале.'));
+                    break;
+                }
+                if ($grantRole !== null && ($why = \App\Core\Ladder::mayGrant((int)Auth::id(),
+                        Role::find($grantRole) ?? [], \App\Core\Scope::client((int)$client['id']))) !== null) {
+                    Flash::error($why);
                     break;
                 }
                 Org::grantClient($orgId, (int)$client['id'], $grantRole, (int)Auth::id());
@@ -437,6 +480,12 @@ final class OrgsController extends AdminBase
                 $role = (string)($_POST['role'] ?? '');
                 if (!isset(Org::ROLES[$role])) {
                     Flash::error('Такой роли в организации нет.');
+                    break;
+                }
+                /* v5.7: и новое полномочие, и прежнее — ниже ступени выдающего. */
+                if (($why = self::orgRoleRefusal($orgId, $role)
+                        ?? ($userId !== (int)Auth::id() ? self::orgRoleRefusal($orgId, Org::roleOf($orgId, $userId)) : null)) !== null) {
+                    Flash::error($why);
                     break;
                 }
                 if (!Org::setRole($orgId, $userId, $role)) {

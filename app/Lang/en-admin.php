@@ -252,6 +252,11 @@ return [
     'Эту роль нельзя выдать на всю систему: её место — в области сервиса или организации.' => 'This role cannot be granted system-wide: it belongs to a service or an organisation.',
     'Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.' => 'This role cannot be granted to an organisation: it belongs to the system or to a single service.',
     'Эту роль нельзя выдать в этом портале.' => 'This role cannot be granted in this service.',
+    /* v5.7: лестница ролей. */
+    'Админ SSO' => 'SSO admin',
+    'Выдать можно только роль ниже своей: ваш уровень здесь :n.' => 'You can only grant a role below your own: your level here is :n.',
+    'Выше потолка: здесь можно выдать не выше уровня :n.' => 'Above the ceiling: nothing above level :n can be granted here.',
+    'Этого человека может менять только тот, кто выше его по лестнице ролей.' => 'Only someone above this person on the role ladder can change them.',
     'Сразу к содержимому' => 'Skip to content',
     /* Выдача роли из строки человека в разделе «Пользователи» портала. */
     'Роли в сервисе' => 'Roles here',

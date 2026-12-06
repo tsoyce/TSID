@@ -3517,6 +3517,77 @@ $mutations = [
         'to'    => "",
         'check' => 'tests/frame.php',
     ],
+    /* v5.7: лестница ролей — находки ревизии 06.12. */
+    [
+        'why'   => 'выдавать снова можно роль своей ступени, а не только ниже',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        if ($actorLevel < self::OWNER && $roleLevel >= $actorLevel) {',
+        'to'    => '        if ($actorLevel < self::OWNER && $roleLevel > $actorLevel) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'потолок этажа снова не держит',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        if ($roleLevel > $ceiling) {',
+        'to'    => '        if (false) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'токен без «*» снова выдаёт на ступени выпустившего',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        return $all ? $level : min($level, 90);',
+        'to'    => '        return $level;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'карточка человека снова выдаёт роль мимо лестницы',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '            $why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $where);',
+        'to'    => '            $why = null;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'карточка человека снова разжалует равного',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '                if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $scope)) !== null',
+        'to'    => '                if (($why = null) !== null',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ снова блокирует равного',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '        if (\App\Core\Ladder::mayTouch((int)Auth::id(), $targetId)) return;',
+        'to'    => '        return;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ портала снова плодит админов приглашениями',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant(',
+        'to'    => '                if (false && ($why = \App\Core\Ladder::mayGrant(',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ портала снова сам включает тихий вход',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '        $trustAdmin = \App\Core\Auth::isAdmin();',
+        'to'    => '        $trustAdmin = true;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'API снова заводит роль любого уровня',
+        'file'  => 'app/Controllers/ApiController.php',
+        'from'  => '        $this->assertLadder($level, $clientDbId !== null',
+        'to'    => '        if (false) $this->assertLadder($level, $clientDbId !== null',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'API снова выдаёт роль мимо лестницы',
+        'file'  => 'app/Controllers/ApiController.php',
+        'from'  => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'to'    => "        Role::assignScoped",
+        'check' => 'tests/ladder.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

@@ -254,6 +254,18 @@ final class UsersController extends AdminBase
         $this->personPage($user, 'actions', []);
     }
 
+    /**
+     * Трогать можно только того, кто ниже тебя (v5.7, Ladder::mayTouch).
+     *
+     * До 5.7 был защищён один суперадмин: админ блокировал, удалял и сбрасывал
+     * пароль аудитору и другим админам, то есть равным и старшим.
+     */
+    private function assertJunior(int $targetId): void
+    {
+        if (\App\Core\Ladder::mayTouch((int)Auth::id(), $targetId)) return;
+        ErrorPage::render(403, ['message' => t('Этого человека может менять только тот, кто выше его по лестнице ролей.')]);
+    }
+
     /** Правка профиля из админки (глобальные админы). */
     public function update(string $id): never
     {
@@ -261,6 +273,7 @@ final class UsersController extends AdminBase
         $this->requireGlobalAdmin();
         $user = User::find((int)$id);
         if (!$user) ErrorPage::render(404);
+        $this->assertJunior((int)$user['id']);
         User::update((int)$user['id'], [
             'last_name' => trim((string)($_POST['last_name'] ?? '')) ?: null,
             'first_name' => trim((string)($_POST['first_name'] ?? '')) ?: null,
@@ -340,6 +353,10 @@ final class UsersController extends AdminBase
         /* v5.4: и главный тоже. Влив свой аккаунт в суперадмина, admin
            приносил туда свои ключи и соцвходы — и входил суперадмином. */
         if (in_array('superadmin', User::globalRoleSlugs((int)$main['id']), true)) $this->requireSuperadmin();
+        /* v5.7: обе стороны — ниже того, кто сливает. Роли вливаемого
+           переезжают в главный, и слияние было бы выдачей мимо лестницы. */
+        $this->assertJunior((int)$main['id']);
+        $this->assertJunior((int)$dup['id']);
         try {
             $stat = \App\Core\AccountMerge::into((int)$main['id'], (int)$dup['id'], (int)Auth::id());
         } catch (\Throwable $e) {
@@ -393,6 +410,7 @@ final class UsersController extends AdminBase
             'impersonate' => 'impersonate',
         ];
         if (isset($needs[$action])) $this->requirePerm($needs[$action]);
+        $this->assertJunior((int)$user['id']);
 
         switch ($action) {
             case 'block':
@@ -654,6 +672,13 @@ final class UsersController extends AdminBase
             Flash::error('Себе доступ здесь не закрывают — это делает другой администратор.');
             redirect($back);
         }
+        /* v5.7: закрыть доступ в портале можно только тому, кто ниже тебя в
+           этом портале. Владелец организации закрывал её портал админу SSO. */
+        if (in_array($action, ['revoke', 'deny'], true)
+            && !\App\Core\Ladder::mayTouch($actorId, (int)$user['id'], \App\Core\Scope::client((int)$client['id']))) {
+            Flash::error(t('Этого человека может менять только тот, кто выше его по лестнице ролей.'));
+            redirect($back);
+        }
 
         switch ($action) {
             case 'grant':
@@ -717,6 +742,17 @@ final class UsersController extends AdminBase
             Flash::error(t('Эту роль нельзя выдать на всю систему: её место — в области сервиса или организации.'));
             redirect($back);
         }
+        /* v5.7: лестница — только ниже своей ступени и не выше потолка этажа.
+           Админ выдавал себе аудитора (90) при своих 70. */
+        if ($isGrant) {
+            $where = $role['client_id'] === null ? \App\Core\Scope::system()
+                : \App\Core\Scope::client((int)$role['client_id']);
+            $why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $where);
+            if ($why !== null) {
+                Flash::error($why);
+                redirect($back);
+            }
+        }
         if ($isGrant) {
             Role::assign((int)$user['id'], (int)$role['id'], (int)Auth::id());
             Audit::log('admin.role.assign', ['on' => (int)$user['id'],
@@ -743,8 +779,21 @@ final class UsersController extends AdminBase
                     \App\Core\Scope::CLIENT => \App\Core\Scope::client($scopeId),
                     default => \App\Core\Scope::system(),
                 };
+                /* v5.7: снять можно то же, что выдать, — равного не разжалуешь. */
+                if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $scope)) !== null
+                    && (int)$user['id'] !== (int)Auth::id()) {
+                    Flash::error($why);
+                    redirect($back);
+                }
                 Role::revokeScoped((int)$user['id'], (int)$role['id'], $scope);
             } else {
+                $where = $role['client_id'] === null ? \App\Core\Scope::system()
+                    : \App\Core\Scope::client((int)$role['client_id']);
+                if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $where)) !== null
+                    && (int)$user['id'] !== (int)Auth::id()) {
+                    Flash::error($why);
+                    redirect($back);
+                }
                 Role::revoke((int)$user['id'], (int)$role['id']);
             }
             Audit::log('admin.role.revoke', ['on' => (int)$user['id'],
