@@ -3302,13 +3302,13 @@ foreach ([
    На этой гарантии держится и интерфейс: скрипт отключает галочку «смотреть»,
    когда она проставлена автоматически, а отключённое поле не отправляется. */
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
-    ['_csrf' => $csrf, 'perms' => ['users.write'], 'access_level' => '70']);
+    ['_csrf' => $csrf, 'perms' => ['users.write'], 'access_level' => '90']);
 $p = \App\Models\Role::permissions($adminRoleId);
 ok(in_array('users.read', $p, true) && in_array('users.write', $p, true),
     'чтение области дописывается к изменению', implode(',', $p));
 
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
-    ['_csrf' => $csrf, 'perms' => ['users.read', 'выдуманное.право'], 'access_level' => '70']);
+    ['_csrf' => $csrf, 'perms' => ['users.read', 'выдуманное.право'], 'access_level' => '90']);
 ok(!in_array('выдуманное.право', \App\Models\Role::permissions($adminRoleId), true),
     'право не из каталога отбрасывается');
 
@@ -3322,8 +3322,9 @@ ok(\App\Models\Role::permissions($superRoleId) === []
 
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
     ['_csrf' => $csrf, 'perms' => ['users.read'], 'access_level' => '500']);
-ok((int)\App\Core\DB::val('SELECT access_level FROM {roles} WHERE id = ?', [$adminRoleId]) === 99,
-    'уровень выше 99 обрезается');
+/* v5.7: выше потолка системы (98) уровень не сохраняется вовсе — лестница. */
+ok((int)\App\Core\DB::val('SELECT access_level FROM {roles} WHERE id = ?', [$adminRoleId]) === 90,
+    'уровень выше потолка не сохраняется');
 
 /* Статус старше роли: заблокированному не помогают никакие права. */
 $someone = \App\Models\User::findByEmail('admin@test.local');
@@ -3334,7 +3335,7 @@ ok(\App\Core\AccessLevel::tier(60) === 'editor' && \App\Core\AccessLevel::tier(6
 ok(\App\Core\AccessLevel::of($someone) === 99, 'владелец инсталляции — 99 независимо от роли');
 
 \App\Models\Role::setPermissions($adminRoleId, \App\Core\Permission::DEFAULTS['admin']);
-\App\Models\Role::setLevel($adminRoleId, 70);
+\App\Models\Role::setLevel($adminRoleId, \App\Core\Permission::DEFAULT_LEVEL['admin']);
 
 echo "═══ Здоровье: поставка, прозвон, сводка, API ═══\n";
 /* Разбор боевой аварии: не доехал один класс соцвхода — и весь экран входа

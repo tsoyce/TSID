@@ -2170,8 +2170,8 @@ $mutations = [
     [
         'why'   => 'приглашение снова выдаёт роль без client_id на всю систему',
         'file'  => 'app/Models/Invite.php',
-        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$invite['role_id'])) {",
-        'to'    => "                && (\$scope = \\App\\Core\\Scope::system())) {",
+        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$invite['role_id'])\n",
+        'to'    => "                && (\$scope = \\App\\Core\\Scope::system())\n",
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2179,6 +2179,10 @@ $mutations = [
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => "                    && !\\App\\Core\\RoleOffer::allows(\\App\\Core\\Scope::client((int)\$client['id']), \$inviteRole)) {",
         'to'    => "                    && false) {",
+        /* v5.7: лестница отбивает суперадмина тоже — снимаем и её, иначе
+           мутация слепа по построению, а не по дефекту проверки. */
+        'from2' => '                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant(',
+        'to2'   => '                if (false && ($why = \App\Core\Ladder::mayGrant(',
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2186,6 +2190,9 @@ $mutations = [
         'file'  => 'app/Controllers/Admin/UsersController.php',
         'from'  => "                if (in_array('superadmin', User::globalRoleSlugs((int)\$user['id']), true)) \$this->requireSuperadmin();\n                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
         'to'    => "                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
+        /* v5.7: старших защищает и лестница (mayTouch) — снимаем обе. */
+        'from2' => '        if (\App\Core\Ladder::mayTouch((int)Auth::id(), $targetId)) return;',
+        'to2'   => '        return;',
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2214,6 +2221,9 @@ $mutations = [
         'file'  => 'app/Controllers/ApiController.php',
         'from'  => "if (\$role['slug'] === 'superadmin' && !in_array(ApiToken::SCOPE_ALL, \$this->token['scopes'], true)) {",
         'to'    => "if (false) {",
+        /* v5.7: и лестница токена (не выше 90 без «*») — снимаем обе. */
+        'from2' => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'to2'   => "        Role::assignScoped",
         'check' => 'tests/access_bounds.php',
     ],
     [
