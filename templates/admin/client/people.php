@@ -163,12 +163,8 @@
   <p class="hint mt-8"><?= esc($offerWhy) ?></p>
   <?php endif; ?>
 
-  <?php if ($orgs !== []): ?>
-  <p class="hint mt-8"><?= esc(t('Часть людей приходит сюда через организации, которым выдан доступ целиком — отзывать их надо там, а не поштучно.')) ?></p>
-  <?= rel_group(t('Организации с доступом'), array_map(static fn(array $o): array => [
-        'href' => '/admin/orgs/' . (int)$o['id'],
-        'label' => $o['name'],
-    ], $orgs), '') ?>
+  <?php if (!empty($owner)): ?>
+  <p class="hint mt-8"><?= esc(t('Участники организации «:org» входят сюда сами, без отдельного доступа.', ['org' => $owner['name']])) ?></p>
   <?php endif; ?>
 </div>
 

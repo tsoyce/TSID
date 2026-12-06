@@ -14,10 +14,9 @@
  *   · Admin API: roles:write не выдаёт superadmin, settings:write не пишет
  *     владельца и служебные ключи, правка логина проверяет правила;
  *   · админ портала не перезапускает события чужого портала и не сохраняет
- *     адрес сервиса вида javascript:;
- *   · доступ организации к порталу (5.6.1) выдаёт роль только в этом портале и
- *     только из допустимых там: до этого роль ложилась на всю систему, а в
- *     форму подставлялся и суперадмин.
+ *     адрес сервиса вида javascript:.
+ * (Доступ организации к порталу, проверявшийся здесь с 5.6.1, убран в 5.8 —
+ * его перевод в личные доступы проверяет tests/ladder.php.)
  *
  * Запуск: php tests/access_bounds.php  (нужен dev-сервер на :8710)
  */
@@ -109,36 +108,6 @@ try {
     \App\Models\Invite::accept(\App\Models\Invite::findUsable($token), $guest);
     ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
         [$guest, (int)$ca['id'], $a]) === 1, 'уместная роль выдаётся в области портала');
-
-    echo "\n── Доступ организации к порталу: роль только в этом портале (5.6.1) ──\n";
-    $accOrg = \App\Models\Org::create('Граница доступ ' . $stamp, null, null);
-    $orgs[] = $accOrg;
-    [, $accPage] = http('GET', SSO . "/admin/orgs/$accOrg/access");
-    /* Ищем внутри списка ролей: id ролей и порталов пересекаются, и пункт
-       портала с тем же числом читался бы как суперадмин. */
-    $roleSelect = preg_match('~<select[^>]*name="role_id".*?</select>~s', $accPage, $m) ? $m[0] : '';
-    ok($roleSelect !== '' && !str_contains($roleSelect, '<option value="' . (int)$superRole['id'] . '"'),
-        'суперадмина в списке ролей доступа организации нет');
-    http('POST', SSO . "/admin/orgs/$accOrg/action", ['_csrf' => csrfOf($accPage), 'action' => 'grant_client',
-        'client_id' => $a, 'role_id' => (int)$superRole['id']]);
-    ok((int)DB::val('SELECT COUNT(*) FROM {org_client_access} WHERE org_id = ?', [$accOrg]) === 0,
-        'доступ с ролью суперадмина подделкой формы не выдаётся');
-
-    /* Строка, записанная до починки: вход не выдаёт системную роль. */
-    $member = $person(['email' => "bounds-member-$stamp@test.local"]);
-    \App\Models\Org::addMember($accOrg, $member, 'member', null);
-    \App\Models\Org::grantClient($accOrg, $a, (int)$superRole['id'], $superId);
-    ok(\App\Models\Access::resolveForLogin($member, Client::find($a)) === 'active', 'участник входит через организацию');
-    ok((int)DB::val('SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ?',
-        [$member, (int)$superRole['id']]) === 0, 'старая строка с суперадмином не выдаёт его ни в какой области');
-
-    $b0 = $client('Граница доступ Б ' . $stamp);
-    \App\Models\Org::grantClient($accOrg, $b0, (int)$ca['id'], $superId);
-    \App\Models\Access::resolveForLogin($member, Client::find($b0));
-    ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
-        [$member, (int)$ca['id'], $b0]) === 1, 'уместная роль выдаётся в области этого портала');
-    ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND scope_type = 'system'", [$member]) === 0,
-        'и ни одной выдачи на всю систему');
 
     echo "\n── Админ без суперадмина ──\n";
     $adminRole = Role::findBySlug('admin');

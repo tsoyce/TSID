@@ -24,24 +24,13 @@ final class Access
         $access = self::get($userId, (int)$client['id']);
         if ($access !== null) return $access['status'];
 
-        // Доступ через организацию: политика клиента не спрашивается — решение
-        // уже принято администратором, выдавшим доступ организации целиком (§v3.0)
-        $viaOrg = Org::accessVia($userId, (int)$client['id']);
-        if ($viaOrg !== false) {
+        /* Участник организации-владельца входит сам (v5.8): портал
+           организации — её портал, политика портала тут не спрашивается.
+           Роль при этом не выдаётся: ступень на организацию и так действует
+           во всех её порталах. */
+        $viaOrg = Org::ownerMembership($userId, (int)$client['id']);
+        if ($viaOrg !== null) {
             self::grant($userId, (int)$client['id'], null, 'active');
-            /* v5.6.1: роль — только в области этого портала и только из тех, что
-               там можно выдать. Role::assign() клал общую роль на всю систему:
-               «доступ организации к порталу с ролью Редактор» делал каждого её
-               участника редактором везде. Проверка здесь, а не только в форме:
-               живут строки, записанные до починки. */
-            $scope = \App\Core\Scope::client((int)$client['id']);
-            /* v5.7: и не выше потолка этажа портала. */
-            $viaRole = $viaOrg['role_id'] !== null ? Role::find((int)$viaOrg['role_id']) : null;
-            if ($viaRole !== null
-                && \App\Core\RoleOffer::allows($scope, (int)$viaOrg['role_id'])
-                && (int)$viaRole['access_level'] <= \App\Core\Ladder::ceiling($scope)) {
-                Role::assignScoped($userId, (int)$viaOrg['role_id'], $scope, null);
-            }
             \App\Core\Audit::log('access.granted', ['on' => $userId, 'client' => (int)$client['id'],
                 'meta' => ['via' => 'org', 'org' => $viaOrg['slug']]]);
             return 'active';

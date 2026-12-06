@@ -83,8 +83,8 @@ final class Org
            проверяем наличие строки, а не её идентификатор. */
         $has = DB::row('SELECT 1 AS x FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
         if (!$has) return false;
-        /* Колонку обновляем ради истории, полномочия — выдачами (v4.25). */
-        DB::update('org_members', ['role' => $role], 'org_id = ? AND user_id = ?', [$orgId, $userId]);
+        /* v5.8: колонку `role` больше не пишем — полномочие живёт только в
+           выдачах (v4.25), а колонка читается лишь отставшей схемой. */
         self::applyRole($orgId, $userId, $role, null);
         return true;
     }
@@ -181,7 +181,7 @@ final class Org
         $exists = DB::row('SELECT 1 AS x FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
         if (!$exists) {
             DB::insert('org_members', [
-                'org_id' => $orgId, 'user_id' => $userId, 'role' => $role,
+                'org_id' => $orgId, 'user_id' => $userId, 'role' => 'member',
                 'added_by' => $addedBy, 'created_at' => now(),
             ]);
         }
@@ -233,9 +233,8 @@ final class Org
     /**
      * Проекты организации — те, что ей ПРИНАДЛЕЖАТ.
      *
-     * Не путать с {@see clients()}: там доступ, выданный организации к чужому
-     * порталу, здесь владение. Первое отвечает «кого туда пускают», второе —
-     * «чей проект»; роль, выданная на организацию, действует именно во втором.
+     * Роль, выданная на организацию, действует в каждом из них, а участники
+     * входят в них без отдельного доступа (v5.8).
      */
     public static function projects(int $orgId): array
     {
@@ -249,67 +248,28 @@ final class Org
         return array_map(fn($o) => $o['slug'] . ':' . $o['role'], self::forUser($userId));
     }
 
-    /* ---------- Доступ организации к порталам ---------- */
-
-    public static function clients(int $orgId): array
-    {
-        if (!self::ready()) return [];
-        return DB::all('SELECT a.*, c.name, c.base_url, r.slug AS role_slug
-             FROM {org_client_access} a JOIN {clients} c ON c.id = a.client_id
-             LEFT JOIN {roles} r ON r.id = a.role_id
-             WHERE a.org_id = ? ORDER BY c.name', [$orgId]);
-    }
+    /* ---------- Вход в порталы организации ---------- */
 
     /**
-     * Обратный вопрос: какие организации получили доступ к этому порталу.
+     * Организация-владелец портала, если человек в её составе (v5.8).
      *
-     * Нужен карточке портала. Без него из неё не видно, что доступ роздан не
-     * поштучно, а целой организацией, — а именно это и ломается при её
-     * выключении.
+     * Участник организации входит в её порталы сам: портал организации — её
+     * портал, политика портала тут не спрашивается. До 5.8 рядом жил второй
+     * путь — «доступ организации к порталу» (org_client_access): он открывал
+     * и чужие порталы и копировал роль при входе. Две дороги на одну задачу,
+     * и обе дыры 5.6.1 были в нём. Его строки миграция 033 перевела в личные
+     * доступы участников.
      *
-     * @return list<array{id:int,name:string,slug:string,role_slug:?string}>
+     * @return array{name:string,slug:string}|null
      */
-    public static function forClient(int $clientDbId): array
+    public static function ownerMembership(int $userId, int $clientDbId): ?array
     {
-        if (!self::ready()) return [];
-        return DB::all('SELECT o.id, o.name, o.slug, r.slug AS role_slug
-             FROM {org_client_access} a JOIN {orgs} o ON o.id = a.org_id
-             LEFT JOIN {roles} r ON r.id = a.role_id
-             WHERE a.client_id = ? ORDER BY o.name', [$clientDbId]);
-    }
-
-    public static function grantClient(int $orgId, int $clientDbId, ?int $roleId, ?int $grantedBy): void
-    {
-        $exists = DB::row('SELECT 1 AS x FROM {org_client_access} WHERE org_id = ? AND client_id = ?',
-            [$orgId, $clientDbId]);
-        if ($exists) {
-            DB::update('org_client_access', ['role_id' => $roleId], 'org_id = ? AND client_id = ?',
-                [$orgId, $clientDbId]);
-            return;
-        }
-        DB::insert('org_client_access', [
-            'org_id' => $orgId, 'client_id' => $clientDbId, 'role_id' => $roleId,
-            'granted_by' => $grantedBy, 'created_at' => now(),
-        ]);
-    }
-
-    public static function revokeClient(int $orgId, int $clientDbId): void
-    {
-        DB::run('DELETE FROM {org_client_access} WHERE org_id = ? AND client_id = ?', [$orgId, $clientDbId]);
-    }
-
-    /**
-     * Есть ли у пользователя доступ к порталу через какую-нибудь организацию.
-     * Возвращает role_id для выдачи или false.
-     */
-    public static function accessVia(int $userId, int $clientDbId): array|false
-    {
-        /* Вход не должен зависеть от того, применена ли миграция 005 */
-        if (!self::ready()) return false;
-        $row = DB::row('SELECT a.role_id, o.name, o.slug FROM {org_members} m
-             JOIN {orgs} o ON o.id = m.org_id AND o.is_active = 1
-             JOIN {org_client_access} a ON a.org_id = m.org_id
-             WHERE m.user_id = ? AND a.client_id = ? LIMIT 1', [$userId, $clientDbId]);
-        return $row ?: false;
+        /* Вход не должен зависеть от того, применены ли миграции 005 и 022. */
+        if (!self::ready() || !DB::columnExists('clients', 'org_id')) return null;
+        $row = DB::row('SELECT o.name, o.slug FROM {clients} c
+             JOIN {orgs} o ON o.id = c.org_id AND o.is_active = 1
+             JOIN {org_members} m ON m.org_id = o.id AND m.user_id = ?
+             WHERE c.id = ? LIMIT 1', [$userId, $clientDbId]);
+        return $row ?: null;
     }
 }

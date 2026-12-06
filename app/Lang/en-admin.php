@@ -257,6 +257,12 @@ return [
     'Выдать можно только роль ниже своей: ваш уровень здесь :n.' => 'You can only grant a role below your own: your level here is :n.',
     'Выше потолка: здесь можно выдать не выше уровня :n.' => 'Above the ceiling: nothing above level :n can be granted here.',
     'Этого человека может менять только тот, кто выше его по лестнице ролей.' => 'Only someone above this person on the role ladder can change them.',
+    /* v5.8: доступ организации к порталу убран, свои порталы — по членству. */
+    'Выключенная не пускает своих участников в свои порталы без личного доступа.' => 'When disabled, its members cannot enter its services without personal access.',
+    'Организация-владелец' => 'Owner organization',
+    'Порталов организации' => 'Organization services',
+    'Уйдут состав и роли на организацию. Люди и порталы останутся: порталы станут ничьими, личные доступы не затрагиваются.' => 'Members and organization-wide roles will be removed. People and services stay: the services become unowned, personal access is not affected.',
+    'Участники организации «:org» входят сюда сами, без отдельного доступа.' => 'Members of “:org” sign in here on their own, without separate access.',
     'Сразу к содержимому' => 'Skip to content',
     /* Выдача роли из строки человека в разделе «Пользователи» портала. */
     'Роли в сервисе' => 'Roles here',

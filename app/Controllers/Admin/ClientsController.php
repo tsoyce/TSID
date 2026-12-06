@@ -507,7 +507,6 @@ final class ClientsController extends AdminBase
             ],
             'manifestError' => \App\Core\PortalManifest::lastError($cid),
             'owner' => !empty($client['org_id']) ? \App\Models\Org::find((int)$client['org_id']) : null,
-            'grantedOrgs' => \App\Models\Org::forClient($cid),
         ]);
     }
 
@@ -516,7 +515,6 @@ final class ClientsController extends AdminBase
     {
         $client = $this->client($id);
         $this->clientPage($client, 'req', [
-            'orgs' => \App\Models\Org::forClient((int)$client['id']),
             /* Список для выбора владельца — отдельно от списка тех, кому
                роздан доступ: это разные отношения (SCOPES §1.4). */
             'allOrgs' => \App\Models\Org::all(),
@@ -543,7 +541,8 @@ final class ClientsController extends AdminBase
         $cid = (int)$client['id'];
         $this->clientPage($client, 'people', [
             'pending' => Access::pendingForClient($cid),
-            'orgs' => \App\Models\Org::forClient($cid),
+            /* v5.8: участники организации-владельца входят сами. */
+            'owner' => !empty($client['org_id']) ? \App\Models\Org::find((int)$client['org_id']) : null,
             /* Управление доступом живёт здесь же, а не только в карточке
                человека. Раздел назывался «Люди» и был при этом списком для
                чтения: посмотреть, кто ходит, можно, а пустить или закрыть —
@@ -712,7 +711,7 @@ final class ClientsController extends AdminBase
             'history' => \App\Core\ObjectHistory::of('client', (int)$client['id']),
             /* Связи рядом с историей: из раздела видно, что сломается при
                удалении, без хождения по остальным. */
-            'orgs' => \App\Models\Org::forClient((int)$client['id']),
+            'orgs' => !empty($client['org_id']) && ($o = \App\Models\Org::find((int)$client['org_id'])) ? [$o] : [],
             'roles' => Role::forClient((int)$client['id']),
         ]);
     }

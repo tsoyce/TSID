@@ -6,7 +6,7 @@
  * — было разбросано по пяти разделам. Здесь числа плитками (каждая ведёт в
  * свой раздел), «Как дела» — проверками со значком, «Как входят» и «Чей» —
  * справкой со ссылкой туда, где это меняется. $c, $stats, $manifestError,
- * $owner, $grantedOrgs.
+ * $owner.
  */
 $base = '/admin/clients/' . (int)$c['id'];
 $display = ['popup' => t('Окном поверх сайта'), 'window' => t('Отдельным окном браузера'), 'page' => t('Всей страницей')];
@@ -74,8 +74,6 @@ $checks = [
     <dl class="kv-list">
       <dt><?= esc(t('Владелец')) ?></dt><dd><?php if ($owner): ?><a href="/admin/orgs/<?= (int)$owner['id'] ?>"><?= esc($owner['name']) ?></a><?php else: ?><?= esc(t('ничей (уровень системы)')) ?><?php endif; ?></dd>
       <dt><?= esc(t('Кого пускать')) ?></dt><dd><?= esc(App\Models\Client::policyLabel((string)$c['access_policy'])) ?></dd>
-      <dt><?= esc(t('Организациям')) ?></dt><dd><?= $grantedOrgs === [] ? esc(t('не выдан'))
-          : esc(implode(', ', array_map(static fn(array $o): string => (string)$o['name'], $grantedOrgs))) ?></dd>
       <dt><?= esc(t('Своих ролей')) ?></dt><dd><a href="<?= esc($base . '/roles') ?>"><?= (int)$stats['roles'] ?></a></dd>
     </dl>
   </div>

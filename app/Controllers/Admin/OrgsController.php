@@ -71,7 +71,6 @@ final class OrgsController extends AdminBase
             /* Все люди организации, а не только состав (v4.69): список в
                разделе один, и число у раздела обязано с ним совпадать. */
             'people' => count($this->peopleOf($orgId)),
-            'access' => count(Org::clients($orgId)),
         ];
     }
 
@@ -82,7 +81,6 @@ final class OrgsController extends AdminBase
             'pageTitle' => $org['name'],
             'projects' => Org::projects((int)$org['id']),
             'members' => Org::members((int)$org['id']),
-            'clients' => Org::clients((int)$org['id']),
             /* Все люди организации — то же число, что у раздела в колонке (v4.91). */
             'people' => count($this->peopleOf((int)$org['id'])),
         ], '', $this->counts((int)$org['id']));
@@ -180,29 +178,6 @@ final class OrgsController extends AdminBase
         redirect('/admin/orgs/' . (int)$org['id'] . '/people');
     }
 
-    /** Доступы: чужие порталы, куда пускают участников организации. */
-    public function access(string $id): never
-    {
-        $org = $this->org($id, 'orgs.write');
-        /* v5.6.1: в списке — только роли, которые можно выдать хоть в одном
-           портале. Role::all() показывал и суперадмина: пункт, который
-           выдавал бы роль на всю систему. Совпадение с выбранным порталом
-           сверяет действие grant_client. */
-        $allClients = Client::all();
-        $grantable = [];
-        foreach ($allClients as $c) {
-            foreach (\App\Core\RoleOffer::inScope(\App\Core\Scope::client((int)$c['id'])) as $r) {
-                $grantable[(int)$r['id']] = $r;
-            }
-        }
-        org_page($org, 'access', 'admin/org/access', [
-            'pageTitle' => t('Доступы — :name', ['name' => $org['name']]),
-            'clients' => Org::clients((int)$org['id']),
-            'allClients' => $allClients,
-            'allRoles' => array_values($grantable),
-        ], '', $this->counts((int)$org['id']));
-    }
-
     /** Журнал: события организации и её сервисов. */
     public function logs(string $id): never
     {
@@ -241,7 +216,7 @@ final class OrgsController extends AdminBase
             'pageTitle' => $org['name'],
             'unlocked' => \App\Core\DangerZone::unlocked('org:' . (int)$org['id']),
             'membersCount' => count(Org::members((int)$org['id'])),
-            'clientsCount' => count(Org::clients((int)$org['id'])),
+            'projectsCount' => count(Org::projects((int)$org['id'])),
         ]);
     }
 
@@ -290,7 +265,6 @@ final class OrgsController extends AdminBase
             'member_add' => '/people', 'member_remove' => '/people', 'set_role' => '/people',
             'role_grant' => '/people', 'role_revoke' => '/people',
             'project_attach' => '/projects', 'project_detach' => '/projects',
-            'grant_client' => '/access', 'revoke_client' => '/access',
         ][$act] ?? '';
 
         switch ($act) {
@@ -414,36 +388,6 @@ final class OrgsController extends AdminBase
                 Audit::log('admin.org.member_remove', ['org' => $orgId, 'on' => (int)($_POST['user_id'] ?? 0),
                     'meta' => ['org' => $org['slug']]]);
                 Flash::success('Участник удалён из организации.');
-                break;
-
-            case 'grant_client':
-                $client = Client::find((int)($_POST['client_id'] ?? 0));
-                if (!$client) break;
-                /* v5.6.1: роль из формы сверяется с порталом. Без этого подменой
-                   поля сюда вставала любая роль, вплоть до суперадмина, и
-                   admin поднимал людей выше себя. */
-                $grantRole = (int)($_POST['role_id'] ?? 0) ?: null;
-                if ($grantRole !== null
-                    && !\App\Core\RoleOffer::allows(\App\Core\Scope::client((int)$client['id']), $grantRole)) {
-                    Flash::error(t('Эту роль нельзя выдать в этом портале.'));
-                    break;
-                }
-                if ($grantRole !== null && ($why = \App\Core\Ladder::mayGrant((int)Auth::id(),
-                        Role::find($grantRole) ?? [], \App\Core\Scope::client((int)$client['id']))) !== null) {
-                    Flash::error($why);
-                    break;
-                }
-                Org::grantClient($orgId, (int)$client['id'], $grantRole, (int)Auth::id());
-                Audit::log('admin.org.client_grant', ['org' => $orgId, 'client' => (int)$client['id'],
-                    'meta' => ['org' => $org['slug']]]);
-                Flash::success(t('Доступ к «:portal» выдан всей организации.', ['portal' => $client['name']]));
-                break;
-
-            case 'revoke_client':
-                Org::revokeClient($orgId, (int)($_POST['client_id'] ?? 0));
-                Audit::log('admin.org.client_revoke', ['org' => $orgId, 'client' => (int)($_POST['client_id'] ?? 0),
-                    'meta' => ['org' => $org['slug']]]);
-                Flash::info(t('Доступ организации отозван. Уже выданные персональные доступы остаются — снимите их в карточках пользователей, если нужно.'));
                 break;
 
             /* Переименование и описание: организация живёт годами, а название

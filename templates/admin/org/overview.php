@@ -12,11 +12,10 @@ $tiles = [
     ['/people', 'users', t('Участники'), count($members), t('в составе организации')],
     ['/people', 'user', t('Люди'), $people, t('участники и те, кто ходит в её сервисы')],
     ['/projects', 'portal', t('Сервисы'), count($projects), t('принадлежат организации')],
-    ['/access', 'key', t('Доступы'), count($clients), t('к чужим порталам для всех участников')],
 ]; ?>
 <div class="bento">
   <?php foreach ($tiles as [$path, $ico, $title, $n, $sub]): ?>
-  <div class="bento-card col-3 list-card stat-tile">
+  <div class="bento-card col-4 list-card stat-tile">
     <div class="bc-title"><?= icon($ico, 14) ?> <a href="/admin/orgs/<?= $oid . $path ?>" class="stat-link"><?= esc($title) ?></a></div>
     <div class="kpi-value"><?= (int)$n ?></div>
     <div class="kpi-sub"><?= esc($sub) ?></div>
@@ -32,7 +31,7 @@ $tiles = [
         <?= field_text('description', t('Описание'), $org['description'], ['max' => 255, 'id' => 'f-org-descr']) ?>
       </div>
       <?= field_toggle('is_active', t('Организация включена'), (int)$org['is_active'] === 1,
-            t('Выключенная не даёт своим участникам входить в порталы, к которым доступ выдан через неё.')) ?>
+            t('Выключенная не пускает своих участников в свои порталы без личного доступа.')) ?>
       <?php /* Слаг не редактируется: его уже разобрали на стороне порталов,
                и смена сломала бы им разбор claim. */ ?>
       <p class="hint"><?= esc(t('Слаг :slug не меняется: он уходит порталам в claim orgs.', ['slug' => $org['slug']])) ?></p>

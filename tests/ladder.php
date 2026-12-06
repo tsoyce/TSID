@@ -12,7 +12,10 @@
  *     себя — выдаёт и блокирует;
  *   · админ портала не создаёт приглашение с ролью админа портала, а с ролью
  *     ниже — создаёт; флаги «доверенный» и «тихий вход» сам не включает;
- *   · токен roles:write не заводит роль уровня 99 и не выдаёт роль 90.
+ *   · токен roles:write не заводит роль уровня 99 и не выдаёт роль 90;
+ *   · (5.8) строки «доступа организации к порталу» миграция переводит в личные
+ *     доступы и роли в области портала; в портал своей организации участник
+ *     входит сам, в чужой — больше нет.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -175,6 +178,42 @@ try {
     ok($st === 403 && $grants($vasya, (int)$adminRole['id']) === 0, 'и роль 90 не выдаёт', "код $st");
     [$st] = bearer('POST', SSO . "/api/v1/users/$vPub/roles", $tok, ['role' => 'auditor', 'scope' => 'system']);
     ok($st === 201, 'а роль ниже — выдаёт', "код $st");
+
+    echo "\n── Доступ организации к порталу → личные доступы (5.8) ──\n";
+    $fo = \App\Models\Org::create('Лестница доступ ' . $stamp, null, null);
+    $orgs[] = $fo;
+    $m1 = $person('m1');
+    \App\Models\Org::addMember($fo, $m1, 'member', null);
+    [$foreign] = Client::create(['name' => 'Чужой ' . $stamp, 'slug' => 'ladder-f-' . $stamp,
+        'base_url' => "https://ladder-f-$stamp.example", 'redirect_uris' => ["https://ladder-f-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-f-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'invite']);
+    $foreign = (int)$foreign;
+    $clients[] = $foreign;
+    $fEditor = Role::create($foreign, 'editor', 'Редактор');
+    Role::setLevel($fEditor, 60);
+    /* Строка, записанная до 5.8: организации открыт чужой портал с ролью. */
+    DB::insert('org_client_access', ['org_id' => $fo, 'client_id' => $foreign, 'role_id' => $fEditor,
+        'granted_by' => null, 'created_at' => now()]);
+    (require __DIR__ . '/../migrations/033_org_access.php')();
+    ok((\App\Models\Access::get($m1, $foreign)['status'] ?? null) === 'active','участник получил личный доступ');
+    ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
+        [$m1, $fEditor, $foreign]) === 1, 'и роль — в области этого портала');
+    ok((int)DB::val('SELECT COUNT(*) FROM {org_client_access}') === 0, 'таблица доступа организаций пуста');
+
+    $m2 = $person('m2');
+    \App\Models\Org::addMember($fo, $m2, 'member', null);
+    ok(\App\Models\Access::resolveForLogin($m2, Client::find($foreign)) === 'denied',
+        'новый участник в чужой портал организацией больше не пускается');
+    DB::update('clients', ['org_id' => $fo], 'id = ?', [$foreign]);
+    \App\Core\AccessResolver::forget();
+    ok(\App\Models\Access::resolveForLogin($m2, Client::find($foreign)) === 'active',
+        'а в портал своей организации — входит сам, при политике invite');
+    $m3 = $person('m3');
+    DB::update('orgs', ['is_active' => 0], 'id = ?', [$fo]);
+    \App\Models\Org::addMember($fo, $m3, 'member', null);
+    ok(\App\Models\Access::resolveForLogin($m3, Client::find($foreign)) === 'denied',
+        'выключенная организация своих не пускает');
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);

@@ -914,9 +914,12 @@ $orgUserId = \App\Models\User::create(['email' => $orgUserEmail, 'first_name' =>
     ['_csrf' => $csrf, 'action' => 'add_member', 'email' => $orgUserEmail, 'role' => 'member']);
 ok(count(\App\Models\Org::members($orgId)) === 1, 'участник добавлен в организацию');
 $orgClient = (int)\App\Core\DB::val('SELECT id FROM {clients} ORDER BY id DESC LIMIT 1');
+/* v5.8: доступа организации к порталу больше нет — портал принадлежит ей. */
+$orgClientWas = \App\Core\DB::val('SELECT org_id FROM {clients} WHERE id = ?', [$orgClient]);
+\App\Core\DB::run('UPDATE {clients} SET org_id = NULL WHERE id = ?', [$orgClient]);
 [$st] = http('POST', SSO . "/admin/orgs/$orgId/action",
-    ['_csrf' => $csrf, 'action' => 'grant_client', 'client_id' => (string)$orgClient]);
-ok(count(\App\Models\Org::clients($orgId)) === 1, 'портал выдан организации');
+    ['_csrf' => $csrf, 'action' => 'project_attach', 'client_id' => (string)$orgClient]);
+ok(count(\App\Models\Org::projects($orgId)) === 1, 'портал присоединён к организации');
 // Ключевое: участник получает доступ автоматически, минуя политику клиента
 \App\Core\DB::run('UPDATE {clients} SET access_policy = ? WHERE id = ?', ['invite', $orgClient]);
 $client = \App\Models\Client::find($orgClient);
@@ -934,6 +937,7 @@ $strangerId = \App\Models\User::create(['email' => 'stranger' . time() . '@test.
 $strangerStatus = \App\Models\Access::resolveForLogin($strangerId, \App\Models\Client::find($orgClient));
 ok($strangerStatus === 'denied', 'посторонний по-прежнему не проходит политику invite');
 \App\Core\DB::run('UPDATE {clients} SET access_policy = ? WHERE id = ?', ['open', $orgClient]);
+\App\Core\DB::run('UPDATE {clients} SET org_id = ? WHERE id = ?', [$orgClientWas, $orgClient]);
 
 /* Мастер подключения свёрнут до одного поля: анкета на десять полей отпугивала,
    хотя ни одно из них при первом подключении менять не нужно. */

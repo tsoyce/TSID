@@ -2181,35 +2181,6 @@ $mutations = [
         'to'    => "                    && false) {",
         'check' => 'tests/access_bounds.php',
     ],
-    /* v5.6.1: доступ организации к порталу — роль только в этом портале. */
-    [
-        'why'   => 'вход через организацию снова кладёт роль на всю систему',
-        'file'  => 'app/Models/Access.php',
-        'from'  => "                Role::assignScoped(\$userId, (int)\$viaOrg['role_id'], \$scope, null);",
-        'to'    => "                Role::assign(\$userId, (int)\$viaOrg['role_id'], null);",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'вход через организацию снова не сверяет роль с порталом',
-        'file'  => 'app/Models/Access.php',
-        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$viaOrg['role_id'])) {",
-        'to'    => "                && true) {",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'роль доступа организации из формы снова не сверяется с порталом',
-        'file'  => 'app/Controllers/Admin/OrgsController.php',
-        'from'  => "                    && !\\App\\Core\\RoleOffer::allows(\\App\\Core\\Scope::client((int)\$client['id']), \$grantRole)) {",
-        'to'    => "                    && false) {",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'список ролей доступа организации снова строится из всех ролей',
-        'file'  => 'app/Controllers/Admin/OrgsController.php',
-        'from'  => "            'allRoles' => array_values(\$grantable),",
-        'to'    => "            'allRoles' => Role::all(),",
-        'check' => 'tests/access_bounds.php',
-    ],
     [
         'why'   => 'admin снова делает ссылку входа в аккаунт суперадмина',
         'file'  => 'app/Controllers/Admin/UsersController.php',
@@ -3586,6 +3557,35 @@ $mutations = [
         'file'  => 'app/Controllers/ApiController.php',
         'from'  => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
         'to'    => "        Role::assignScoped",
+        'check' => 'tests/ladder.php',
+    ],
+    /* v5.8: доступ организации к порталу → личные доступы, свои порталы — по членству. */
+    [
+        'why'   => 'участник организации снова не входит в её портал сам',
+        'file'  => 'app/Models/Access.php',
+        'from'  => "        \$viaOrg = Org::ownerMembership(\$userId, (int)\$client['id']);",
+        'to'    => '        $viaOrg = null;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'выключенная организация снова пускает своих',
+        'file'  => 'app/Models/Org.php',
+        'from'  => '             JOIN {orgs} o ON o.id = c.org_id AND o.is_active = 1',
+        'to'    => '             JOIN {orgs} o ON o.id = c.org_id',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция 033 теряет роль из доступа организации',
+        'file'  => 'migrations/033_org_access.php',
+        'from'  => '                if ($roleOk) \App\Models\Role::assignScoped(',
+        'to'    => '                if (false) \App\Models\Role::assignScoped(',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция 033 теряет личный доступ участника',
+        'file'  => 'migrations/033_org_access.php',
+        'from'  => '                if (!$own && !DB::row(',
+        'to'    => '                if (false && !DB::row(',
         'check' => 'tests/ladder.php',
     ],
 ];
