@@ -358,13 +358,19 @@ final class ApiController
         if (Role::findBySlug($slug, $clientDbId)) {
             $this->error(409, 'conflict', 'Роль с таким slug здесь уже есть');
         }
-        $id = Role::create($clientDbId, $slug, $name, (string)($body['description'] ?? '') ?: null);
         /* Уровень — из справочника по имени, если он там есть: «blog_editor»
            опознаётся как редактор. Прав SSO роль портала не несёт никогда,
            как бы она ни называлась (ROLES.md §4). */
         $level = isset($body['access_level'])
             ? max(0, min(100, (int)$body['access_level']))
             : \App\Core\RoleCatalog::levelForIncoming($slug);
+        /* v5.7: уровень заводимой роли — по той же лестнице, что и выдача.
+           Роль уровня 99, заведённая токеном roles:write и выданная им же,
+           обходила запрет «суперадмина выдаёт только *». Проверяем ДО
+           заведения: отказ не должен оставлять роль-сироту. */
+        $this->assertLadder($level, $clientDbId !== null
+            ? \App\Core\Scope::client($clientDbId) : \App\Core\Scope::system());
+        $id = Role::create($clientDbId, $slug, $name, (string)($body['description'] ?? '') ?: null);
         Role::setLevel($id, $level);
         if ($clientDbId !== null) Role::setPermissions($id, []);
         $this->audit('api.role.create', ['meta' => ['slug' => $slug, 'level' => $level]]);
@@ -424,6 +430,7 @@ final class ApiController
         if ($role['slug'] === 'superadmin' && !in_array(ApiToken::SCOPE_ALL, $this->token['scopes'], true)) {
             $this->error(403, 'insufficient_scope', 'Роль superadmin выдаёт только токен «*»');
         }
+        $this->assertLadder((int)($role['access_level'] ?? 0), $scope);
         Role::assignScoped((int)$u['id'], (int)$role['id'], $scope, null);
         \App\Core\AccessResolver::forget();
         $this->audit('api.role.grant', ['on' => (int)$u['id'],
@@ -439,6 +446,7 @@ final class ApiController
         $u = User::findByPublicId($sub) ?? $this->error(404, 'not_found', 'Человек не найден');
         $body = $this->body() + $_GET;
         $role = $this->roleFromBody($body);
+        $this->assertLadder((int)($role['access_level'] ?? 0), $this->scopeFromBody($body));
         Role::revokeScoped((int)$u['id'], (int)$role['id'], $this->scopeFromBody($body));
         \App\Core\AccessResolver::forget();
         $this->audit('api.role.revoke', ['on' => (int)$u['id'], 'meta' => ['role' => $role['slug']]]);
@@ -500,6 +508,11 @@ final class ApiController
         $u = $this->userFromBody($body);
         $role = in_array($body['role'] ?? '', ['owner', 'admin', 'member'], true)
             ? (string)$body['role'] : 'member';
+        $slug = ['owner' => 'org_owner', 'admin' => 'org_admin'][$role] ?? null;
+        if ($slug !== null) {
+            $this->assertLadder((int)(Role::findBySlug($slug)['access_level']
+                ?? \App\Core\RoleCatalog::ROLES[$slug]['level']), \App\Core\Scope::org((int)$org['id']));
+        }
         \App\Models\Org::addMember((int)$org['id'], (int)$u['id'], $role, null);
         $this->audit('api.org.member_add', ['on' => (int)$u['id'],
             'meta' => ['org' => $org['slug'], 'role' => $role]]);
@@ -647,6 +660,17 @@ final class ApiController
     }
 
     /* ---------- Внутренности ---------- */
+
+    /**
+     * Лестница для программы (v5.7): токен выдаёт не выше потолка этажа и
+     * строго ниже ступени того, кто его выпустил (Ladder::tokenLevel).
+     */
+    private function assertLadder(int $roleLevel, \App\Core\Scope $scope): void
+    {
+        $all = in_array(ApiToken::SCOPE_ALL, $this->token['scopes'], true);
+        $why = \App\Core\Ladder::refusal(\App\Core\Ladder::tokenLevel($this->token, $all), $roleLevel, $scope);
+        if ($why !== null) $this->error(403, 'insufficient_scope', $why);
+    }
 
     private function auth(string $scope): void
     {

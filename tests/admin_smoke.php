@@ -914,9 +914,12 @@ $orgUserId = \App\Models\User::create(['email' => $orgUserEmail, 'first_name' =>
     ['_csrf' => $csrf, 'action' => 'add_member', 'email' => $orgUserEmail, 'role' => 'member']);
 ok(count(\App\Models\Org::members($orgId)) === 1, 'участник добавлен в организацию');
 $orgClient = (int)\App\Core\DB::val('SELECT id FROM {clients} ORDER BY id DESC LIMIT 1');
+/* v5.8: доступа организации к порталу больше нет — портал принадлежит ей. */
+$orgClientWas = \App\Core\DB::val('SELECT org_id FROM {clients} WHERE id = ?', [$orgClient]);
+\App\Core\DB::run('UPDATE {clients} SET org_id = NULL WHERE id = ?', [$orgClient]);
 [$st] = http('POST', SSO . "/admin/orgs/$orgId/action",
-    ['_csrf' => $csrf, 'action' => 'grant_client', 'client_id' => (string)$orgClient]);
-ok(count(\App\Models\Org::clients($orgId)) === 1, 'портал выдан организации');
+    ['_csrf' => $csrf, 'action' => 'project_attach', 'client_id' => (string)$orgClient]);
+ok(count(\App\Models\Org::projects($orgId)) === 1, 'портал присоединён к организации');
 // Ключевое: участник получает доступ автоматически, минуя политику клиента
 \App\Core\DB::run('UPDATE {clients} SET access_policy = ? WHERE id = ?', ['invite', $orgClient]);
 $client = \App\Models\Client::find($orgClient);
@@ -934,6 +937,7 @@ $strangerId = \App\Models\User::create(['email' => 'stranger' . time() . '@test.
 $strangerStatus = \App\Models\Access::resolveForLogin($strangerId, \App\Models\Client::find($orgClient));
 ok($strangerStatus === 'denied', 'посторонний по-прежнему не проходит политику invite');
 \App\Core\DB::run('UPDATE {clients} SET access_policy = ? WHERE id = ?', ['open', $orgClient]);
+\App\Core\DB::run('UPDATE {clients} SET org_id = ? WHERE id = ?', [$orgClientWas, $orgClient]);
 
 /* Мастер подключения свёрнут до одного поля: анкета на десять полей отпугивала,
    хотя ни одно из них при первом подключении менять не нужно. */
@@ -3298,13 +3302,13 @@ foreach ([
    На этой гарантии держится и интерфейс: скрипт отключает галочку «смотреть»,
    когда она проставлена автоматически, а отключённое поле не отправляется. */
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
-    ['_csrf' => $csrf, 'perms' => ['users.write'], 'access_level' => '70']);
+    ['_csrf' => $csrf, 'perms' => ['users.write'], 'access_level' => '90']);
 $p = \App\Models\Role::permissions($adminRoleId);
 ok(in_array('users.read', $p, true) && in_array('users.write', $p, true),
     'чтение области дописывается к изменению', implode(',', $p));
 
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
-    ['_csrf' => $csrf, 'perms' => ['users.read', 'выдуманное.право'], 'access_level' => '70']);
+    ['_csrf' => $csrf, 'perms' => ['users.read', 'выдуманное.право'], 'access_level' => '90']);
 ok(!in_array('выдуманное.право', \App\Models\Role::permissions($adminRoleId), true),
     'право не из каталога отбрасывается');
 
@@ -3318,8 +3322,9 @@ ok(\App\Models\Role::permissions($superRoleId) === []
 
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
     ['_csrf' => $csrf, 'perms' => ['users.read'], 'access_level' => '500']);
-ok((int)\App\Core\DB::val('SELECT access_level FROM {roles} WHERE id = ?', [$adminRoleId]) === 99,
-    'уровень выше 99 обрезается');
+/* v5.7: выше потолка системы (98) уровень не сохраняется вовсе — лестница. */
+ok((int)\App\Core\DB::val('SELECT access_level FROM {roles} WHERE id = ?', [$adminRoleId]) === 90,
+    'уровень выше потолка не сохраняется');
 
 /* Статус старше роли: заблокированному не помогают никакие права. */
 $someone = \App\Models\User::findByEmail('admin@test.local');
@@ -3330,7 +3335,7 @@ ok(\App\Core\AccessLevel::tier(60) === 'editor' && \App\Core\AccessLevel::tier(6
 ok(\App\Core\AccessLevel::of($someone) === 99, 'владелец инсталляции — 99 независимо от роли');
 
 \App\Models\Role::setPermissions($adminRoleId, \App\Core\Permission::DEFAULTS['admin']);
-\App\Models\Role::setLevel($adminRoleId, 70);
+\App\Models\Role::setLevel($adminRoleId, \App\Core\Permission::DEFAULT_LEVEL['admin']);
 
 echo "═══ Здоровье: поставка, прозвон, сводка, API ═══\n";
 /* Разбор боевой аварии: не доехал один класс соцвхода — и весь экран входа
@@ -3736,7 +3741,8 @@ foreach ($railLinks as $href) {
     [$st] = http('GET', SSO . $href);
     if ($st !== 200) $railBad[] = $href . ' → ' . $st;
 }
-ok(count($railLinks) >= 6 && $railBad === [],
+/* v5.8: раздел «Доступы» убран — разделов пять. */
+ok(count($railLinks) >= 5 && $railBad === [],
     'каждый раздел организации открывается по своему адресу (' . count($railLinks) . ')',
     implode('; ', $railBad));
 
@@ -3802,15 +3808,15 @@ $joined = (string)\App\Core\DB::val('SELECT created_at FROM {org_members} WHERE 
     [$orgId, $member]);
 http('POST', SSO . "/admin/orgs/$orgId/action",
     ['_csrf' => $csrf, 'action' => 'set_role', 'user_id' => $member, 'role' => 'admin']);
-$row = \App\Core\DB::row('SELECT role, created_at FROM {org_members} WHERE org_id = ? AND user_id = ?',
+$row = \App\Core\DB::row('SELECT created_at FROM {org_members} WHERE org_id = ? AND user_id = ?',
     [$orgId, $member]);
-ok($row['role'] === 'admin', 'роль участника меняется');
+/* v5.8: полномочие — в выдачах, колонку role больше не пишем. */
+ok(\App\Models\Org::roleOf($orgId, $member) === 'admin', 'роль участника меняется');
 ok((string)$row['created_at'] === $joined, 'дата добавления при смене роли сохраняется');
 
 http('POST', SSO . "/admin/orgs/$orgId/action",
     ['_csrf' => $csrf, 'action' => 'set_role', 'user_id' => $member, 'role' => 'выдуманная']);
-ok(\App\Core\DB::val('SELECT role FROM {org_members} WHERE org_id = ? AND user_id = ?',
-    [$orgId, $member]) === 'admin', 'несуществующая роль не применяется');
+ok(\App\Models\Org::roleOf($orgId, $member) === 'admin', 'несуществующая роль не применяется');
 
 /* Выключение — единственное действие, которое раньше не попадало в аудит. */
 http('POST', SSO . "/admin/orgs/$orgId/action", ['_csrf' => $csrf, 'action' => 'toggle']);

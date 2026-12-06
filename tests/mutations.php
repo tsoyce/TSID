@@ -2170,8 +2170,8 @@ $mutations = [
     [
         'why'   => 'приглашение снова выдаёт роль без client_id на всю систему',
         'file'  => 'app/Models/Invite.php',
-        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$invite['role_id'])) {",
-        'to'    => "                && (\$scope = \\App\\Core\\Scope::system())) {",
+        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$invite['role_id'])\n",
+        'to'    => "                && (\$scope = \\App\\Core\\Scope::system())\n",
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2179,35 +2179,10 @@ $mutations = [
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => "                    && !\\App\\Core\\RoleOffer::allows(\\App\\Core\\Scope::client((int)\$client['id']), \$inviteRole)) {",
         'to'    => "                    && false) {",
-        'check' => 'tests/access_bounds.php',
-    ],
-    /* v5.6.1: доступ организации к порталу — роль только в этом портале. */
-    [
-        'why'   => 'вход через организацию снова кладёт роль на всю систему',
-        'file'  => 'app/Models/Access.php',
-        'from'  => "                Role::assignScoped(\$userId, (int)\$viaOrg['role_id'], \$scope, null);",
-        'to'    => "                Role::assign(\$userId, (int)\$viaOrg['role_id'], null);",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'вход через организацию снова не сверяет роль с порталом',
-        'file'  => 'app/Models/Access.php',
-        'from'  => "                && \\App\\Core\\RoleOffer::allows(\$scope, (int)\$viaOrg['role_id'])) {",
-        'to'    => "                && true) {",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'роль доступа организации из формы снова не сверяется с порталом',
-        'file'  => 'app/Controllers/Admin/OrgsController.php',
-        'from'  => "                    && !\\App\\Core\\RoleOffer::allows(\\App\\Core\\Scope::client((int)\$client['id']), \$grantRole)) {",
-        'to'    => "                    && false) {",
-        'check' => 'tests/access_bounds.php',
-    ],
-    [
-        'why'   => 'список ролей доступа организации снова строится из всех ролей',
-        'file'  => 'app/Controllers/Admin/OrgsController.php',
-        'from'  => "            'allRoles' => array_values(\$grantable),",
-        'to'    => "            'allRoles' => Role::all(),",
+        /* v5.7: лестница отбивает суперадмина тоже — снимаем и её, иначе
+           мутация слепа по построению, а не по дефекту проверки. */
+        'from2' => '                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant(',
+        'to2'   => '                if (false && ($why = \App\Core\Ladder::mayGrant(',
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2215,6 +2190,9 @@ $mutations = [
         'file'  => 'app/Controllers/Admin/UsersController.php',
         'from'  => "                if (in_array('superadmin', User::globalRoleSlugs((int)\$user['id']), true)) \$this->requireSuperadmin();\n                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
         'to'    => "                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
+        /* v5.7: старших защищает и лестница (mayTouch) — снимаем обе. */
+        'from2' => '        if (\App\Core\Ladder::mayTouch((int)Auth::id(), $targetId)) return;',
+        'to2'   => '        return;',
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -2243,6 +2221,9 @@ $mutations = [
         'file'  => 'app/Controllers/ApiController.php',
         'from'  => "if (\$role['slug'] === 'superadmin' && !in_array(ApiToken::SCOPE_ALL, \$this->token['scopes'], true)) {",
         'to'    => "if (false) {",
+        /* v5.7: и лестница токена (не выше 90 без «*») — снимаем обе. */
+        'from2' => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'to2'   => "        Role::assignScoped",
         'check' => 'tests/access_bounds.php',
     ],
     [
@@ -3516,6 +3497,106 @@ $mutations = [
         'from'  => "html[data-frame-origin] { overflow-y: auto; }",
         'to'    => "",
         'check' => 'tests/frame.php',
+    ],
+    /* v5.7: лестница ролей — находки ревизии 06.12. */
+    [
+        'why'   => 'выдавать снова можно роль своей ступени, а не только ниже',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        if ($actorLevel < self::OWNER && $roleLevel >= $actorLevel) {',
+        'to'    => '        if ($actorLevel < self::OWNER && $roleLevel > $actorLevel) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'потолок этажа снова не держит',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        if ($roleLevel > $ceiling) {',
+        'to'    => '        if (false) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'токен без «*» снова выдаёт на ступени выпустившего',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        return $all ? $level : min($level, 90);',
+        'to'    => '        return $level;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'карточка человека снова выдаёт роль мимо лестницы',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '            $why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $where);',
+        'to'    => '            $why = null;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'карточка человека снова разжалует равного',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '                if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, $scope)) !== null',
+        'to'    => '                if (($why = null) !== null',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ снова блокирует равного',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '        if (\App\Core\Ladder::mayTouch((int)Auth::id(), $targetId)) return;',
+        'to'    => '        return;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ портала снова плодит админов приглашениями',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant(',
+        'to'    => '                if (false && ($why = \App\Core\Ladder::mayGrant(',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'админ портала снова сам включает тихий вход',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '        $trustAdmin = \App\Core\Auth::isAdmin();',
+        'to'    => '        $trustAdmin = true;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'API снова заводит роль любого уровня',
+        'file'  => 'app/Controllers/ApiController.php',
+        'from'  => '        $this->assertLadder($level, $clientDbId !== null',
+        'to'    => '        if (false) $this->assertLadder($level, $clientDbId !== null',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'API снова выдаёт роль мимо лестницы',
+        'file'  => 'app/Controllers/ApiController.php',
+        'from'  => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'to'    => "        Role::assignScoped",
+        'check' => 'tests/ladder.php',
+    ],
+    /* v5.8: доступ организации к порталу → личные доступы, свои порталы — по членству. */
+    [
+        'why'   => 'участник организации снова не входит в её портал сам',
+        'file'  => 'app/Models/Access.php',
+        'from'  => "        \$viaOrg = Org::ownerMembership(\$userId, (int)\$client['id']);",
+        'to'    => '        $viaOrg = null;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'выключенная организация снова пускает своих',
+        'file'  => 'app/Models/Org.php',
+        'from'  => '             JOIN {orgs} o ON o.id = c.org_id AND o.is_active = 1',
+        'to'    => '             JOIN {orgs} o ON o.id = c.org_id',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция 033 теряет роль из доступа организации',
+        'file'  => 'migrations/033_org_access.php',
+        'from'  => '                if ($roleOk) \App\Models\Role::assignScoped(',
+        'to'    => '                if (false) \App\Models\Role::assignScoped(',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция 033 теряет личный доступ участника',
+        'file'  => 'migrations/033_org_access.php',
+        'from'  => '                if (!$own && !DB::row(',
+        'to'    => '                if (false && !DB::row(',
+        'check' => 'tests/ladder.php',
     ],
 ];
 

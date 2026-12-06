@@ -94,6 +94,19 @@ final class RolesController extends AdminBase
             redirect('/admin/roles/' . $role['id']);
         }
 
+        /* v5.7: уровень роли — по лестнице. Роль портала — не выше 70, любая —
+           строго ниже ступени того, кто правит, и до правки, и после: иначе
+           roles.write поднимал любую роль, в том числе свою, до 99. */
+        $where = $role['client_id'] === null ? \App\Core\Scope::system()
+            : \App\Core\Scope::client((int)$role['client_id']);
+        $mine = \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), $where);
+        $why = \App\Core\Ladder::refusal($mine, (int)($_POST['access_level'] ?? 20), $where)
+            ?? \App\Core\Ladder::refusal($mine, (int)($role['access_level'] ?? 0), $where);
+        if ($why !== null) {
+            Flash::error($why);
+            redirect('/admin/roles/' . $role['id']);
+        }
+
         $sent = array_values(array_filter((array)($_POST['perms'] ?? []), 'is_string'));
         $perms = \App\Core\Permission::withImplied($sent);
         Role::setPermissions((int)$role['id'], $perms);

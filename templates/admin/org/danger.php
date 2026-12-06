@@ -1,5 +1,5 @@
 <?php /**
- * Опасная зона организации. $org, $unlocked, $membersCount, $clientsCount.
+ * Опасная зона организации. $org, $unlocked, $membersCount, $projectsCount.
  * Механизм общий с порталами — App\Core\DangerZone.
  *
  * В оболочке карточки (v4.83): колонка разделов остаётся на месте, как у
@@ -8,10 +8,10 @@
 <div class="bento">
 <div class="bento-card col-12 bordered-danger" id="danger">
   <div class="bc-title"><?= esc(t('Удаление организации')) ?></div>
-  <p class="hint"><?= esc(t('Уйдут состав и выданные организации доступы к порталам. Люди и сами порталы останутся — исчезнет только групповая связь между ними. Персональные доступы, выданные отдельно, не затрагиваются.')) ?></p>
+  <p class="hint"><?= esc(t('Уйдут состав и роли на организацию. Люди и порталы останутся: порталы станут ничьими, личные доступы не затрагиваются.')) ?></p>
   <div class="stack mt-16 mb-16">
     <div class="row-between"><span><?= esc(t('Участников')) ?></span><span><?= (int)$membersCount ?></span></div>
-    <div class="row-between"><span><?= esc(t('Порталов с доступом через организацию')) ?></span><span><?= (int)$clientsCount ?></span></div>
+    <div class="row-between"><span><?= esc(t('Порталов организации')) ?></span><span><?= (int)$projectsCount ?></span></div>
   </div>
 
   <?php if (!$unlocked): ?>

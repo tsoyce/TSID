@@ -96,7 +96,7 @@ final class Permission
     /** Уровни доступа по умолчанию для встроенных ролей (ACCESS_MODEL.md §1). */
     public const DEFAULT_LEVEL = [
         'superadmin' => 91,
-        'admin' => 70,
+        'admin' => 90,   // v5.7: «Админ SSO» лестницы (Ladder)
         'org_owner' => 80,
         'org_admin' => 75,
         'client_admin' => 70,

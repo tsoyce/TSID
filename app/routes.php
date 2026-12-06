@@ -267,7 +267,6 @@ $router->get('/admin/orgs/{id}', [App\Controllers\Admin\OrgsController::class, '
 $router->get('/admin/orgs/{id}/projects', [App\Controllers\Admin\OrgsController::class, 'projects'], ['admin']);
 $router->get('/admin/orgs/{id}/people', [App\Controllers\Admin\OrgsController::class, 'people'], ['admin']);
 $router->get('/admin/orgs/{id}/roles', [App\Controllers\Admin\OrgsController::class, 'roles'], ['admin']);
-$router->get('/admin/orgs/{id}/access', [App\Controllers\Admin\OrgsController::class, 'access'], ['admin']);
 $router->get('/admin/orgs/{id}/logs', [App\Controllers\Admin\OrgsController::class, 'logs'], ['admin']);
 $router->post('/admin/orgs/{id}/action', [App\Controllers\Admin\OrgsController::class, 'action'], ['admin']);
 /* Опасная зона — тот же механизм, что у порталов (App\Core\DangerZone). */

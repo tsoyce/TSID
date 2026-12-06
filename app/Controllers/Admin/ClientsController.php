@@ -507,7 +507,6 @@ final class ClientsController extends AdminBase
             ],
             'manifestError' => \App\Core\PortalManifest::lastError($cid),
             'owner' => !empty($client['org_id']) ? \App\Models\Org::find((int)$client['org_id']) : null,
-            'grantedOrgs' => \App\Models\Org::forClient($cid),
         ]);
     }
 
@@ -516,7 +515,6 @@ final class ClientsController extends AdminBase
     {
         $client = $this->client($id);
         $this->clientPage($client, 'req', [
-            'orgs' => \App\Models\Org::forClient((int)$client['id']),
             /* Список для выбора владельца — отдельно от списка тех, кому
                роздан доступ: это разные отношения (SCOPES §1.4). */
             'allOrgs' => \App\Models\Org::all(),
@@ -543,7 +541,8 @@ final class ClientsController extends AdminBase
         $cid = (int)$client['id'];
         $this->clientPage($client, 'people', [
             'pending' => Access::pendingForClient($cid),
-            'orgs' => \App\Models\Org::forClient($cid),
+            /* v5.8: участники организации-владельца входят сами. */
+            'owner' => !empty($client['org_id']) ? \App\Models\Org::find((int)$client['org_id']) : null,
             /* Управление доступом живёт здесь же, а не только в карточке
                человека. Раздел назывался «Люди» и был при этом списком для
                чтения: посмотреть, кто ходит, можно, а пустить или закрыть —
@@ -712,7 +711,7 @@ final class ClientsController extends AdminBase
             'history' => \App\Core\ObjectHistory::of('client', (int)$client['id']),
             /* Связи рядом с историей: из раздела видно, что сломается при
                удалении, без хождения по остальным. */
-            'orgs' => \App\Models\Org::forClient((int)$client['id']),
+            'orgs' => !empty($client['org_id']) && ($o = \App\Models\Org::find((int)$client['org_id'])) ? [$o] : [],
             'roles' => Role::forClient((int)$client['id']),
         ]);
     }
@@ -791,6 +790,7 @@ final class ClientsController extends AdminBase
         $orgWas = $client['org_id'] === null ? null : (int)$client['org_id'];
         if ($orgNew !== $orgWas && !self::mayCreate($orgNew)) $orgNew = $orgWas;
 
+        $trustAdmin = \App\Core\Auth::isAdmin();
         Client::update((int)$client['id'], [
             'allowed_scopes' => $scopes,
             'name' => trim((string)($_POST['name'] ?? $client['name'])) ?: $client['name'],
@@ -801,8 +801,10 @@ final class ClientsController extends AdminBase
             'redirect_uris' => $this->linesToUris((string)($_POST['redirect_uris'] ?? ''), null),
             'post_logout_uris' => $this->linesToUris((string)($_POST['post_logout_uris'] ?? ''), $baseUrl . '/'),
             'backchannel_uri' => $backchannel ?: null,
-            'is_trusted' => !empty($_POST['is_trusted']) ? 1 : 0,
-            'same_site_family' => !empty($_POST['same_site_family']) ? 1 : 0,
+            /* v5.7: доверие и тихий вход решает SSO, а не админ портала: он
+               включал их своему порталу сам — вместе с адресами возврата. */
+            'is_trusted' => $trustAdmin ? (!empty($_POST['is_trusted']) ? 1 : 0) : (int)$client['is_trusted'],
+            'same_site_family' => $trustAdmin ? (!empty($_POST['same_site_family']) ? 1 : 0) : (int)$client['same_site_family'],
             'access_policy' => in_array($_POST['access_policy'] ?? '', ['open', 'approval', 'invite'], true)
                 ? $_POST['access_policy'] : $client['access_policy'],
             'require_2fa' => !empty($_POST['require_2fa']) ? 1 : 0,
@@ -1007,6 +1009,12 @@ final class ClientsController extends AdminBase
                     Flash::error(t('Эту роль в этом сервисе выдать нельзя: он её не знает.'));
                     break;
                 }
+                /* v5.7: и выдать, и снять — только ниже своей ступени здесь. */
+                if (($why = \App\Core\Ladder::mayGrant((int)\App\Core\Auth::id(), $role, $scope)) !== null
+                    && !($act === 'role_revoke' && $uid === (int)\App\Core\Auth::id())) {
+                    Flash::error($why);
+                    break;
+                }
                 if ($act === 'role_grant') {
                     Role::assignScoped($uid, $rid, $scope, (int)\App\Core\Auth::id());
                     Audit::log('admin.client.role_grant', ['client' => (int)$client['id'], 'on' => $uid,
@@ -1095,6 +1103,13 @@ final class ClientsController extends AdminBase
                 if ($inviteRole !== null
                     && !\App\Core\RoleOffer::allows(\App\Core\Scope::client((int)$client['id']), $inviteRole)) {
                     Flash::error(t('Эту роль в этом сервисе выдать нельзя: он её не знает.'));
+                    redirect('/admin/clients/' . $client['id'] . '/invites');
+                }
+                /* v5.7: приглашение несёт ступень не выше ступени того, кто его
+                   создал, минус одна: админ портала плодил других админов. */
+                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant((int)\App\Core\Auth::id(),
+                        Role::find($inviteRole) ?? [], \App\Core\Scope::client((int)$client['id']))) !== null) {
+                    Flash::error($why);
                     redirect('/admin/clients/' . $client['id'] . '/invites');
                 }
                 $token = \App\Models\Invite::create((int)$client['id'], [

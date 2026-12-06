@@ -87,7 +87,7 @@
 от ролей: статус старше роли.
 
 Соответствие «роль → уровень» задаётся у роли отдельным полем и правится в
-`/admin/roles`. Умолчания: `superadmin` → 91, `admin` → 70, `user` → 20.
+`/admin/roles`. Умолчания: `superadmin` → 91, `admin` → 90 (с 5.7, до того 70), `user` → 20.
 Владелец получает 99 не из роли, а из `Owner::isCurrent()` — роль тут ни при чём.
 
 ### Что уезжает сервису
@@ -104,7 +104,7 @@
 
 `access_tier` — словесное имя той же ступени: `blocked`, `guest`, `user`,
 `trusted`, `observer`, `moderator`, `editor`, `publisher`, `service_admin`,
-`org_admin`, `sso_observer`, `superadmin`, `owner`. Число — для сравнений,
+`org_admin`, `sso_admin`, `superadmin`, `owner`. Число — для сравнений,
 слово — для читаемости кода на той стороне. Одно и то же, два представления.
 
 ---

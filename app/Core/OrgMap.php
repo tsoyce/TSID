@@ -90,11 +90,6 @@ final class OrgMap extends ObjectMap
                 организации нет, а выдача на её область — в строке участника. */
              'desc' => 'Состав организации, роли участников и люди её сервисов',
              'perm' => 'orgs.read', 'owner' => false],
-            ['key' => 'access', 'group' => 'people', 'icon' => 'key',
-             'title' => 'Доступы', 'path' => '/access',
-             'desc' => 'Чужие порталы, куда пускают участников организации',
-             'perm' => 'orgs.write', 'owner' => false],
-
             ['key' => 'logs', 'group' => 'watch', 'icon' => 'log',
              'title' => 'Журнал', 'path' => '/logs',
              'desc' => 'События организации и её сервисов',

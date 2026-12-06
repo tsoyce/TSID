@@ -8,10 +8,10 @@
              раньше отсюда виден не был вовсе. */ ?>
     <div class="bento-card col-5">
       <div class="bc-title"><?= esc(t('Связи')) ?></div>
-      <?= rel_group(t('Организации'), array_map(static fn(array $o): array => [
+      <?= rel_group(t('Организация-владелец'), array_map(static fn(array $o): array => [
           'href' => '/admin/orgs/' . (int)$o['id'],
           'label' => $o['name'],
-      ], $orgs), t('Доступ организациям не выдан')) ?>
+      ], $orgs), t('Ничей портал')) ?>
       <?= rel_group(t('Роли портала'), array_map(static fn(array $r): array => [
           'href' => '/admin/roles/' . (int)$r['id'],
           'label' => $r['name'],

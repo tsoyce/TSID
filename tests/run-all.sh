@@ -182,6 +182,8 @@ step "Кабинет и админка без перезагрузки" php $PHP
 # До неё ни одна проверка не ходила в админку не суперадмином — и приглашение
 # портала делало его админа суперадмином.
 step "Границы прав: приглашения, API, SCIM, порталы" php $PHP_FLAGS tests/access_bounds.php
+# Лестница ролей (v5.7): потолок этажа, только ниже себя, старших не трогают.
+step "Лестница ролей" php $PHP_FLAGS tests/ladder.php
 step "Вход и токены: 2FA соцвхода, замок, FedCM, refresh" php $PHP_FLAGS tests/login_bounds.php
 step "Инфраструктура: журнал почты, cron, хранение, установщик" php $PHP_FLAGS tests/infra_bounds.php
 step "Мелкие находки: время входа, пароль в сессии, вход по ключу, админ портала" php $PHP_FLAGS tests/small_bounds.php
