@@ -2346,7 +2346,7 @@ ok(str_contains($kitMd, '>= ' . \App\Core\Permission::DEFAULT_LEVEL['client_admi
    Ответы стоят в документе первым экраном. Проверяем не формулировку, а
    присутствие: пропажа любого из них снова превратится в переписку. */
 ok(str_contains($kitMd, 'allow_local_login'), 'документ решает вопрос про свою форму входа');
-ok(str_contains($kitMd, 'роли этого\nпортала'), 'документ рассказывает про слова портала');
+ok(str_contains($kitMd, 'Роли заведены'), 'документ рассказывает про слова портала');
 ok(str_contains($kitMd, 'invite') && str_contains($kitMd, '403'),
     'документ объясняет, что делать с человеком без прав');
 ok(str_contains($kitMd, 'email_verified') && str_contains($kitMd, 'sso_export_users'),

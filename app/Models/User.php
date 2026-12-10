@@ -301,7 +301,9 @@ final class User
            не заводивший, молча потерял бы роли; ступень он и так получает
            словом в access_tier. Карта «роль SSO → имя у портала» убрана:
            это был второй путь к тому же слову. */
-        if ($clientDbId !== null) {
+        /* До миграции 014 у ролей нет ступени — слова не из чего выводить,
+           и токен обязан выдаваться по-старому (отставшая схема). */
+        if ($clientDbId !== null && DB::columnExists('roles', 'access_level')) {
             $vocab = array_map('intval', array_column(DB::all(
                 'SELECT slug, access_level FROM {roles} WHERE client_id = ? ORDER BY id',
                 [$clientDbId]), 'access_level', 'slug'));

@@ -294,7 +294,7 @@ try {
     echo "\n── Предпросмотр: без новых документов во фрейме, история не растёт ──\n";
     $appJs = (string)file_get_contents(SSO_ROOT . '/public/assets/js/app.js');
     $from = (int)strpos($appJs, "document.querySelectorAll('[data-look-editor]')");
-    $editor = substr($appJs, $from, (int)strpos($appJs, '---------- Карта ролей', $from) - $from);
+    $editor = substr($appJs, $from, (int)strpos($appJs, '---------- Список, который сохраняет сам', $from) - $from);
     ok(!str_contains($editor, 'location.replace') && !preg_match('~frame\.src\s*=~', $editor)
         && !str_contains($editor, 'location.href'), 'фрейм не переходит никуда после первой загрузки');
     ok(str_contains($editor, 'new DOMParser().parseFromString(html') && str_contains($editor, 'doc.body.innerHTML = next.body.innerHTML'),
