@@ -1048,20 +1048,13 @@
     refresh();
   });
 
-  /* ---------- Карта ролей: перенести подсказки в поля ----------
-     Подсказка стоит в placeholder, а не в value, намеренно: карта управляет
-     доступами, и заполнять её по содержимому чужого файла автоматически
-     нельзя. Кнопка переносит подсказки в поля — дальше человек смотрит и
-     сохраняет сам. Уже заполненное не трогаем. */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-fill-suggest]')) return;
-    var filled = 0;
-    document.querySelectorAll('input[data-suggest]').forEach(function (el) {
-      if (el.value.trim() !== '') return;
-      el.value = el.dataset.suggest;
-      filled++;
-    });
-    if (filled) e.target.closest('[data-fill-suggest]').disabled = true;
+  /* ---------- Список, который сохраняет сам ----------
+     v5.9: ступень роли портала меняется одним выбором, без второй кнопки
+     «Сохранить». Без JS рядом остаётся кнопка в <noscript>. */
+  document.addEventListener('change', function (e) {
+    var sel = e.target.closest('select[data-autosubmit]');
+    if (!sel || !sel.form) return;
+    if (sel.form.requestSubmit) sel.form.requestSubmit(); else sel.form.submit();
   });
 
   /* ---------- Офлайн-заглушка: повторить именно ту страницу ----------

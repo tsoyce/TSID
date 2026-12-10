@@ -362,11 +362,8 @@ final class ClientsController extends AdminBase
            12.09 (v4.66). */
         $notes = [];
         if ($r['roles_unmapped'] !== []) {
-            $notes[] = t('роли портала без пары в SSO: :list — заведите их в «Ролях» портала или сопоставьте в карте, затем заберите людей ещё раз',
+            $notes[] = t('роли портала без пары в SSO: :list — заведите их в «Ролях» портала, затем заберите людей ещё раз',
                 ['list' => implode(', ', array_keys($r['roles_unmapped']))]);
-        }
-        if ($r['roles_refused'] !== []) {
-            $notes[] = t('общие роли SSO перенос не выдаёт: :list', ['list' => implode(', ', array_keys($r['roles_refused']))]);
         }
         $notes = array_merge($notes, $r['errors']);
         if ($notes !== []) {
@@ -375,64 +372,6 @@ final class ClientsController extends AdminBase
             Flash::success($msg);
         }
         redirect('/admin/clients/' . (int)$client['id'] . '/users/preview');
-    }
-
-    /** POST /admin/clients/{id}/rolemap — переписать карту ролей целиком. */
-    public function saveRoleMap(string $id): never
-    {
-        $this->requirePerm('clients.write');
-        $client = Client::find((int)$id);
-        if (!$client) ErrorPage::render(404);
-        $this->assertClientScope((int)$client['id']);
-
-        $result = \App\Models\ClientRoleMap::replace((int)$client['id'], (array)($_POST['map'] ?? []));
-        Flash::success(t('Карта сохранена: сопоставлено ролей — :n.', ['n' => $result['saved']]));
-        redirect('/admin/clients/' . (int)$client['id'] . '/roles');
-    }
-
-    /** GET /admin/clients/{id}/rolemap.json — выгрузка для переноса. */
-    public function exportRoleMap(string $id): never
-    {
-        $this->requirePerm('clients.read');
-        $client = Client::find((int)$id);
-        if (!$client) ErrorPage::render(404);
-        $this->assertClientScope((int)$client['id']);
-
-        header('Content-Type: application/json; charset=utf-8');
-        header('Content-Disposition: attachment; filename="rolemap-'
-            . \App\Core\Translit::slug((string)$client['name'], 'client') . '.json"');
-        echo \App\Models\ClientRoleMap::toJson($client);
-        exit;
-    }
-
-    /** POST /admin/clients/{id}/rolemap/import — загрузка карты из файла. */
-    public function importRoleMap(string $id): never
-    {
-        $this->requirePerm('clients.write');
-        $client = Client::find((int)$id);
-        if (!$client) ErrorPage::render(404);
-        $this->assertClientScope((int)$client['id']);
-
-        $f = $_FILES['map'] ?? null;
-        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 256 * 1024) {
-            Flash::error(t('Файл не загрузился.'));
-            redirect('/admin/clients/' . (int)$client['id'] . '/roles');
-        }
-        $map = \App\Models\ClientRoleMap::fromJson((string)file_get_contents($f['tmp_name']));
-        if ($map === null) {
-            /* Не тот файл — обычное дело. Говорим об этом прямо, а не падаем
-               посреди импорта с ошибкой разбора. */
-            Flash::error(t('Это не карта ролей: в файле нет объекта roles.'));
-            redirect('/admin/clients/' . (int)$client['id'] . '/roles');
-        }
-        $result = \App\Models\ClientRoleMap::replace((int)$client['id'], $map);
-        if ($result['unknown'] !== []) {
-            Flash::info(t('Пропущены неизвестные роли: :list', [
-                'list' => implode(', ', array_slice($result['unknown'], 0, 10)),
-            ]));
-        }
-        Flash::success(t('Карта загружена: сопоставлено ролей — :n.', ['n' => $result['saved']]));
-        redirect('/admin/clients/' . (int)$client['id'] . '/roles');
     }
 
     /**
@@ -621,13 +560,15 @@ final class ClientsController extends AdminBase
                 'SELECT ur.role_id, COUNT(*) AS n FROM {user_roles} ur
                    JOIN {roles} r ON r.id = ur.role_id
                   WHERE r.client_id = ? GROUP BY ur.role_id', [$cid]), 'n', 'role_id'),
-            /* Глобальные роли плюс роли самого портала: чужие клиентские
-               в карту попадать не должны. */
-            /* Только общие роли SSO (v4.69): свои роли портал получает как
-               есть, мимо карты. С ними в форме стояли два поля map[admin] и два
-               map[user], и второе при сохранении затирало первое. */
-            'mappableRoles' => \App\Core\DB::all('SELECT id, slug, name FROM {roles}
-                WHERE client_id IS NULL ORDER BY slug'),
+            /* Ступени, на которые можно поставить слово портала: не выше
+               потолка этажа (v5.9). */
+            /* Менять ступень — право roles.write: без него список только
+               показывает ступень, а не ведёт на 403. */
+            'mayLevel' => \App\Core\Auth::can('roles.write'),
+            'steps' => array_map(static fn(array $s): string => $s[1], array_filter(
+                \App\Core\Ladder::STEPS,
+                static fn(int $n): bool => $n <= \App\Core\Ladder::CEILING[\App\Core\Scope::CLIENT],
+                ARRAY_FILTER_USE_KEY)),
         ]);
     }
 
@@ -831,7 +772,7 @@ final class ClientsController extends AdminBase
                этом нельзя — на той стороне разбор сломается тихо. */
             Audit::log('admin.client.slug', ['client' => (int)$client['id'],
                 'meta' => ['from' => (string)$client['slug'], 'to' => $slugNew]]);
-            Flash::success(t('Портал обновлён. Машинное имя теперь «:slug» — если карта ролей пуста, портал начнёт получать роли с новым префиксом.',
+            Flash::success(t('Портал обновлён. Машинное имя теперь «:slug» — если у портала нет своих ролей, он начнёт получать роли с новым префиксом.',
                 ['slug' => $slugNew]));
         } else {
             Flash::success('Портал обновлён.');
@@ -926,7 +867,7 @@ final class ClientsController extends AdminBase
             'retry_event' => 'clients.write',
             'create_invite' => 'clients.write', 'revoke_invite' => 'clients.write',
             'role_grant' => 'roles.write', 'role_revoke' => 'roles.write',
-            'role_adopt' => 'roles.write', 'role_relevel' => 'roles.write',
+            'role_adopt' => 'roles.write', 'role_level' => 'roles.write',
             'delete' => 'clients.delete',
         ];
         if (isset($needs[$act])) $this->requirePerm($needs[$act]);
@@ -963,25 +904,37 @@ final class ClientsController extends AdminBase
                 redirect('/admin/clients/' . (int)$client['id'] . '/roles');
             }
 
-            /* Выставить заведённой роли уровень по имени. До v4.61 «admin»
-               портала заводился с двадцаткой — у Архива это читалось как
-               «администратор … 20 · Пользователь». Молча переписывать нельзя:
-               уровень меняет то, что портал видит о людях, — поэтому кнопка, и
-               только вверх, до того, что значит имя. */
-            case 'role_relevel': {
-                $slug = mb_strtolower(trim((string)($_POST['slug'] ?? '')));
-                $role = Role::findBySlug($slug, (int)$client['id']);
-                if (!$role) {
+            /* Ступень слова портала (v5.9) — выпадающим списком в строке.
+               Менять ступень слова — то же, что выдавать её всем, у кого оно
+               есть, поэтому и правило то же: не выше потолка этажа и строго
+               ниже своей ступени здесь — и для новой ступени, и для прежней.
+               Иначе админ портала поднял бы своё слово до своей же ступени
+               или опустил слово равного. */
+            case 'role_level': {
+                $role = Role::find((int)($_POST['role_id'] ?? 0));
+                if (!$role || (int)($role['client_id'] ?? 0) !== (int)$client['id']) {
                     Flash::error(t('Такой роли у этого сервиса нет.'));
                     break;
                 }
+                $scope = \App\Core\Scope::client((int)$client['id']);
+                $to = (int)($_POST['level'] ?? -1);
+                if (!isset(\App\Core\Ladder::STEPS[$to])) {
+                    Flash::error(t('Такой ступени нет.'));
+                    break;
+                }
                 $from = (int)($role['access_level'] ?? 0);
-                $to = max($from, \App\Core\RoleCatalog::levelForIncoming($slug));
+                $actor = \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), $scope);
+                $why = \App\Core\Ladder::refusal($actor, $to, $scope)
+                    ?? \App\Core\Ladder::refusal($actor, $from, $scope);
+                if ($why !== null) {
+                    Flash::error($why);
+                    break;
+                }
                 Role::setLevel((int)$role['id'], $to);
-                Audit::log('admin.client.role_relevel', ['client' => (int)$client['id'],
-                    'meta' => ['role' => $slug, 'from' => $from, 'to' => $to]]);
-                Flash::success(t('Роль «:slug»: уровень :from → :to.',
-                    ['slug' => $slug, 'from' => $from, 'to' => $to]));
+                Audit::log('admin.client.role_level', ['client' => (int)$client['id'],
+                    'meta' => ['role' => $role['slug'], 'from' => $from, 'to' => $to]]);
+                Flash::success(t('Роль «:slug»: ступень :from → :to.',
+                    ['slug' => $role['slug'], 'from' => $from, 'to' => $to]));
                 redirect('/admin/clients/' . (int)$client['id'] . '/roles');
             }
 

@@ -25,7 +25,6 @@ use App\Core\RoleOffer;
 use App\Core\Scope;
 use App\Models\Access;
 use App\Models\Client;
-use App\Models\ClientRoleMap;
 use App\Models\Org;
 use App\Models\Role;
 use App\Models\User;
@@ -63,26 +62,22 @@ try {
     ]);
     $cid = (int)$cid;
 
-    echo "── Карта ролей: только общие роли SSO ──\n";
+    echo "── Слова портала (v5.9) ──\n";
     $ownAdmin = Role::create($cid, 'admin', 'Администратор сервиса');
-    Role::create($cid, 'user', 'Пользователь');
-    ClientRoleMap::replace($cid, ['admin' => 'boss', 'user' => 'member']);
-    ok((int)DB::val('SELECT COUNT(*) FROM {client_role_map} WHERE client_id = ?', [$cid]) === 2,
-        'в карте две строки — общие admin и user, а не четыре вместе с одноимёнными ролями портала');
-    $map = ClientRoleMap::forClient($cid);
-    ksort($map);
-    ok($map === ['admin' => 'boss', 'user' => 'member'], 'карта читается по общим ролям', json_encode($map));
+    Role::setLevel($ownAdmin, 70);
+    Role::setPermissions($ownAdmin, []);
+    $ownUser = Role::create($cid, 'user', 'Пользователь');
+    Role::setLevel($ownUser, 20);
 
     $u1 = $person(['email' => "cards-map-$stamp@test.local", 'email_verified_at' => now()]);
     Role::assign($u1, (int)Role::findBySlug('user')['id']);
     Role::assign($u1, $ownAdmin);
     $claim = User::rolesClaim($u1, $cid);
-    ok(in_array('admin', $claim, true) && in_array('member', $claim, true) && !in_array('boss', $claim, true),
-        'роль портала уходит ему как есть, общая роль — по карте', json_encode($claim));
+    ok($claim === ['admin'], 'портал получает своё слово, без общих слагов SSO', json_encode($claim));
 
     [, $rolesPg] = http('GET', SSO . "/admin/clients/$cid/roles");
-    ok(substr_count($rolesPg, 'name="map[admin]"') === 1 && substr_count($rolesPg, 'name="map[user]"') === 1,
-        'в форме карты каждая роль один раз: поля больше не затирают друг друга');
+    ok(substr_count($rolesPg, 'name="level"') === 2 && !str_contains($rolesPg, 'id="rolemap"'),
+        'у каждого слова — список ступеней; карты ролей больше нет');
 
     echo "\n── Люди организации: один список ──\n";
     $orgId = Org::create('Проба карточек ' . $stamp, null, null);

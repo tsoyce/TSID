@@ -15,7 +15,11 @@
  *   · токен roles:write не заводит роль уровня 99 и не выдаёт роль 90;
  *   · (5.8) строки «доступа организации к порталу» миграция переводит в личные
  *     доступы и роли в области портала; в портал своей организации участник
- *     входит сам, в чужой — больше нет.
+ *     входит сам, в чужой — больше нет;
+ *   · (5.9) портал получает своё слово для итоговой ступени человека, а нет
+ *     такого — ближайшее снизу; без своих ролей — слаги как раньше; карта
+ *     ролей миграцией 034 становится словами портала; ступень слова меняется
+ *     только по лестнице.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -214,11 +218,96 @@ try {
     \App\Models\Org::addMember($fo, $m3, 'member', null);
     ok(\App\Models\Access::resolveForLogin($m3, Client::find($foreign)) === 'denied',
         'выключенная организация своих не пускает');
+    echo "\n── Слово портала (5.9) ──\n";
+    $vocab = ['seller' => 20, 'editor' => 60, 'owner' => 70];
+    ok(Ladder::words($vocab, 80, []) === ['owner'], 'админ организации получает старшее слово портала');
+    ok(Ladder::words($vocab, 65, []) === ['editor'], 'нет слова на ступень — ближайшее снизу');
+    ok(Ladder::words(['editor' => 60], 20, []) === [], 'нет слова не выше ступени — список пуст');
+    ok(Ladder::words(['seller' => 20, 'buyer' => 20], 20, ['buyer']) === ['buyer'],
+        'прямо выданное слово вытесняет выведенное той же ступени');
+    ok(Ladder::words($vocab, 90, ['seller']) === ['seller', 'owner'], 'выданное ниже — и слово своей ступени');
+    ok(Ladder::words($vocab, 90, ['ghost']) === ['owner'], 'чужое слово не уходит');
+
+    [$w] = Client::create(['name' => 'Магазин ' . $stamp, 'slug' => 'ladder-w-' . $stamp,
+        'base_url' => "https://ladder-w-$stamp.example", 'redirect_uris' => ["https://ladder-w-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-w-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'open']);
+    $w = (int)$w;
+    $clients[] = $w;
+    $wo = \App\Models\Org::create('Вася и сыновья ' . $stamp, null, null);
+    $orgs[] = $wo;
+    DB::update('clients', ['org_id' => $wo], 'id = ?', [$w]);
+    \App\Core\AccessResolver::forget();
+    $seller = Role::create($w, 'seller', 'Продавец');
+    Role::setLevel($seller, 20);
+    $ownerWord = Role::create($w, 'owner', 'Хозяин');
+    Role::setLevel($ownerWord, 70);
+    $uncle = $person('uncle');
+    Role::assignScoped($uncle, (int)Role::findBySlug('org_owner')['id'], Scope::org($wo));
+    $claim = User::rolesClaim($uncle, $w);
+    $lvl = AccessLevel::forClient(User::find($uncle), $w);
+    ok($claim === ['owner'] && $lvl >= 70, 'владелец организации приезжает в её портал со словом owner',
+        json_encode($claim) . " / $lvl");
+    $buyer = $person('buyer');
+    ok(User::rolesClaim($buyer, $w) === ['seller'], 'обычный человек — со словом своей ступени',
+        json_encode(User::rolesClaim($buyer, $w)));
+    ok(User::rolesClaim($uncle, $a) !== ['owner'], 'в чужом портале его слово не действует');
+
+    [$l] = Client::create(['name' => 'Без слов ' . $stamp, 'slug' => 'ladder-l-' . $stamp,
+        'base_url' => "https://ladder-l-$stamp.example", 'redirect_uris' => ["https://ladder-l-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-l-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'open']);
+    $l = (int)$l;
+    $clients[] = $l;
+    ok(in_array('user', User::rolesClaim($buyer, $l), true), 'портал без своих ролей получает слаги как раньше');
+
+    /* Строки карты, записанные до 5.9. */
+    DB::insert('client_role_map', ['client_id' => $l, 'role_id' => (int)$adminRole['id'],
+        'external_name' => 'boss', 'created_at' => now()]);
+    DB::insert('client_role_map', ['client_id' => $l, 'role_id' => (int)Role::findBySlug('user')['id'],
+        'external_name' => 'member', 'created_at' => now()]);
+    (require __DIR__ . '/../migrations/034_portal_words.php')();
+    $boss = Role::findBySlug('boss', $l);
+    ok($boss !== null && (int)$boss['access_level'] === 70, 'admin → boss стал словом портала на 70, не на 90',
+        (string)($boss['access_level'] ?? 'нет'));
+    ok((int)(Role::findBySlug('member', $l)['access_level'] ?? 0) === 20, 'user → member — на 20');
+    ok(DB::all('SELECT role_id FROM {role_permissions} WHERE role_id = ?', [(int)($boss['id'] ?? 0)]) === [],
+        'прав SSO слово не получило');
+    ok((int)DB::val('SELECT COUNT(*) FROM {client_role_map}') === 0, 'карта пуста');
+    ok(User::rolesClaim($admin, $l) === ['boss'], 'админ SSO приезжает boss, как по карте',
+        json_encode(User::rolesClaim($admin, $l)));
+    ok(User::rolesClaim($buyer, $l) === ['member'], 'остальные — member, как по карте');
+
+    echo "\n── Ступень слова — по лестнице (5.9) ──\n";
+    /* Админу портала даём право правки ролей на время проверки: само право —
+       галочка, а «на ком и до какой ступени» держит лестница. */
+    $ca = Role::clientAdmin();
+    $caPerms = Role::permissions((int)$ca['id']);
+    Role::setPermissions((int)$ca['id'], array_values(array_unique(array_merge($caPerms, ['roles.read', 'roles.write']))));
+    $keeper = $person('keeper');
+    Role::assignScoped($keeper, (int)$ca['id'], Scope::client($w));
+    $kJar = sys_get_temp_dir() . '/ladder-keeper.txt';
+    @unlink($kJar);
+    $login('keeper', $kJar);
+    [$st, $wr] = http('GET', SSO . "/admin/clients/$w/roles", [], [], $kJar);
+    ok($st === 200 && str_contains($wr, 'name="level"'), 'список ступеней виден', "код $st");
+    $setLevel = static function (int $rid, int $to) use ($w, $wr, $kJar): int {
+        http('POST', SSO . "/admin/clients/$w/action", ['_csrf' => csrfOf($wr), 'action' => 'role_level',
+            'role_id' => $rid, 'level' => $to], [], $kJar);
+        return (int)Role::find($rid)['access_level'];
+    };
+    ok($setLevel($seller, 50) === 50, 'слово ниже себя ставится на ступень ниже себя');
+    ok($setLevel($seller, 70) === 50, 'на свою ступень — нет');
+    ok($setLevel($ownerWord, 55) === 70, 'слово выше себя не опускается');
+    ok($setLevel($seller, 25) === 50, 'не ступень лестницы — нет');
+    @unlink($kJar);
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);
     foreach ($clients as $cid) Client::purge($cid);
     foreach ($people as $uid) User::purge($uid);
+    foreach ($roles as $rid) if (Role::find($rid)) Role::delete($rid);
+    if (isset($ca, $caPerms)) Role::setPermissions((int)$ca['id'], $caPerms);
     @unlink($JAR);
     @unlink($PORTAL_JAR);
 }
