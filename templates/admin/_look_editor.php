@@ -163,8 +163,9 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
     $btnSample = static fn(string $kind): string => '<span class="btn-sample bs-' . $kind . '">' . esc(t('Войти')) . '</span>';
     ?>
     <?= field_choices('look[radius]', t('Скругление углов'), $radiusOptions, $v('radius'), ['class' => 'choices-compact']) ?>
-    <?= field_choices('look[button]', t('Главная кнопка'), $opts(['fill' => t('Заливка'), 'soft' => t('Мягкая'), 'outline' => t('Контур')], t('Как у сайта'),
-          ['' => $btnSample('fill'), 'fill' => $btnSample('fill'), 'soft' => $btnSample('soft'), 'outline' => $btnSample('outline')]), $v('button'), ['cols' => 4]) ?>
+    <?= field_choices('look[button]', t('Главная кнопка'), $opts(['fill' => t('Заливка'), 'soft' => t('Мягкая'), 'outline' => t('Контур'), 'gradient' => t('Градиент')], t('Как у сайта'),
+          ['' => $btnSample('fill'), 'fill' => $btnSample('fill'), 'soft' => $btnSample('soft'), 'outline' => $btnSample('outline'),
+           'gradient' => $btnSample('gradient')]), $v('button'), ['cols' => 5]) ?>
     <?= field_choices('look[field_border]', t('Рамка полей'), $opts(['1' => '1 px', '1.5' => '1,5 px', '2' => '2 px'], t('Как у сайта')), $v('field_border'), $seg) ?>
     <?= field_choices('look[control]', t('Высота полей и кнопок'), $opts(['compact' => t('Плотная'), 'normal' => t('Обычная'), 'large' => t('Крупная')], t('Как у сайта')), $v('control'), $seg) ?>
     <?= field_choices('look[shadows]', t('Тени'), $opts(['none' => t('Без теней'), 'soft' => t('Мягкие'), 'strong' => t('Заметные')], t('Как у сайта')), $v('shadows'), $seg) ?>
@@ -177,8 +178,9 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
     <?= field_choices('look[theme_default]', t('Тема для новых посетителей'), $opts(['light' => t('Светлая'), 'dark' => t('Тёмная')], t('Как у устройства')), $v('theme_default'), $seg + [
           'hint' => t('Пока человек сам не переключил тему кнопкой внизу. Выбор человека главнее.')]) ?>
     <?php $patternSample = static fn(string $p): string => '<span class="pattern-sample ps-' . $p . '"></span>'; ?>
-    <?= field_choices('look[pattern]', t('Узор фона'), $opts(['grid' => t('Сетка'), 'lines' => t('Линии')], t('Без узора'),
-          ['' => $patternSample('none'), 'grid' => $patternSample('grid'), 'lines' => $patternSample('lines')]), $v('pattern'), ['cols' => 3]) ?>
+    <?= field_choices('look[pattern]', t('Узор фона'), $opts(['grid' => t('Сетка'), 'lines' => t('Линии'), 'pixels' => t('Пиксели')], t('Без узора'),
+          ['' => $patternSample('none'), 'grid' => $patternSample('grid'), 'lines' => $patternSample('lines'),
+           'pixels' => $patternSample('pixels')]), $v('pattern'), ['cols' => 4]) ?>
     <input type="hidden" name="look[wash]" value="0">
     <?= field_toggle('look[wash]', t('Подкраска фона'), ($theme['wash'] ?? true) !== false,
           t('Лёгкие пятна акцентного цвета на фоне страницы. Выключено — фон ровный.'), ['id' => 'look-wash']) ?>
