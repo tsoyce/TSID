@@ -128,5 +128,14 @@ $th = preg_match('~\n\.table th \{([^}]*)\}~', $app, $mm) ? $mm[1] : '';
 ok($th !== '' && !str_contains($th, 'uppercase'), 'шапка таблицы — строчными');
 ok(str_contains($app, '.kpi-value { font-size: var(--fs-44);'), 'крупное число плитки — 44px');
 
+echo "\n── Кабинет (v5.19) ──\n";
+$idcss = $src('public/assets/css/identity.css');
+$profile = $src('templates/profile/index.php');
+ok(str_contains($profile, "avatar_html(\$user, 64)") && in_array(64, AVATAR_SIZES, true) && str_contains($app, '.avatar-64 {'),
+    'карточка «кто вы» — аватар 64, и такой размер есть в списке и в стилях');
+ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'bento-card col-6') === 2 && substr_count($profile, 'bento-card col-4') === 1,
+    'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
+ok(str_contains($idcss, '.pass-trigger .tile-end .hint { display: none; }'), 'на телефоне имя не уступает место подписи «Удостоверение»');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

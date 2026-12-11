@@ -32,7 +32,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
          целиком открывается по нажатию и занимает всё внимание. Заодно номер,
          роль и MRZ перестают попадать в каждый скриншот профиля. */ ?>
 <button class="pass-trigger mb-16" type="button" data-modal-open="pass-sheet">
-  <?= avatar_html($user, 48) ?>
+  <?= avatar_html($user, 64) ?>
   <span class="tile-main">
     <span class="tile-title"><?= esc(user_name($user)) ?><?php if ($user['is_verified_badge']): ?>
       <span class="verified-badge" title="<?= esc(t('Подтверждённый аккаунт')) ?>"><?= icon('badge-check', 15) ?></span>
@@ -64,14 +64,17 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
     <div class="bc-footer"><a href="/profile/security"><?= esc(t('Настроить →')) ?></a></div>
   </div>
 
+  <?php /* v5.19: сервисы шире — список в две колонки, а не столбик в
+           треть экрана; устройства и входы делят второй ряд поровну. Раньше
+           «Последние входы» стояли одни под тремя карточками. */ ?>
   <!-- Сервисы -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-8">
     <div class="bc-title"><?= esc(t('Сервисы')) ?> (<?= count($services) ?>)</div>
     <?php if ($services === []): ?>
       <?= empty_state('portal', t('Пока ни одного входа в порталы'), '', 'pad-16') ?>
     <?php else: ?>
-      <div class="stack">
-      <?php foreach (array_slice($services, 0, 4) as $s): ?>
+      <div class="svc-grid">
+      <?php foreach (array_slice($services, 0, 6) as $s): ?>
         <div class="row gap-8">
           <span class="badge <?= $s['status'] === 'active' ? 'badge-ok' : ($s['status'] === 'pending' ? 'badge-warn' : 'badge-danger') ?>">●</span>
           <span class="cell-main"><?= esc($s['name']) ?></span>
@@ -88,7 +91,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </div>
 
   <!-- Сессии -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Устройства')) ?> (<?= count($sessions) ?>)</div>
     <div class="stack">
     <?php foreach ($sessions as $s): ?>
@@ -103,7 +106,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </div>
 
   <!-- Последние входы -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Последние входы')) ?></div>
     <?php if ($logins === []): ?>
       <?= empty_state('clock', t('История пока пуста'), '', 'pad-16') ?>

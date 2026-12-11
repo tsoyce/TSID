@@ -657,7 +657,7 @@ function mail_button(string $url, string $label): string
  * четыре новых списка людей просили 28, экран блокировки — 56, и ни одного
  * такого правила в CSS не было.
  */
-const AVATAR_SIZES = [24, 32, 48, 96];
+const AVATAR_SIZES = [24, 32, 48, 64, 96];
 
 function avatar_html(array $u, int $size = 32): string
 {

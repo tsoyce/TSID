@@ -1395,6 +1395,13 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => '«Последние входы» снова стоят одни под тремя карточками (v5.19)',
+        'file'  => 'templates/profile/index.php',
+        'from'  => "  <!-- Последние входы -->\n  <div class=\"bento-card col-6\">",
+        'to'    => "  <!-- Последние входы -->\n  <div class=\"bento-card col-4\">",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => 'толщина заголовков снова зашита в CSS',
         'file'  => 'public/assets/css/app.css',
         'from'  => "h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: var(--fw-heading, 600); }",
