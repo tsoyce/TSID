@@ -62,6 +62,22 @@ final class RoleOffer
     }
 
     /**
+     * Роли, которые ЭТОТ человек может выдать в области (v5.10): уместные здесь
+     * и ему по чину — ниже его ступени и не выше потолка этажа (Ladder). До
+     * 5.10 список показывал всё уместное, и выбранная роль не своей ступени
+     * отказывала уже после нажатия.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function grantable(Scope $scope, ?int $actorId = null): array
+    {
+        $actorId ??= (int)Auth::id();
+        $level = Ladder::levelIn($actorId, $scope);
+        return array_values(array_filter(self::inScope($scope),
+            static fn(array $r): bool => Ladder::refusal($level, (int)$r['access_level'], $scope) === null));
+    }
+
+    /**
      * Можно ли выдать здесь именно эту роль.
      *
      * Проверка серверная и обязательная: список рисуется в разметке, а

@@ -440,6 +440,26 @@ final class User
         return array_values(array_unique($ids));
     }
 
+    /**
+     * Организации, которые человек ведёт (v5.10): выдачи в области организации
+     * с правом orgs.read — «Владелец» и «Админ организации» или роль, которой
+     * это право дали руками. До 5.10 раздел организации открывался только
+     * глобальному админу, и «дядя Вася», владелец своей организации, не видел
+     * её вовсе — хотя лестница уже давала ему ступень 80.
+     *
+     * @return list<int>
+     */
+    public static function orgAdminOrgIds(int $userId): array
+    {
+        if (!\App\Core\AccessResolver::ready()) return [];
+        return array_values(array_unique(array_map('intval', array_column(DB::all(
+            'SELECT DISTINCT ur.scope_id FROM {user_roles} ur
+               JOIN {role_permissions} rp ON rp.role_id = ur.role_id
+               JOIN {orgs} o ON o.id = ur.scope_id
+              WHERE ur.user_id = ? AND rp.perm = ? AND ur.scope_type = ?',
+            [$userId, 'orgs.read', \App\Core\Scope::ORG]), 'scope_id'))));
+    }
+
     /* ---- Блокировка и lockout ---- */
 
     public static function registerFailedLogin(array $user): void

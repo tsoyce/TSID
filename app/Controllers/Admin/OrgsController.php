@@ -20,10 +20,14 @@ final class OrgsController extends AdminBase
     public function index(): never
     {
         $this->requirePerm('orgs.read');
-        $this->requireGlobalAdmin();
+        /* v5.10: тот, кто ведёт организации, видит свои; глобальный админ — все. */
+        $mine = $this->permittedOrgIds();
+        if ($mine === []) ErrorPage::render(403);
         View::render('admin/orgs', [
             'pageTitle' => t('Организации'),
-            'orgs' => Org::all(),
+            'orgs' => $mine === null ? Org::all()
+                : array_values(array_filter(Org::all(), static fn(array $o): bool => in_array((int)$o['id'], $mine, true))),
+            'mayCreate' => $mine === null,
         ]);
     }
 
@@ -50,10 +54,14 @@ final class OrgsController extends AdminBase
      */
     private function org(string $id, string $perm = 'orgs.read'): array
     {
-        $this->requirePerm($perm);
-        $this->requireGlobalAdmin();
         $org = Org::find((int)$id);
-        if (!$org) ErrorPage::render(404);
+        /* v5.10: свою организацию открывает и тот, кто её ведёт. Чужую — 403,
+           а не 404: так же отвечают порталы вне области. */
+        if (!$org) {
+            $this->requirePerm($perm);
+            ErrorPage::render(404);
+        }
+        $this->requireOrgPerm($perm, (int)$org['id']);
         return $org;
     }
 
@@ -118,15 +126,23 @@ final class OrgsController extends AdminBase
             'pageTitle' => t('Пользователи — :name', ['name' => $org['name']]),
             'people' => $this->peopleOf($orgId, $projectIds),
             'projectCount' => count($projectIds),
-            'roles' => Org::ROLES,
+            /* v5.10: в списке полномочий — только то, что выдающему по чину. */
+            'roles' => array_filter(Org::ROLES,
+                static fn(string $key): bool => self::orgRoleRefusal($orgId, $key) === null, ARRAY_FILTER_USE_KEY),
+            /* Состав ведёт тот, у кого orgs.write в этой организации (v5.10). */
+            'mayMembers' => \App\Core\Auth::isAdmin() ? \App\Core\Auth::can('orgs.write')
+                : \App\Core\Auth::can('orgs.write', \App\Core\Scope::org($orgId)),
             /* Роли на область организации — в строке участника (v4.68), тем же
                куском, что у людей сервиса. Действия организации доступны только
                глобальному администратору — кнопки выдачи рисуем ему же. */
             'scope' => $scope = \App\Core\Scope::org($orgId),
-            'grantable' => \App\Core\RoleOffer::inScope($scope),
+            'grantable' => \App\Core\RoleOffer::grantable($scope),
             'offerWhy' => \App\Core\RoleOffer::why($scope),
             'rolesByUser' => \App\Core\RoleOffer::grantsByUser($scope),
-            'mayRoles' => $this->permittedClientIds() === null && \App\Core\Auth::can('roles.write'),
+            /* v5.10: право выдавать — в области этой организации; на ком и до
+               какой ступени — решает лестница. */
+            'mayRoles' => \App\Core\Auth::isAdmin() ? \App\Core\Auth::can('roles.write')
+                : \App\Core\Auth::can('roles.write', $scope),
         ], '', $this->counts($orgId));
     }
 
@@ -249,14 +265,23 @@ final class OrgsController extends AdminBase
 
     public function action(string $id): never
     {
-        $this->requireGlobalAdmin();
         $org = Org::find((int)$id);
-        if (!$org) ErrorPage::render(404);
+        if (!$org) {
+            $this->requirePerm('orgs.write');
+            ErrorPage::render(404);
+        }
         $orgId = (int)$org['id'];
 
         /* Право под каждое действие — таблицей до switch (см. порталы). */
         $act = (string)($_POST['action'] ?? '');
-        $this->requirePerm($act === 'delete' ? 'orgs.delete' : 'orgs.write');
+        $this->requireOrgPerm($act === 'delete' ? 'orgs.delete' : 'orgs.write', $orgId);
+        /* v5.10: владелец ведёт состав, роли и название своей организации.
+           Присоединить или отдать портал, выключить или удалить организацию —
+           решения SSO: ничей портал ведает только он, а выключение снимает
+           доступ со всех разом. */
+        if (in_array($act, ['project_attach', 'project_detach', 'toggle', 'delete'], true)) {
+            $this->requireGlobalAdmin();
+        }
 
         /* Куда вернуть: в тот раздел, откуда пришли. Действие меняет часть
            работы, а не место работы, и выбрасывать человека на обзор после
@@ -405,7 +430,7 @@ final class OrgsController extends AdminBase
                    в обзоре стояла кнопка, которая слала «disable»/«enable», а
                    таких действий здесь нет: выключить организацию из обзора
                    было нельзя, кнопка молча ничего не делала. */
-                if (isset($_POST['active_present'])) {
+                if (isset($_POST['active_present']) && Auth::isAdmin()) {
                     $want = !empty($_POST['is_active']) ? 1 : 0;
                     if ($want !== (int)$org['is_active']) {
                         \App\Core\DB::update('orgs', ['is_active' => $want], 'id = ?', [$orgId]);

@@ -241,14 +241,22 @@ final class Auth
         return User::clientAdminClientIds((int)self::id());
     }
 
-    /** Пускаем в /admin: глобальные админы или client_admin хотя бы одного портала. */
+    /** id организаций, которые человек ведёт (v5.10). */
+    public static function orgAdminIds(): array
+    {
+        if (!self::check()) return [];
+        return User::orgAdminOrgIds((int)self::id());
+    }
+
+    /** Пускаем в /admin: глобальные админы, client_admin хотя бы одного портала
+        или те, кто ведёт организацию (v5.10). */
     public static function requireAdminArea(): void
     {
         if (!self::check()) {
             $_SESSION['return_to'] = $_SERVER['REQUEST_URI'] ?? '/admin';
             redirect('/login');
         }
-        if (self::isAdmin() || self::clientAdminIds() !== []) {
+        if (self::isAdmin() || self::clientAdminIds() !== [] || self::orgAdminIds() !== []) {
             // 2FA для админ-ролей — опциональная политика (включается в настройках)
             if (Setting::get('policy.admin_require_2fa') === '1') {
                 $u = self::realUser();

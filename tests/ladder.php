@@ -19,7 +19,11 @@
  *   · (5.9) портал получает своё слово для итоговой ступени человека, а нет
  *     такого — ближайшее снизу; без своих ролей — слаги как раньше; карта
  *     ролей миграцией 034 становится словами портала; ступень слова меняется
- *     только по лестнице.
+ *     только по лестнице;
+ *   · (5.10) владелец организации открывает её раздел: свою — да, чужую — нет,
+ *     опасную зону и чужие порталы — нет; без порталов попадает в свою
+ *     организацию, а не в сводку установки; списки выдачи показывают только
+ *     роли ниже ступени выдающего.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -301,6 +305,73 @@ try {
     ok($setLevel($ownerWord, 55) === 70, 'слово выше себя не опускается');
     ok($setLevel($seller, 25) === 50, 'не ступень лестницы — нет');
     @unlink($kJar);
+    echo "\n── Раздел организации — её владельцу (5.10) ──\n";
+    $lone = \App\Models\Org::create('Без порталов ' . $stamp, null, null);
+    $orgs[] = $lone;
+    $uJar = sys_get_temp_dir() . '/ladder-uncle.txt';
+    @unlink($uJar);
+    $login('uncle', $uJar);
+    [$st, $list] = http('GET', SSO . '/admin/orgs', [], [], $uJar);
+    ok($st === 200 && str_contains($list, 'Вася и сыновья ' . $stamp) && !str_contains($list, 'Лестница доступ ' . $stamp),
+        'в списке организаций владелец видит свою, а не чужие', "код $st");
+    ok(!str_contains($list, 'data-modal-open="org-modal"'), 'и не заводит новые');
+    [$st] = http('GET', SSO . "/admin/orgs/$wo", [], [], $uJar);
+    ok($st === 200, 'свою организацию открывает', "код $st");
+    [$st] = http('GET', SSO . "/admin/orgs/$fo", [], [], $uJar);
+    ok($st === 403, 'чужую — нет', "код $st");
+    [$st] = http('GET', SSO . "/admin/orgs/$wo/danger", [], [], $uJar);
+    ok($st === 403, 'опасная зона — не его', "код $st");
+    [$st, $wPeople] = http('GET', SSO . "/admin/orgs/$wo/people", [], [], $uJar);
+    ok($st === 200 && str_contains($wPeople, 'name="email"') && str_contains($wPeople, '<option value="admin"')
+        && !str_contains($wPeople, '<option value="owner"'),
+        'состав ведёт сам, но владельца себе равного не назначает', "код $st");
+    http('POST', SSO . "/admin/orgs/$wo/action", ['_csrf' => csrfOf($wPeople), 'action' => 'project_detach',
+        'client_id' => $w], [], $uJar);
+    ok((int)DB::val('SELECT org_id FROM {clients} WHERE id = ?', [$w]) === $wo, 'свой портал от организации не отсоединяет');
+    http('POST', SSO . "/admin/orgs/$wo/action", ['_csrf' => csrfOf($wPeople), 'action' => 'rename',
+        'name' => 'Вася и внуки ' . $stamp, 'active_present' => 1], [], $uJar);
+    ok(DB::val('SELECT name FROM {orgs} WHERE id = ?', [$wo]) === 'Вася и внуки ' . $stamp
+        && (int)DB::val('SELECT is_active FROM {orgs} WHERE id = ?', [$wo]) === 1,
+        'название меняет, а организацию этим не выключает');
+    [, $wProj] = http('GET', SSO . "/admin/orgs/$wo/projects", [], [], $uJar);
+    ok(!str_contains($wProj, 'value="project_attach"'), 'ничьи порталы себе не присоединяет');
+    @unlink($uJar);
+
+    /* Админ организации (75): orgs.read есть, orgs.write — нет. Право
+       спрашивается в области этой организации, а не суммой всех выдач. */
+    $deputy = $person('deputy');
+    Role::assignScoped($deputy, (int)Role::findBySlug('org_admin')['id'], Scope::org($wo));
+    Role::assignScoped($deputy, (int)Role::findBySlug('org_owner')['id'], Scope::org($lone));
+    $dJar = sys_get_temp_dir() . '/ladder-deputy.txt';
+    @unlink($dJar);
+    $login('deputy', $dJar);
+    [$st, $dOver] = http('GET', SSO . "/admin/orgs/$wo", [], [], $dJar);
+    http('POST', SSO . "/admin/orgs/$wo/action", ['_csrf' => csrfOf($dOver), 'action' => 'rename',
+        'name' => 'Захват ' . $stamp], [], $dJar);
+    ok($st === 200 && DB::val('SELECT name FROM {orgs} WHERE id = ?', [$wo]) === 'Вася и внуки ' . $stamp,
+        'админ организации её не переименовывает правом владельца другой', "код $st");
+    @unlink($dJar);
+
+    $loner = $person('loner');
+    Role::assignScoped($loner, (int)Role::findBySlug('org_owner')['id'], Scope::org($lone));
+    $lJar = sys_get_temp_dir() . '/ladder-loner.txt';
+    @unlink($lJar);
+    $login('loner', $lJar);
+    [$st, , $to] = http('GET', SSO . '/admin', [], [], $lJar);
+    ok($st === 302 && str_ends_with($to, "/admin/orgs/$lone"), 'без порталов — в свою организацию, а не в сводку', "$st $to");
+    [$st] = http('GET', SSO . "/admin/orgs/$lone", [], [], $lJar);
+    ok($st === 200, 'и она открывается', "код $st");
+    [$st, $uList] = http('GET', SSO . '/admin/users', [], [], $lJar);
+    ok($st === 200 && !str_contains($uList, "ladder-plain-$stamp"), 'чужих людей в списке не видит', "код $st");
+    @unlink($lJar);
+
+    echo "\n── Выдают только то, что по чину (5.10) ──\n";
+    $offerSys = array_column(\App\Core\RoleOffer::grantable(Scope::system(), $admin), 'access_level', 'slug');
+    ok(isset($offerSys['auditor']) && max($offerSys) < 90, 'админу SSO к выдаче — только роли ниже 90',
+        json_encode($offerSys));
+    $offerPortal = array_column(\App\Core\RoleOffer::grantable(Scope::client($a), $pa), 'slug');
+    ok(in_array('editor', $offerPortal, true) && !in_array('client_admin', $offerPortal, true),
+        'админу портала — редактор есть, админа портала нет', json_encode($offerPortal));
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);

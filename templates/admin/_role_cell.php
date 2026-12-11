@@ -63,7 +63,8 @@
       <select class="select select-s" name="role_id"
               aria-label="<?= esc(t('Роль для :who', ['who' => $userName])) ?>">
         <?php foreach ($offer as $r): ?>
-        <option value="<?= (int)$r['id'] ?>"><?= esc((($r['name'] ?? '') !== '' ? $r['name'] . ' · ' : '') . $r['slug']) ?></option>
+        <?php /* v5.10: ступенью впереди — список читается как лестница. */ ?>
+        <option value="<?= (int)$r['id'] ?>"><?= (int)$r['access_level'] ?> · <?= esc((($r['name'] ?? '') !== '' ? $r['name'] . ' · ' : '') . $r['slug']) ?></option>
         <?php endforeach; ?>
       </select>
       <button class="btn btn-s btn-primary" type="submit"><?= esc(t('Выдать')) ?></button>

@@ -1174,7 +1174,7 @@ function role_cell(
     ?bool $mayGrant = null
 ): string {
     $mayGrant ??= \App\Core\Auth::can('roles.write', $scope);
-    $offer ??= ($mayGrant ? \App\Core\RoleOffer::inScope($scope) : []);
+    $offer ??= ($mayGrant ? \App\Core\RoleOffer::grantable($scope) : []);
     $ask = match ($scope->type) {
         \App\Core\Scope::CLIENT => t('Отозвать роль в этом сервисе?'),
         \App\Core\Scope::ORG    => t('Отозвать роль в этой организации?'),
@@ -1256,7 +1256,8 @@ function nav_sections(bool $adminArea): array
            порталы, портал — людей. Организации видит только глобальный админ,
            поэтому у админа портала ряд просто начинается с порталов —
            вложенность при этом не ломается. */
-        if (\App\Core\Auth::isAdmin()) {
+        /* v5.10: и тому, кто ведёт организацию, — он видит свои. */
+        if (\App\Core\Auth::isAdmin() || \App\Core\Auth::orgAdminIds() !== []) {
             $primary[] = ['href' => '/admin/orgs', 'label' => t('Организации'), 'icon' => 'users'];
         }
         $primary[] = ['href' => '/admin/clients', 'label' => t('Порталы'), 'icon' => 'portal'];

@@ -505,7 +505,7 @@ final class ClientsController extends AdminBase
             /* Что осмысленно выдать здесь, решает RoleOffer, а не запрос
                «свои плюс системные»: последний вырастал до двенадцати пунктов
                с дублями `admin` и `user` и ролями чужих областей (v4.50). */
-            'grantable' => \App\Core\RoleOffer::inScope($scope),
+            'grantable' => \App\Core\RoleOffer::grantable($scope),
             'offerWhy' => \App\Core\RoleOffer::why($scope),
             /* Кому что выдано — одним запросом на страницу, а не по запросу на
                строку: людей тут до двухсот (§8, правило про запрос в переборе). */
@@ -577,7 +577,7 @@ final class ClientsController extends AdminBase
         $client = $this->client($id, 'clients.write');
         $this->clientPage($client, 'invites', [
             'invites' => \App\Models\Invite::forClient((int)$client['id']),
-            'roles' => \App\Core\RoleOffer::inScope(\App\Core\Scope::client((int)$client['id'])),
+            'roles' => \App\Core\RoleOffer::grantable(\App\Core\Scope::client((int)$client['id'])),
             'freshInvite' => (($_SESSION['fresh_invite']['client'] ?? null) === (int)$client['id'])
                 ? (function () { $u = $_SESSION['fresh_invite']['url']; unset($_SESSION['fresh_invite']); return $u; })()
                 : null,

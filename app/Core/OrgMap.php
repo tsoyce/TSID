@@ -98,7 +98,8 @@ final class OrgMap extends ObjectMap
             ['key' => 'danger', 'group' => 'danger', 'icon' => 'alert-triangle',
              'title' => 'Опасная зона', 'path' => '/danger',
              'desc' => 'Удаление организации со всем, что к ней привязано',
-             'perm' => 'orgs.delete', 'owner' => false],
+             /* v5.10: удалить организацию — решение SSO, не её владельца. */
+             'perm' => 'orgs.delete', 'owner' => false, 'global' => true],
         ];
     }
 

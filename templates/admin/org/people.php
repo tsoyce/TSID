@@ -44,7 +44,7 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
         <td>
           <?php if ($p['is_member']): ?>
           <span class="badge badge-ok"><?= esc(t('участник')) ?></span>
-          <?php elseif ($mayRoles): ?>
+          <?php elseif ($mayMembers): ?>
           <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action">
             <?= csrf_field() ?><input type="hidden" name="action" value="member_add">
             <input type="hidden" name="user_id" value="<?= $uid ?>">
@@ -59,7 +59,7 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
               $rolesByUser[$uid] ?? [], $grantable, $mayRoles) ?></td>
         <td class="hint"><?= (int)($p['services'] ?? 0) ?></td>
         <td>
-          <?php if ($p['is_member'] && $mayRoles): ?>
+          <?php if ($p['is_member'] && $mayMembers): ?>
           <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action"
                 data-confirm="<?= esc(t('Убрать из организации? Доступы, выданные через неё, пропадут.')) ?>">
             <?= csrf_field() ?><input type="hidden" name="action" value="member_remove">
@@ -79,7 +79,7 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
   <p class="hint mt-8"><?= esc($offerWhy) ?></p>
   <?php endif; ?>
 
-  <?php if ($mayRoles): ?>
+  <?php if ($mayMembers): ?>
   <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action" class="row mt-16">
     <?= csrf_field() ?><input type="hidden" name="action" value="member_add">
     <?= field_text('email', t('Добавить участника'), '', [
