@@ -3740,6 +3740,42 @@ $mutations = [
         'to'    => '?>',
         'check' => 'tests/ladder.php',
     ],
+    /* v5.12: смена ролей доходит до порталов событием access.changed. */
+    [
+        'why'   => 'выдача роли снова молчит порталам',
+        'file'  => 'app/Models/Role.php',
+        'from'  => "сразу, а не при следующем входе\n        \\App\\Oidc\\EventDispatcher::accessChanged(\$userId, \$before);",
+        'to'    => "сразу, а не при следующем входе\n",
+        'check' => 'tests/access_events.php',
+    ],
+    [
+        'why'   => 'снятая роль снова живёт на портале до входа',
+        'file'  => 'app/Models/Role.php',
+        'from'  => "до следующего входа\n        \\App\\Oidc\\EventDispatcher::accessChanged(\$userId, \$before);",
+        'to'    => "до следующего входа\n",
+        'check' => 'tests/access_events.php',
+    ],
+    [
+        'why'   => 'access.changed уходит порталам, чьи права не менялись',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "            if ((\$before[\$clientId] ?? null) === \$now) continue;\n",
+        'to'    => '',
+        'check' => 'tests/access_events.php',
+    ],
+    [
+        'why'   => 'роли уезжают порталу без scope roles',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "                if (!in_array('roles', (array)\$client['allowed_scopes'], true)) continue;\n",
+        'to'    => '',
+        'check' => 'tests/access_events.php',
+    ],
+    [
+        'why'   => 'в access.changed нет новой ступени',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "['sub' => \$user['public_id']] + \$now);",
+        'to'    => "['sub' => \$user['public_id']]);",
+        'check' => 'tests/access_events.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

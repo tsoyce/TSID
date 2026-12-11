@@ -113,6 +113,20 @@ function sso_on_access_granted(string $sub, array $payload): bool
 }
 
 /**
+ * Роли человека сменились в {{APP_NAME}} (v5.12): выдали или сняли.
+ *
+ * В $payload — то же, что в токене со scope roles: 'roles', 'access_level',
+ * 'access_tier'. Обновите права у себя по тому же правилу, что при входе, и
+ * верните true. Вернёте false — мост закроет сессии человека, и новые права
+ * приедут при следующем входе.
+ */
+function sso_on_access_changed(string $sub, array $payload): bool
+{
+    // UPDATE users SET role = ? WHERE sso_sub = ?  — роль из $payload['roles'] / ['access_level']
+    return false;
+}
+
+/**
  * Кто вправе открыть экран настроек SSO — sso/admin.php (v4.63).
  *
  * По умолчанию — администратор этого портала в {{APP_NAME}} (уровень 70 и
