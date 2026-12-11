@@ -49,25 +49,10 @@ final class RolesController extends AdminBase
            установке, и найти нужный в нём нельзя. */
         uasort($byClient, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 
-        /* v5.16: страница — лестница из девяти ступеней (Ladder::STEPS), а не
-           «системные отдельно, порталы отдельно». С 5.7 роль определяется
-           ступенью, а не своим названием: «Админ портала» у системы и «admin»
-           у сервиса — одна ступень 70, и видеть их надо рядом. Промежуточные
-           числа (65, 75) ложатся на ближайшую ступень снизу, как в токене. */
-        $ladder = [];
-        foreach (\App\Core\Ladder::STEPS as $lvl => [$stepSlug, $title]) {
-            $ladder[$stepSlug] = ['level' => $lvl, 'title' => $title, 'system' => [], 'portal' => []];
-        }
-        foreach ($roles as $r) {
-            $step = \App\Core\Ladder::step((int)($r['access_level'] ?? 20));
-            $ladder[$step][$r['client_id'] === null ? 'system' : 'portal'][] = $r;
-        }
-
         $mine = $scope === null ? \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), \App\Core\Scope::system()) : 0;
 
         View::render('admin/roles', [
             'pageTitle' => t('Роли'),
-            'ladder' => $ladder,
             'myLevel' => $mine,
             'roles' => $roles,
             'system' => $system,

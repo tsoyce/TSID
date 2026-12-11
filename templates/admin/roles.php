@@ -54,6 +54,18 @@ $head = '<thead><tr><th>' . esc(t('Роль')) . '</th><th>' . esc(t('Людей
          ступени 70, и сравнивать их удобнее рядом, чем в разных таблицах.
          Последняя колонка — где ступень можно выдать: потолок этажа
          (Ladder::CEILING) — портал до 70, организация до 80, система до 98. */
+/* Лестницу собирает шаблон из тех же $system и $byClient: один источник,
+   и экран не зависит от того, кто его отрисовал. Промежуточные числа (65, 75)
+   ложатся на ближайшую ступень снизу, как в токене. */
+$ladder = [];
+foreach (App\Core\Ladder::STEPS as $lvl => [$stepSlug, $stepTitle]) {
+    $ladder[$stepSlug] = ['level' => $lvl, 'title' => $stepTitle, 'system' => [], 'portal' => []];
+}
+foreach ($system as $r) $ladder[App\Core\Ladder::step((int)($r['access_level'] ?? 20))]['system'][] = $r;
+foreach ($byClient as $grp) {
+    foreach ($grp['roles'] as $r) $ladder[App\Core\Ladder::step((int)($r['access_level'] ?? 20))]['portal'][] = $r;
+}
+$myLevel = (int)($myLevel ?? 0);
 $floors = static function (int $lvl): string {
     if ($lvl >= App\Core\Ladder::OWNER) return t('не выдаётся — передаётся');
     $f = [t('система')];

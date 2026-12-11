@@ -101,18 +101,23 @@ $role = static fn(array $r): array => $r + ['description' => null, 'users_count'
 $rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byClient' => [], 'system' => [
     $role(['id' => 7, 'slug' => 'client_admin', 'name' => 'Админ портала', 'description' => 'Люди и роли своего портала',
         'users_count' => 6, 'access_level' => 70]),
-    $role(['id' => 8, 'slug' => 'editor', 'name' => 'Редактор', 'is_system' => 0]),
+    $role(['id' => 8, 'slug' => 'editor', 'name' => 'Редактор', 'is_system' => 0, 'users_count' => 2]),
+    $role(['id' => 9, 'slug' => 'reader', 'name' => 'Читатель']),
 ]]);
-ok(strpos($rl, '>Админ портала</a>') !== false && strpos($rl, '>Админ портала</a>') < strpos($rl, '<span class="mono">client_admin</span>'),
-    'название роли впереди, машинное имя — строкой под ним');
-ok(str_contains($rl, '<a href="/admin/users?role=7">6 человек</a>') && str_contains($rl, '>никого<'),
-    'число людей — ссылкой на список с этой ролью; пустая — «никого», а не 0');
-ok(!str_contains($rl, '>Права<')
-    && substr_count($rl, '/delete"') === 1, 'кнопки «Права» нет — название и есть ссылка; удалить можно только свою роль');
-
-ok(substr_count($rl, '<td class="text-right"></td>') === 1
-    && str_contains($css, '.table-cards td:not([data-label]):not(.cell-avatar):empty { display: none; }'),
-    'у встроенной роли ячейка действий пустая — на телефоне под карточкой нет лишнего отступа');
+/* v5.16: встроенные роли — на ступенях лестницы, своя — ещё и строкой
+   таблицы, где её можно удалить. */
+$stepOf = static fn(string $step): string
+    => preg_match('~<tr data-step="' . $step . '">(.*?)</tr>~s', $rl, $m) ? $m[1] : '';
+ok(str_contains($stepOf('portal_admin'), '<a href="/admin/roles/7">Админ портала</a> <span class="hint">· 6</span>'),
+    'встроенная роль — на своей ступени, с числом людей');
+ok(str_contains($stepOf('user'), '<a href="/admin/roles/9">Читатель</a>') && !str_contains($stepOf('user'), 'Читатель</a> <span'),
+    'роль без людей — на своей ступени и без «· 0»');
+ok(strpos($rl, '>Редактор</a>') !== false && strpos($rl, '<span class="mono">editor</span>') !== false,
+    'своя роль в таблице: название, машинное имя — строкой под ним');
+ok(str_contains($rl, '<a href="/admin/users?role=8">2 человека</a>'),
+    'число людей своей роли — ссылкой на список с этой ролью');
+ok(!str_contains($rl, '>Права<') && substr_count($rl, '/delete"') === 1,
+    'кнопки «Права» нет; удалить можно только свою роль');
 
 echo "\n── Карточка роли ──\n";
 $rc = View::fetch('admin/role_card', ['role' => ['id' => 9, 'slug' => 'reader', 'name' => 'Читатель', 'client_id' => 987654,

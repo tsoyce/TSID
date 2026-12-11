@@ -3877,9 +3877,9 @@ $mutations = [
     ],
     [
         'why'   => '«Роли» снова не по ступеням: роль не на своей ступени',
-        'file'  => 'app/Controllers/Admin/RolesController.php',
-        'from'  => "            \$step = \\App\\Core\\Ladder::step((int)(\$r['access_level'] ?? 20));",
-        'to'    => "            \$step = \\App\\Core\\Ladder::step(20);",
+        'file'  => 'templates/admin/roles.php',
+        'from'  => "foreach (\$system as \$r) \$ladder[App\\Core\\Ladder::step((int)(\$r['access_level'] ?? 20))]['system'][] = \$r;",
+        'to'    => "foreach (\$system as \$r) \$ladder['user']['system'][] = \$r;",
         'check' => 'tests/admin_cards.php',
     ],
     [
