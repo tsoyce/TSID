@@ -3847,6 +3847,34 @@ $mutations = [
         'to'    => '<?php if (false): ?>',
         'check' => 'tests/qr_login.php',
     ],
+    [
+        'why'   => 'user.updated снова не везёт профиль — портал ждёт входа',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "            if (\$event === 'user.updated') \$payload['claims'] = self::profileClaims(\$user, \$client);",
+        'to'    => '',
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'событие профиля снова отдаёт почту порталу без scope email',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "        \$scopes = array_intersect((array)(\$client['allowed_scopes'] ?? []), ['openid', 'profile', 'email', 'phone']);",
+        'to'    => "        \$scopes = ['openid', 'profile', 'email', 'phone'];",
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'событие профиля снова везёт роли',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "['openid', 'profile', 'email', 'phone']);",
+        'to'    => "['openid', 'profile', 'email', 'phone', 'roles']);",
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'удалённый аватар снова живёт на порталах до входа',
+        'file'  => 'app/Controllers/ProfileController.php',
+        'from'  => "        EventDispatcher::userEvent(User::find((int)\$user['id']), 'user.updated', ['fields' => ['picture']]);\n        Flash::success('Аватар удалён",
+        'to'    => "        Flash::success('Аватар удалён",
+        'check' => 'tests/profile_events.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
