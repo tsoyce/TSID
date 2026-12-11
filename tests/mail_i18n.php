@@ -171,7 +171,9 @@ echo "\n── Строки app.js — из словаря страницы ─�
 $code = (string)file_get_contents(SSO_ROOT . '/public/assets/js/app.js')
     . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/passkey.js')
     /* qr-login.js (v5.13) — тоже на экране входа. */
-    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/qr-login.js');
+    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/qr-login.js')
+    /* qr-scan.js (v5.14) — сканер в кабинете. */
+    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/qr-scan.js');
 $code = (string)preg_replace('~/\*.*?\*/~s', '', $code);
 $code = (string)preg_replace('~(^|[^:\'"\\\\])//[^\n]*~m', '$1', $code);
 preg_match_all('~\'((?:[^\'\\\\\n]|\\\\.)*[А-Яа-яЁё](?:[^\'\\\\\n]|\\\\.)*)\'~u', $code, $lits, PREG_OFFSET_CAPTURE);

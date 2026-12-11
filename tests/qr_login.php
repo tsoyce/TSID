@@ -123,6 +123,36 @@ try {
     [$st] = http('GET', SSO . '/profile');
     ok($st === 302, 'компьютер остался гостем', (string)$st);
 
+    echo "\n── Сканер в кабинете (v5.14) ──\n";
+    /* Телефон, где вход стоит приложением: камера системы открыла бы код в
+       браузере, поэтому сканер — свой, и прочитанное проверяет сервер. */
+    $MOBILE = ['User-Agent: Mozilla/5.0 (Linux; Android 14) Mobile Safari/537.36'];
+    $DESKTOP = ['User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0'];
+    @unlink($OTHER);
+    [$st, , $loc] = http('GET', SSO . '/qr/scan', [], [], $OTHER);
+    ok($st === 302 && str_contains($loc, '/login'), 'сканер — только вошедшему', "$st $loc");
+    [$st, $page] = http('GET', SSO . '/qr/scan', [], $MOBILE, $PHONE);
+    ok($st === 200 && str_contains($page, 'data-qr-scan') && str_contains($page, 'qr-scan.js'),
+       'на телефоне сканер открывается: камера и поле для ссылки', (string)$st);
+    $csrf = desk();
+    [$url, $tok] = showCode($csrf);
+    [$st, , $loc] = http('GET', SSO . '/qr/scan?' . http_build_query(['code' => $url]), [], [], $PHONE);
+    ok($st === 302 && str_ends_with($loc, '/qr/' . $tok), 'прочитанный адрес кода ведёт к подтверждению', "$st $loc");
+    [$st, , $loc] = http('GET', SSO . '/qr/scan?' . http_build_query(['code' => $tok]), [], [], $PHONE);
+    ok($st === 302 && str_ends_with($loc, '/qr/' . $tok), 'голый код тоже принимается', "$st $loc");
+    [$st, $page, $loc] = http('GET', SSO . '/qr/scan?' . http_build_query(['code' => 'https://evil.example/qr/' . $tok]), [], [], $PHONE);
+    ok($st === 200 && $loc === '' && str_contains($page, 'data-qr-scan-error'),
+       'чужой адрес в коде не открывается: сканер не открытый редирект', "$st $loc");
+    [$st, $page, $loc] = http('GET', SSO . '/qr/scan?' . http_build_query(['code' => SSO . '/invite/' . $tok]), [], [], $PHONE);
+    ok($st === 200 && $loc === '' && str_contains($page, 'data-qr-scan-error'),
+       'свой адрес с похожим хвостом, но не код входа, — тоже нет', "$st $loc");
+    ok(str_contains(http('GET', SSO . '/profile', [], $MOBILE, $PHONE)[1], 'data-qr-scan-link'),
+       'в профиле на телефоне есть «Сканировать QR»');
+    ok(!str_contains(http('GET', SSO . '/profile', [], $DESKTOP, $PHONE)[1], 'data-qr-scan-link'),
+       'на компьютере кнопки нет: там код показывают');
+    ok(str_contains(http('GET', SSO . '/manifest.webmanifest')[1], '"/qr/scan"'),
+       'сканер — в ярлыках приложения на домашнем экране');
+
     echo "\n── Второй фактор не отменяется ──\n";
     [, $email2] = qrPerson('totp', true);
     phoneLogin($email);   // подтверждает тот, у кого 2FA нет, — проверяем человека с 2FA ниже
@@ -141,6 +171,8 @@ try {
     ok(!str_contains(http('GET', SSO . '/login')[1], 'data-qr-login'), 'выключен — кнопки на экране нет');
     [$st] = http('POST', SSO . '/login/qr', ['_csrf' => $csrf]);
     ok($st === 403, 'выключен — код не выпускается', (string)$st);
+    $page = http('GET', SSO . '/qr/scan', [], [], $PHONE)[1];
+    ok(!str_contains($page, 'data-qr-scan-video'), 'выключен — сканер камеру не включает');
 } finally {
     Setting::set('appearance.method_qr', $wasMethod);
     foreach ($people as $p) {

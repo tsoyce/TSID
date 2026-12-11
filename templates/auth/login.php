@@ -127,7 +127,7 @@ ob_start();
 </button>
 <div class="qr-login mt-12" data-qr-panel hidden>
   <div class="qr-box qr-login-box" data-qr-code></div>
-  <p class="hint mt-8 text-center" data-qr-status><?= esc(t('Наведите камеру телефона, на котором вы уже вошли, и подтвердите вход.')) ?></p>
+  <p class="hint mt-8 text-center" data-qr-status><?= esc(t('Отсканируйте код телефоном, на котором вы уже вошли: камерой или «Сканировать QR» в профиле.')) ?></p>
 </div>
 <script src="<?= esc(asset('assets/js/qrcode.js')) ?>" defer></script>
 <script src="<?= esc(asset('assets/js/qr-login.js')) ?>" defer></script>
