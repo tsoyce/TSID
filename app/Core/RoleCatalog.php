@@ -108,7 +108,7 @@ final class RoleCatalog
         'client_admin' => [
             'level' => 70, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::CLIENT],
             'title' => 'Админ портала',
-            'desc' => 'Правит СВОЙ сервис: реквизиты, карту ролей, людей. Границу держит область выдачи.',
+            'desc' => 'Правит СВОЙ сервис: реквизиты, роли портала, людей. Границу держит область выдачи.',
             'perms' => ['users.read', 'clients.read', 'clients.write'],
         ],
 

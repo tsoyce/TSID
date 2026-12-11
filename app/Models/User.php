@@ -294,12 +294,29 @@ final class User
         }
         $roles = array_values(array_unique($roles));
 
-        /* Карта соответствия, если её завели: портал видит свои названия и не
-           знает о ролях, которые его не касаются. Не завели — отдаём слаги как
-           раньше, иначе появление новой возможности молча обрезало бы доступы
-           у всех, кто её ещё не настроил. */
-        if ($clientDbId !== null) {
-            $roles = ClientRoleMap::apply($clientDbId, $roles);
+        /* Слово портала (v5.9). Завёл портал свои роли — он получает только
+           свои слова: для итоговой ступени человека (то же число, что уезжает
+           в access_level) и прямо выданные. Общие слаги SSO его не касаются.
+           Своих ролей нет — слаги как раньше, иначе подключённый портал, ничего
+           не заводивший, молча потерял бы роли; ступень он и так получает
+           словом в access_tier. Карта «роль SSO → имя у портала» убрана:
+           это был второй путь к тому же слову. */
+        /* До миграции 014 у ролей нет ступени — слова не из чего выводить,
+           и токен обязан выдаваться по-старому (отставшая схема). */
+        if ($clientDbId !== null && DB::columnExists('roles', 'access_level')) {
+            $vocab = array_map('intval', array_column(DB::all(
+                'SELECT slug, access_level FROM {roles} WHERE client_id = ? ORDER BY id',
+                [$clientDbId]), 'access_level', 'slug'));
+            if ($vocab !== []) {
+                $prefix = (string)(Client::find($clientDbId)['slug'] ?? '') . ':';
+                $granted = [];
+                foreach ($roles as $slug) {
+                    if (str_starts_with($slug, $prefix)) $granted[] = substr($slug, strlen($prefix));
+                }
+                $user = self::find($userId);
+                $level = $user ? \App\Core\AccessLevel::forClient($user, $clientDbId) : 0;
+                return \App\Core\Ladder::words($vocab, $level, $granted);
+            }
         }
         return $roles;
     }

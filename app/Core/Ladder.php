@@ -159,4 +159,40 @@ final class Ladder
         $level = $by > 0 ? self::levelIn($by, Scope::system()) : self::OWNER;
         return $all ? $level : min($level, 90);
     }
+
+    /**
+     * Слова портала для claim `roles` (v5.9): своё слово для итоговой ступени.
+     *
+     * Словарь портала — его собственные роли, каждая стоит на ступени
+     * (access_level, не выше 70). Человек получает слово своей ступени, а нет
+     * такого — ближайшее снизу; плюс те слова, что ему выданы прямо. Так слово
+     * и число в токене всегда согласны: до 5.9 слово шло через карту «роль SSO →
+     * имя у портала», число — через максимум уровней, и админ организации
+     * приезжал на её портал с числом 80, но без слова админа, пока карту не
+     * заводили руками.
+     *
+     * Прямо выданное слово на той же ступени или выше выведенного вытесняет
+     * выведенное: продавец (20) остаётся продавцом, а не получает в довесок
+     * «покупателя» той же ступени. Равные ступени — первое заведённое.
+     *
+     * @param array<string,int> $vocab   слово → ступень, в порядке заведения
+     * @param list<string>      $granted слова, выданные человеку прямо
+     * @return list<string>
+     */
+    public static function words(array $vocab, int $level, array $granted): array
+    {
+        $out = [];
+        $top = -1;
+        foreach ($granted as $w) {
+            if (!isset($vocab[$w])) continue;
+            $out[] = $w;
+            $top = max($top, $vocab[$w]);
+        }
+        $best = null;
+        foreach ($vocab as $w => $l) {
+            if ($l <= $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;
+        }
+        if ($best !== null && $vocab[$best] > $top) $out[] = $best;
+        return array_values(array_unique($out));
+    }
 }

@@ -6,7 +6,6 @@ namespace App\Core;
 
 use App\Core\LoginName;
 use App\Models\Client;
-use App\Models\ClientRoleMap;
 use App\Models\Role;
 use App\Models\User;
 
@@ -315,7 +314,7 @@ final class PortalUsers
     public static function pull(array $client, int $max = self::MAX_PULL): array
     {
         $stat = ['ok' => true, 'error' => null, 'created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => [],
-                 'roles' => 0, 'roles_unmapped' => [], 'roles_refused' => []];
+                 'roles' => 0, 'roles_unmapped' => []];
         if (!self::configured($client)) {
             return ['ok' => false, 'error' => t('Перенос не настроен: нет адреса выгрузки или ключа.')] + $stat;
         }
@@ -431,48 +430,28 @@ final class PortalUsers
         $scope = Scope::client($clientId);
         $before = (int)DB::val('SELECT COUNT(*) FROM {user_roles} WHERE user_id = ?', [$uid]);
         foreach ($norm['roles'] as $slug) {
-            $ids = $roles['map'][$slug] ?? (isset($roles['portal'][$slug]) ? [$roles['portal'][$slug]] : []);
-            if ($ids === []) {
-                $why = isset($roles['refused'][$slug]) ? 'roles_refused' : 'roles_unmapped';
-                $stat[$why][$slug] = ($stat[$why][$slug] ?? 0) + 1;
+            if (!isset($roles[$slug])) {
+                $stat['roles_unmapped'][$slug] = ($stat['roles_unmapped'][$slug] ?? 0) + 1;
                 continue;
             }
-            foreach ($ids as $roleId) Role::assignScoped($uid, $roleId, $scope);
+            Role::assignScoped($uid, $roles[$slug], $scope);
         }
         $stat['roles'] += (int)DB::val('SELECT COUNT(*) FROM {user_roles} WHERE user_id = ?', [$uid]) - $before;
     }
 
     /**
-     * Какие наши роли выдавать по слагу роли портала (v4.66).
+     * Какие наши роли выдавать по слагу роли портала (v4.66, v5.9).
      *
-     * Сначала карта ролей портала — в обратную сторону: «роль SSO → как она
-     * называется у портала». Пары в карте нет — роль с тем же слагом, заведённая
-     * за этим порталом (так их заводит «Спросить у портала»).
+     * Только собственные роли портала, по одноимённому слагу. Каждая стоит на
+     * ступени не выше 70, так что выгрузкой портал не раздаёт ничего сверх
+     * себя. До 5.9 сюда же шла карта ролей в обратную сторону — её больше нет:
+     * сопоставления из неё миграция 034 превратила в роли портала.
      *
-     * ГРАНИЦА. Выдаём только в пределах портала: его собственные роли и
-     * системную «Админ портала» — в его же области. Любую другую общую роль
-     * перенос не выдаёт, даже сопоставленную в карте: иначе портал своей
-     * выгрузкой раздавал бы права на весь SSO. Карта говорит порталу, кто есть
-     * кто, — решать это за нас она порталу не даёт.
-     *
-     * @return array{map: array<string, list<int>>, portal: array<string, int>, refused: array<string, true>}
+     * @return array<string, int> слаг → id роли
      */
     private static function roleTargets(int $clientId): array
     {
-        $clientAdmin = Role::findBySlug('client_admin');
-        $out = ['map' => [], 'portal' => [], 'refused' => []];
-        if (ClientRoleMap::ready()) {
-            foreach (DB::all('SELECT m.external_name, r.id, r.client_id FROM {client_role_map} m
-                               JOIN {roles} r ON r.id = m.role_id WHERE m.client_id = ?', [$clientId]) as $m) {
-                $own = $m['client_id'] !== null
-                    ? (int)$m['client_id'] === $clientId
-                    : $clientAdmin !== null && (int)$m['id'] === (int)$clientAdmin['id'];
-                if ($own) $out['map'][(string)$m['external_name']][] = (int)$m['id'];
-                else $out['refused'][(string)$m['external_name']] = true;
-            }
-        }
-        foreach (Role::forClient($clientId) as $r) $out['portal'][(string)$r['slug']] = (int)$r['id'];
-        return $out;
+        return array_map('intval', array_column(Role::forClient($clientId), 'id', 'slug'));
     }
 
     /** Сколько людей этого портала мы уже знаем. */

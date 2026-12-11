@@ -200,7 +200,7 @@ final class Audit
         'admin.client.role_grant' => 'Выдана роль в сервисе',
         'admin.client.role_revoke' => 'Снята роль в сервисе',
         'admin.client.role_adopt' => 'Заведена роль от портала',
-        'admin.client.role_relevel' => 'Выставлен уровень роли',
+        'admin.client.role_level' => 'Изменена ступень роли',
         'admin.client.test_event' => 'Отправлено пробное событие',
         'admin.client.look' => 'Изменён экран входа',
         'api.client.create' => 'Портал подключён через API',

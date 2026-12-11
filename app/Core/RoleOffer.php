@@ -28,7 +28,7 @@ use App\Models\Role;
  *      Это то, чем он на самом деле пользуется.
  *
  *   3. Портал рассказывает о себе сам: `client_roles_seen` (что он назвал
- *      манифестом) и `client_role_map` (что ему сопоставили руками). Роль,
+ *      манифестом). Роль,
  *      о которой портал не слышал, — метка, которую никто не прочтёт.
  *
  * Отсюда правило для области сервиса: свои роли, плюс `client_admin` (она
@@ -192,8 +192,8 @@ final class RoleOffer
     }
 
     /**
-     * Слаги, о которых портал знает: сам рассказал манифестом или ему
-     * сопоставили руками в карте ролей.
+     * Слаги, о которых портал знает: сам рассказал манифестом. Карта ролей
+     * убрана в v5.9 — своё слово портал теперь заводит своей ролью.
      *
      * @return array<string,true>
      */
@@ -203,13 +203,6 @@ final class RoleOffer
         if (PortalManifest::ready()) {
             foreach (DB::all('SELECT slug FROM {client_roles_seen} WHERE client_id = ?',
                      [$clientDbId]) as $r) {
-                $known[mb_strtolower((string)$r['slug'])] = true;
-            }
-        }
-        if (DB::tableExists('client_role_map')) {
-            foreach (DB::all('SELECT r.slug FROM {client_role_map} m
-                               JOIN {roles} r ON r.id = m.role_id
-                              WHERE m.client_id = ?', [$clientDbId]) as $r) {
                 $known[mb_strtolower((string)$r['slug'])] = true;
             }
         }

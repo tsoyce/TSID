@@ -86,7 +86,7 @@ final class ClientMap extends ObjectMap
              'perm' => 'users.read'],
             ['key' => 'roles', 'group' => 'people', 'icon' => 'role',
              'title' => 'Роли', 'path' => '/roles',
-             'desc' => 'Роли сервиса и карта соответствия с его собственными',
+             'desc' => 'Роли сервиса и их ступени',
              'perm' => 'clients.read'],
             ['key' => 'invites', 'group' => 'people', 'icon' => 'mail',
              'title' => 'Приглашения', 'path' => '/invites',

@@ -1318,7 +1318,7 @@ return [
         => 'Sent to portals in the access_level and access_tier claims.',
     'роль портала' => 'portal role',
     'Карточки людей, блокировка, доступы' => 'People’s cards, blocking, access',
-    'Подключение сервисов, реквизиты, карта ролей' => 'Connecting services, credentials, role map',
+    'Подключение сервисов, реквизиты, роли портала' => 'Connecting services, credentials, portal roles',
     'Состав и групповые доступы' => 'Membership and group access',
     'Справочник ролей и эта самая таблица прав' => 'The role list and this very permissions table',
     'Журнал событий и безопасности' => 'The event and security log',
@@ -1378,8 +1378,8 @@ return [
     'Удаление портала' => 'Deleting the portal',
     'Удалить портал' => 'Delete the portal',
     'Удалить портал? Это необратимо.' => 'Delete the portal? This is irreversible.',
-    'Уйдут реквизиты, выданные токены, доступы людей, приглашения и карта ролей. Восстановить нельзя: client_secret хранится хэшем, и прежний уже не воспроизвести. Люди останутся — исчезнет только их доступ к этому порталу.'
-        => 'Credentials, issued tokens, people’s access, invitations and the role map all go. There is no restoring it: client_secret is stored as a hash and the old one cannot be reproduced. People stay — only their access to this portal disappears.',
+    'Уйдут реквизиты, выданные токены, доступы людей, приглашения и роли портала. Восстановить нельзя: client_secret хранится хэшем, и прежний уже не воспроизвести. Люди останутся — исчезнет только их доступ к этому порталу.'
+        => 'Credentials, issued tokens, people’s access, invitations and the portal’s roles all go. There is no restoring it: client_secret is stored as a hash and the old one cannot be reproduced. People stay — only their access to this portal disappears.',
     'Людей с доступом сейчас: :n' => 'People with access right now: :n',
     'Наберите слаг портала — :slug — чтобы подтвердить.'
         => 'Type the portal slug — :slug — to confirm.',
@@ -1489,8 +1489,8 @@ return [
         => 'The portal reports :n in total. Counted from the first page — :p.',
     'Проверьте, что файл sso/users.php лежит на месте и что ключ в его config.php совпадает с выданным здесь. Ключ можно выдать заново — старый при этом перестанет работать.'
         => 'Check that sso/users.php is in place and that the key in its config.php matches the one issued here. The key can be reissued — the old one then stops working.',
-    'Роли не переносятся. Ими управляет карта соответствия, и менять доступы переносом нельзя.'
-        => 'Roles are not transferred. The role map governs them, and a transfer must not change anyone access.',
+    'Переносятся только роли самого портала: общие роли SSO перенос не выдаёт.'
+        => 'Only the portal’s own roles are transferred: the transfer never grants SSO-wide roles.',
     'С оговорками: :why' => 'With reservations: :why',
     'Считали по первой странице — :p.' => 'Counted from the first page — :p.',
     'Уже заполненное у нас перенос не перезаписывает: портал — источник истины о себе, но не о человеке.'
@@ -2003,10 +2003,10 @@ return [
         => 'The machine name “:slug” is already taken by another portal.',
     'Машинное имя не изменено: только латиница, цифры и дефис, от 2 до 50 знаков.'
         => 'Machine name unchanged: Latin letters, digits and hyphens only, 2 to 50 characters.',
-    'Латиница, цифры и дефис. Уезжает префиксом в claim roles («:slug:editor») и в имена файлов набора. Пока карта ролей пуста, портал разбирает роли по этому префиксу — переименование он заметит.'
-        => 'Latin letters, digits and hyphens. Travels as the prefix in the roles claim (“:slug:editor”) and in kit file names. While the role map is empty the portal parses roles by this prefix, so it will notice a rename.',
-    'Портал обновлён. Машинное имя теперь «:slug» — если карта ролей пуста, портал начнёт получать роли с новым префиксом.'
-        => 'Portal updated. The machine name is now “:slug” — if the role map is empty, the portal will start receiving roles with the new prefix.',
+    'Латиница, цифры и дефис. Уезжает префиксом в claim roles («:slug:editor») и в имена файлов набора. Пока у портала нет своих ролей, он разбирает роли по этому префиксу — переименование он заметит.'
+        => 'Latin letters, digits and hyphens. Travels as the prefix in the roles claim (“:slug:editor”) and in kit file names. While the portal has no roles of its own it parses roles by this prefix, so it will notice a rename.',
+    'Портал обновлён. Машинное имя теперь «:slug» — если у портала нет своих ролей, он начнёт получать роли с новым префиксом.'
+        => 'Portal updated. The machine name is now “:slug” — if the portal has no roles of its own, it will start receiving roles with the new prefix.',
     'Ключ переноса выдан — скопируйте его сейчас' => 'Transfer key issued — copy it now',
     'Больше он не покажется. Потеряли — выдайте заново, старый перестанет работать.'
         => 'It will not be shown again. Lost it — issue a new one, and the old one stops working.',
@@ -2225,13 +2225,17 @@ return [
     'никому' => 'nobody',
     'Удалить роль «:slug»? У тех, кому она выдана, она пропадёт.'
         => 'Delete the “:slug” role? It disappears for everyone who has it.',
-    'Уровень определится по имени: «admin» — 70, «editor» — 60, «moderator» — 55, незнакомое — 20. Прав в самом :app роль сервиса не получает никогда.'
-        => 'The level follows the name: “admin” is 70, “editor” is 60, “moderator” is 55, an unknown name is 20. A service role never gets permissions inside :app itself.',
     /* Уровень заведённой роли портала — по имени, кнопкой (v4.61). */
-    'Выставить :n' => 'Set to :n',
-    'По имени роли — :tier' => 'By its name — :tier',
     'Такой роли у этого сервиса нет.' => 'This service has no such role.',
-    'Роль «:slug»: уровень :from → :to.' => 'Role “:slug”: level :from → :to.',
+    /* Слово портала на ступени (v5.9). */
+    'Роль «:slug»: ступень :from → :to.' => 'Role “:slug”: step :from → :to.',
+    'Изменена ступень роли' => 'Role step changed',
+    'Ступень' => 'Step',
+    'Сохранить' => 'Save',
+    'Ступень роли :slug' => 'Step of role :slug',
+    'Такой ступени нет.' => 'There is no such step.',
+    'Ступень сначала угадывается по имени: «admin» — 70, «editor» — 60, незнакомое — 20; поменять — в списке строки. Портал получает слово для итоговой ступени человека, а нет такого — ближайшее снизу. Прав в самом :app роль портала не получает никогда.'
+        => 'The step is first guessed from the name: “admin” is 70, “editor” 60, anything else 20; change it in the row’s list. The portal gets the word for a person’s final step, or the nearest one below. A portal role never gets any rights in :app itself.',
     /* Карточки объектов (v4.69). */
     'Люди организации' => 'People of the organisation',
     'Участники и те, кто ходит в её сервисы. Роль на организацию действует во всех её сервисах, включая будущие; выдать её можно любому из списка — человек из сервиса при этом станет участником.'
@@ -2263,9 +2267,8 @@ return [
     'это вы' => 'this is you',
     /* Роли портала при переносе людей (v4.66). */
     'Ролей в сервисе выдано: :n.' => 'Service roles granted: :n.',
-    'роли портала без пары в SSO: :list — заведите их в «Ролях» портала или сопоставьте в карте, затем заберите людей ещё раз'
-        => 'portal roles with no match in SSO: :list — create them under the portal’s “Roles” or map them, then pull the people again',
-    'общие роли SSO перенос не выдаёт: :list' => 'the transfer does not grant SSO-wide roles: :list',
+    'роли портала без пары в SSO: :list — заведите их в «Ролях» портала, затем заберите людей ещё раз'
+        => 'portal roles with no match in SSO: :list — create them under the portal’s “Roles”, then pull the people again',
     /* Экран входа в оформлении портала (v4.65). */
     'Светлая тема' => 'Light theme',
     ':scheme: текст должен быть светлее фона.' => ':scheme: the text must be lighter than the background.',
@@ -2499,7 +2502,7 @@ return [
     'Название, адреса, политика доступа, организация-владелец' => 'Name, addresses, access policy, owning organization',
     'Ссылка установки, набор файлов, манифест, перенос людей' => 'Install link, file kit, manifest, user transfer',
     'Кто ходит в этот сервис и кто ждёт одобрения' => 'Who visits this service and who is awaiting approval',
-    'Роли сервиса и карта соответствия с его собственными' => 'Service roles and the map onto its own',
+    'Роли сервиса и их ступени' => 'Service roles and their steps',
     'Ссылки-приглашения в этот сервис' => 'Invitation links to this service',
     'Очередь событий порталу: выход, блокировка, отзыв доступа' => 'Event queue for the portal: logout, blocking, access revocation',
     'Что происходило с этим сервисом' => 'What happened to this service',
@@ -2600,7 +2603,6 @@ return [
     'Выдана роль в сервисе' => 'Service role granted',
     'Снята роль в сервисе' => 'Service role removed',
     'Заведена роль от портала' => 'Role adopted from the portal',
-    'Выставлен уровень роли' => 'Role level set',
     'Отправлено пробное событие' => 'Test event sent',
     'Портал подключён через API' => 'Portal connected via API',
     'Портал изменён через API' => 'Portal changed via API',

@@ -251,9 +251,6 @@ $router->post('/admin/clients/{id}/cover-fetch', [ClientsController::class, 'cov
 $router->post('/admin/clients/{id}/users/key', [ClientsController::class, 'usersKey'], ['admin']);
 $router->get('/admin/clients/{id}/users/preview', [ClientsController::class, 'usersPreview'], ['admin']);
 $router->post('/admin/clients/{id}/users/pull', [ClientsController::class, 'usersPull'], ['admin']);
-$router->post('/admin/clients/{id}/rolemap', [ClientsController::class, 'saveRoleMap'], ['admin']);
-$router->get('/admin/clients/{id}/rolemap.json', [ClientsController::class, 'exportRoleMap'], ['admin']);
-$router->post('/admin/clients/{id}/rolemap/import', [ClientsController::class, 'importRoleMap'], ['admin']);
 $router->get('/admin/roles', [RolesController::class, 'index'], ['admin']);
 $router->post('/admin/roles/create', [RolesController::class, 'create'], ['admin']);
 $router->get('/admin/roles/{id}', [RolesController::class, 'card'], ['admin']);

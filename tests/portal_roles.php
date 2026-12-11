@@ -7,11 +7,10 @@
  * выгрузка Портфолио их и не отдавала — в контракте §11 поля не было.
  *
  * Проверяем, что:
- *   · роль портала выдаётся по одноимённой роли, заведённой за порталом, и по
- *     карте ролей — и всегда в области ЭТОГО портала;
- *   · общая роль SSO не выдаётся никогда, даже сопоставленная в карте, — кроме
- *     «Админа портала» в его же области;
- *   · слаги без пары и отвергнутые называются в итоге переноса;
+ *   · роль портала выдаётся по одноимённой роли, заведённой за порталом, — и
+ *     всегда в области ЭТОГО портала;
+ *   · общая роль SSO не выдаётся никогда (карты ролей с v5.9 нет);
+ *   · слаги без пары называются в итоге переноса;
  *   · повторный перенос роли только добавляет и не снимает выданное руками;
  *   · мусор в поле ролей отбрасывается.
  *
@@ -30,7 +29,6 @@ use App\Core\DB;
 use App\Core\PortalUsers;
 use App\Core\Scope;
 use App\Models\Client;
-use App\Models\ClientRoleMap;
 use App\Models\Role;
 use App\Models\User;
 
@@ -60,17 +58,19 @@ $stamp = bin2hex(random_bytes(3));
 $ids = [];
 
 try {
-    echo "── Подготовка: роли портала и карта ──\n";
+    echo "── Подготовка: роли портала ──\n";
     $redactor = Role::create($cid, 'redactor', 'Редактор');
     $reader = Role::create($cid, 'reader', 'Читатель');
-    $clientAdmin = Role::clientAdmin();
-    $map = ClientRoleMap::replace($cid, ['client_admin' => 'editor', 'superadmin' => 'boss']);
-    ok($map['saved'] === 2, 'карта: «Админ портала» → editor, суперадмин → boss', json_encode($map));
+    /* Слово портала на ступени «Админ портала» — так миграция 034 переводит
+       прежнюю строку карты «client_admin → editor» (v5.9). */
+    $editorWord = Role::create($cid, 'editor', 'Админ у портала');
+    Role::setLevel($editorWord, 70);
+    Role::setPermissions($editorWord, []);
 
     file_put_contents($rowsFile, json_encode([
         ['id' => 'r1', 'email' => "roles-1-$stamp@test.local", 'roles' => ['redactor']],
         ['id' => 'r2', 'login' => "roles2$stamp", 'roles' => ['editor', 'reader']],
-        ['id' => 'r3', 'email' => "roles-3-$stamp@test.local", 'roles' => ['boss', 'ghost']],
+        ['id' => 'r3', 'email' => "roles-3-$stamp@test.local", 'roles' => ['boss', 'ghost', 'superadmin']],
         ['id' => 'r4', 'email' => "roles-4-$stamp@test.local"],
         ['id' => 'r5', 'email' => "roles-5-$stamp@test.local", 'role' => 'reader'],
     ], JSON_UNESCAPED_UNICODE));
@@ -91,16 +91,16 @@ try {
 
     ok(in_array($here('redactor'), $grants($ids['r1']), true),
         'роль портала выдана по одноимённой роли, заведённой за порталом', json_encode($grants($ids['r1'])));
-    ok(in_array($here('client_admin'), $grants($ids['r2']), true)
-        && !in_array('client_admin@' . Scope::system()->type . ':0', $grants($ids['r2']), true),
-        '«Админ портала» по карте — в области этого портала, а не на всю систему', json_encode($grants($ids['r2'])));
+    ok(in_array($here('editor'), $grants($ids['r2']), true)
+        && array_filter($grants($ids['r2']), static fn($g) => str_contains($g, '@' . Scope::system()->type . ':')
+            && !str_starts_with($g, 'user@')) === [],
+        'слово портала — в области этого портала, а не на всю систему', json_encode($grants($ids['r2'])));
     ok(in_array($here('reader'), $grants($ids['r2']), true), 'и вторая роль того же человека');
     ok(in_array($here('reader'), $grants($ids['r5']), true), 'роль одной строкой в поле role тоже понята');
     ok(array_filter($grants($ids['r3']), static fn($g) => str_starts_with($g, 'superadmin@')) === [],
-        'общая роль SSO не выдана, хоть и сопоставлена в карте: портал не раздаёт права на весь SSO',
+        'общая роль SSO не выдана: портал не раздаёт права на весь SSO',
         json_encode($grants($ids['r3'])));
-    ok(isset($r['roles_refused']['boss']), 'отвергнутая роль названа в итоге', json_encode($r['roles_refused']));
-    ok(isset($r['roles_unmapped']['ghost']), 'роль без пары названа в итоге', json_encode($r['roles_unmapped']));
+    ok(isset($r['roles_unmapped']['boss'], $r['roles_unmapped']['ghost']), 'роли без пары названы в итоге', json_encode($r['roles_unmapped']));
     ok(array_filter($grants($ids['r4']), static fn($g) => str_contains($g, '@' . $scope->type . ':' . $cid)) === [],
         'человек без поля ролей ролей портала не получил');
     ok($r['roles'] === 4, 'в итоге посчитаны именно выданные роли: 4', (string)$r['roles']);

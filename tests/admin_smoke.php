@@ -1789,39 +1789,10 @@ ok($stCap === 200 && str_contains(strtolower($capHead), 'no-store'),
     'картинка отдаётся без кэша — задача одноразовая');
 \App\Core\Setting::set('captcha.enabled', '0');
 
-echo "\n── Карта ролей (v4.0) ──\n";
+echo "\n── Карточка портала ──\n";
+/* Карта ролей (v4.0) убрана в v5.9: слово портала проверяет tests/ladder.php. */
 $mapClient = \App\Core\DB::row('SELECT * FROM {clients} LIMIT 1');
 $mapCid = (int)$mapClient['id'];
-\App\Models\ClientRoleMap::replace($mapCid, []);
-$rawRoles = \App\Models\User::rolesClaim($adminRow['id'], $mapCid);
-ok($rawRoles !== [] && in_array('user', $rawRoles, true),
-    'без карты портал получает слаги как раньше — включение возможности никого не обрезает');
-
-$mapRes = \App\Models\ClientRoleMap::replace($mapCid, [
-    'user' => 'customer', 'superadmin' => 'owner', 'нет-такой-роли' => 'ghost',
-]);
-ok($mapRes['saved'] === 2 && $mapRes['unknown'] === ['нет-такой-роли'],
-    'неизвестная роль пропущена со списком, а не уронила импорт');
-$mapped = \App\Models\User::rolesClaim($adminRow['id'], $mapCid);
-ok(in_array('customer', $mapped, true), 'портал видит своё название роли');
-ok(!in_array('user', $mapped, true) && !in_array('superadmin', $mapped, true),
-    'слаги SSO наружу больше не идут');
-
-/* Несопоставленная роль не должна утекать: набор ролей — внутреннее устройство */
-\App\Models\ClientRoleMap::replace($mapCid, ['user' => 'customer']);
-$onlyOne = \App\Models\User::rolesClaim($adminRow['id'], $mapCid);
-ok($onlyOne === ['customer'], 'роль без соответствия порталу не передаётся: ' . implode(',', $onlyOne));
-
-/* Круговой рейс JSON */
-$json = \App\Models\ClientRoleMap::toJson($mapClient);
-$parsed = \App\Models\ClientRoleMap::fromJson($json);
-ok($parsed === \App\Models\ClientRoleMap::forClient($mapCid), 'выгрузка и загрузка не теряют карту');
-ok(\App\Models\ClientRoleMap::fromJson('{"что-то":1}') === null
-    && \App\Models\ClientRoleMap::fromJson('не json') === null,
-    'посторонний файл распознаётся как не-карта, а не разбирается наугад');
-
-[$stMapJson, $mapJsonBody] = http('GET', SSO . '/admin/clients/' . $mapCid . '/rolemap.json');
-ok($stMapJson === 200 && str_contains($mapJsonBody, '"roles"'), 'карта выгружается по ссылке');
 
 /* Портал — рабочее место с колонкой разделов, как организация и человек
    (v4.30). Один механизм на три вида объектов: три карточки, собранные
@@ -1846,11 +1817,9 @@ ok(count($cLinks) >= 6 && $cBad === [],
     'каждый раздел портала открывается по своему адресу (' . count($cLinks) . ')',
     implode('; ', $cBad));
 
-/* Карта ролей раньше висела блоком ПОД вкладками и потому была видна на
-   каждой; теперь у неё свой раздел — и она только там. */
+/* Роли портала — своим разделом, а не блоком под вкладками. */
 [, $cRoles] = http('GET', SSO . '/admin/clients/' . $mapCid . '/roles');
-ok(str_contains($cRoles, 'id="rolemap"'), 'карта ролей — в разделе «Роли»');
-ok(!str_contains($clientCard, 'id="rolemap"'), 'и не висит поверх остальных разделов');
+ok(str_contains($cRoles, 'Роли этого сервиса'), 'роли портала — в разделе «Роли»');
 [$stHist] = http('GET', SSO . '/admin/clients/' . $mapCid . '/history');
 ok($stHist === 200, 'у портала есть раздел журнала');
 
@@ -1902,7 +1871,6 @@ if ($actorOnly > 0) {
 } else {
     ok(true, 'история человека включает и то, что делал он сам (нет данных для проверки)');
 }
-\App\Models\ClientRoleMap::replace($mapCid, []);
 
 /* «Ху из зу»: портал спрашивает о человеке по тому, что человек знает сам.
    Порядок маршрутов важен — /users/{sub} объявлен ниже и иначе перехватил бы
@@ -2378,7 +2346,7 @@ ok(str_contains($kitMd, '>= ' . \App\Core\Permission::DEFAULT_LEVEL['client_admi
    Ответы стоят в документе первым экраном. Проверяем не формулировку, а
    присутствие: пропажа любого из них снова превратится в переписку. */
 ok(str_contains($kitMd, 'allow_local_login'), 'документ решает вопрос про свою форму входа');
-ok(str_contains($kitMd, 'карту ролей'), 'документ рассказывает про карту ролей');
+ok(str_contains($kitMd, 'Роли заведены'), 'документ рассказывает про слова портала');
 ok(str_contains($kitMd, 'invite') && str_contains($kitMd, '403'),
     'документ объясняет, что делать с человеком без прав');
 ok(str_contains($kitMd, 'email_verified') && str_contains($kitMd, 'sso_export_users'),
@@ -3624,9 +3592,8 @@ if (\App\Core\PortalManifest::ready()) {
     ok((int)($unknown['access_level'] ?? 0) === 20,
         'незнакомое имя старшинства не даёт', 'уровень ' . (int)($unknown['access_level'] ?? 0));
 
-    /* «admin» портала — администратор сервиса, 70 (v4.61). Заведённый раньше
-       с двадцаткой поднимается кнопкой в той же строке — так было с «admin»
-       Архива: «администратор … 20 · Пользователь». */
+    /* Ступень слова портала — списком в строке (v5.9). Заведённый до v4.61
+       «admin» с двадцаткой поднимается тем же списком, что и любой другой. */
     \App\Core\DB::upsert('client_roles_seen', ['client_id' => $cardCid, 'slug' => 'admin',
         'title' => 'администратор', 'seen_at' => now()], ['seen_at' => now()], 'client_id, slug');
     $legacy = \App\Models\Role::findBySlug('admin', $cardCid);
@@ -3634,13 +3601,14 @@ if (\App\Core\PortalManifest::ready()) {
         : \App\Models\Role::create($cardCid, 'admin', 'администратор', 'Заведена по сообщению портала.');
     \App\Models\Role::setLevel($legacyId, 20);
     [, $seen3] = http('GET', SSO . '/admin/clients/' . $cardCid . '/roles');
-    ok(str_contains($seen3, 'Выставить 70'), 'у «admin» с двадцаткой — кнопка «выставить 70»');
     http('POST', SSO . '/admin/clients/' . $cardCid . '/action', [
-        '_csrf' => csrfOf($seen3), 'action' => 'role_relevel', 'slug' => 'admin']);
+        '_csrf' => csrfOf($seen3), 'action' => 'role_level', 'role_id' => $legacyId, 'level' => 65]);
+    ok((int)(\App\Models\Role::find($legacyId)['access_level'] ?? 0) === 20,
+        'не ступень лестницы — не сохраняется');
+    http('POST', SSO . '/admin/clients/' . $cardCid . '/action', [
+        '_csrf' => csrfOf($seen3), 'action' => 'role_level', 'role_id' => $legacyId, 'level' => 70]);
     $relevel = (int)(\App\Models\Role::find($legacyId)['access_level'] ?? 0);
-    ok($relevel === 70, 'и поднимает роль до администратора сервиса', 'уровень ' . $relevel);
-    [, $seen4] = http('GET', SSO . '/admin/clients/' . $cardCid . '/roles');
-    ok(!str_contains($seen4, 'Выставить 70'), 'после чего кнопки нет — в строке настоящий уровень');
+    ok($relevel === 70, 'список поднимает слово до «Админа портала»', 'уровень ' . $relevel);
 }
 
 /* 5б. Событие по номеру через API: без него разбор упирается в пересылку

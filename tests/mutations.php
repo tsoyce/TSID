@@ -465,8 +465,8 @@ $mutations = [
     [
         'why'   => 'портал снова может раздать общую роль SSO через перенос',
         'file'  => 'app/Core/PortalUsers.php',
-        'from'  => '                    : $clientAdmin !== null && (int)$m[\'id\'] === (int)$clientAdmin[\'id\'];',
-        'to'    => '                    : true;',
+        'from'  => "        return array_map('intval', array_column(Role::forClient(\$clientId), 'id', 'slug'));",
+        'to'    => "        return array_map('intval', array_column(Role::forClient(\$clientId), 'id', 'slug') + array_column(Role::forClient(null), 'id', 'slug'));",
         'check' => 'tests/portal_roles.php',
     ],
     [
@@ -479,7 +479,7 @@ $mutations = [
     [
         'why'   => 'роли без пары снова пропадают молча',
         'file'  => 'app/Core/PortalUsers.php',
-        'from'  => '                $stat[$why][$slug] = ($stat[$why][$slug] ?? 0) + 1;',
+        'from'  => '                $stat[\'roles_unmapped\'][$slug] = ($stat[\'roles_unmapped\'][$slug] ?? 0) + 1;',
         'to'    => '',
         'check' => 'tests/portal_roles.php',
     ],
@@ -533,21 +533,6 @@ $mutations = [
         'from'  => '    <button class="btn btn-secondary" type="submit"><?= icon(\'refresh\', 16) ?> <?= esc(t(\'Спросить у портала\')) ?></button>',
         'to'    => '',
         'check' => 'tests/deletion_events.php',
-    ],
-    [
-        /* Карточки объектов (v4.69), замечания владельца 13.09. */
-        'why'   => 'в карту ролей снова попадают одноимённые роли портала',
-        'file'  => 'app/Models/ClientRoleMap.php',
-        'from'  => '        $roles = DB::all(\'SELECT id, slug FROM {roles} WHERE client_id IS NULL\');',
-        'to'    => '        $roles = DB::all(\'SELECT id, slug FROM {roles} WHERE client_id IS NULL OR client_id = ?\', [$clientId]);',
-        'check' => 'tests/admin_cards.php',
-    ],
-    [
-        'why'   => 'роли самого портала снова идут через карту и теряются',
-        'file'  => 'app/Models/ClientRoleMap.php',
-        'from'  => '            if ($own !== \':\' && str_starts_with($slug, $own)) {',
-        'to'    => '            if (false) {',
-        'check' => 'tests/admin_cards.php',
     ],
     [
         'why'   => 'роль на организацию снова не делает человека участником',
@@ -3596,6 +3581,56 @@ $mutations = [
         'file'  => 'migrations/033_org_access.php',
         'from'  => '                if (!$own && !DB::row(',
         'to'    => '                if (false && !DB::row(',
+        'check' => 'tests/ladder.php',
+    ],
+    /* v5.9: слово портала из итоговой ступени, карта ролей → слова портала. */
+    [
+        'why'   => 'портал снова получает слово мимо ступени человека',
+        'file'  => 'app/Models/User.php',
+        'from'  => '                return \App\Core\Ladder::words($vocab, $level, $granted);',
+        'to'    => '                return $granted;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'нет слова на ступень — и снова не берётся ближайшее снизу',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '            if ($l <= $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;',
+        'to'    => '            if ($l === $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'выданное слово снова не вытесняет выведенное той же ступени',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        if ($best !== null && $vocab[$best] > $top) $out[] = $best;',
+        'to'    => '        if ($best !== null) $out[] = $best;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'портал без своих ролей снова теряет слаги',
+        'file'  => 'app/Models/User.php',
+        'from'  => '            if ($vocab !== []) {',
+        'to'    => '            if (true) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция 034 снова ставит слово портала выше потолка 70',
+        'file'  => 'migrations/034_portal_words.php',
+        'from'  => "            \$level = min((int)\$row['access_level'], \App\Core\Ladder::CEILING[\App\Core\Scope::CLIENT]);",
+        'to'    => "            \$level = (int)\$row['access_level'];",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'ступень слова портала снова меняется мимо лестницы',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '                $why = \App\Core\Ladder::refusal($actor, $to, $scope)',
+        'to'    => '                $why = null; $skip = \App\Core\Ladder::refusal($actor, $to, $scope)',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'слово портала снова ставится на число, которого нет на лестнице',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '                if (!isset(\App\Core\Ladder::STEPS[$to])) {',
+        'to'    => '                if (false) {',
         'check' => 'tests/ladder.php',
     ],
 ];
