@@ -7,9 +7,13 @@ use App\Controllers\ProfileController; ?>
            сканируют, поэтому там кнопки нет. */ ?>
   <div class="row">
     <?php if (is_mobile_ua() && App\Core\Bridge::methodShown(null, 'qr')): ?>
-    <a class="btn btn-secondary" href="/qr/scan" data-qr-scan-link><?= icon('phone', 17) ?> <?= esc(t('Сканировать QR')) ?></a>
+    <?php /* v5.19: иконки вместо подписей — владелец: «площадь экрана
+             эффективнее». Подпись живёт в aria-label и подсказке. */ ?>
+    <a class="btn btn-secondary btn-square" href="/qr/scan" data-qr-scan-link
+       aria-label="<?= esc(t('Сканировать QR')) ?>" title="<?= esc(t('Сканировать QR')) ?>"><?= icon('qr', 18) ?></a>
     <?php endif; ?>
-    <a class="btn btn-secondary" href="/profile/edit"><?= esc(t('Редактировать')) ?></a>
+    <a class="btn btn-secondary btn-square" href="/profile/edit"
+       aria-label="<?= esc(t('Редактировать')) ?>" title="<?= esc(t('Редактировать')) ?>"><?= icon('edit', 18) ?></a>
   </div>
 </div>
 

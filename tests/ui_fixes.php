@@ -136,6 +136,9 @@ ok(str_contains($profile, "avatar_html(\$user, 64)") && in_array(64, AVATAR_SIZE
 ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'bento-card col-6') === 2 && substr_count($profile, 'bento-card col-4') === 1,
     'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
 ok(str_contains($idcss, '.pass-trigger .tile-end .hint { display: none; }'), 'на телефоне имя не уступает место подписи «Удостоверение»');
+ok(str_contains($profile, "aria-label=\"<?= esc(t('Редактировать')) ?>\" title=\"<?= esc(t('Редактировать')) ?>\"><?= icon('edit', 18) ?></a>")
+    && str_contains($profile, "<?= icon('qr', 18) ?></a>") && str_contains($src('public/assets/icons.svg'), 'id="i-qr"'),
+    'шапка кабинета — иконками, подпись в aria-label (v5.19, владелец: «максимум иконок»)');
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);
