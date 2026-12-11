@@ -3875,6 +3875,27 @@ $mutations = [
         'to'    => "        Flash::success('Аватар удалён",
         'check' => 'tests/profile_events.php',
     ],
+    [
+        'why'   => '«Роли» снова не по ступеням: роль не на своей ступени',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "            \$step = \\App\\Core\\Ladder::step((int)(\$r['access_level'] ?? 20));",
+        'to'    => "            \$step = \\App\\Core\\Ladder::step(20);",
+        'check' => 'tests/admin_cards.php',
+    ],
+    [
+        'why'   => 'новая роль снова получает число мимо ступени',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "            \$why = !isset(\\App\\Core\\Ladder::STEPS[\$level]) ? t('Такой ступени нет.')",
+        'to'    => "            \$why = false ? t('Такой ступени нет.')",
+        'check' => 'tests/admin_cards.php',
+    ],
+    [
+        'why'   => 'новая роль снова заводится выше потолка',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "                : \\App\\Core\\Ladder::refusal(\\App\\Core\\Ladder::levelIn((int)\\App\\Core\\Auth::id(), \$where), \$level, \$where);",
+        'to'    => "                : null;",
+        'check' => 'tests/admin_cards.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

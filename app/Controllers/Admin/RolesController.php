@@ -49,8 +49,26 @@ final class RolesController extends AdminBase
            установке, и найти нужный в нём нельзя. */
         uasort($byClient, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 
+        /* v5.16: страница — лестница из девяти ступеней (Ladder::STEPS), а не
+           «системные отдельно, порталы отдельно». С 5.7 роль определяется
+           ступенью, а не своим названием: «Админ портала» у системы и «admin»
+           у сервиса — одна ступень 70, и видеть их надо рядом. Промежуточные
+           числа (65, 75) ложатся на ближайшую ступень снизу, как в токене. */
+        $ladder = [];
+        foreach (\App\Core\Ladder::STEPS as $lvl => [$stepSlug, $title]) {
+            $ladder[$stepSlug] = ['level' => $lvl, 'title' => $title, 'system' => [], 'portal' => []];
+        }
+        foreach ($roles as $r) {
+            $step = \App\Core\Ladder::step((int)($r['access_level'] ?? 20));
+            $ladder[$step][$r['client_id'] === null ? 'system' : 'portal'][] = $r;
+        }
+
+        $mine = $scope === null ? \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), \App\Core\Scope::system()) : 0;
+
         View::render('admin/roles', [
             'pageTitle' => t('Роли'),
+            'ladder' => $ladder,
+            'myLevel' => $mine,
             'roles' => $roles,
             'system' => $system,
             'byClient' => $byClient,
@@ -156,14 +174,27 @@ final class RolesController extends AdminBase
             Flash::error(t('Такая роль уже есть в этом скоупе.'));
             redirect(back_to('/admin/roles'));
         }
-        $rid = Role::create($clientDbId, $slug, $name, trim((string)($_POST['description'] ?? '')) ?: null);
-        /* Уровень по тому же правилу, что и у роли, приехавшей из портала:
-           «editor» — это редактор, кто бы его ни завёл. Незнакомое имя
-           получает двадцатку, и поднять её может только человек (ROLES.md §4). */
-        if ($clientDbId !== null) {
-            Role::setLevel($rid, \App\Core\RoleCatalog::levelForIncoming($slug));
-            Role::setPermissions($rid, []);   // роль портала прав SSO не несёт
+        /* v5.16: ступень выбирают сразу, при создании. Раньше роль рождалась
+           с уровнем по слагу (незнакомый — 20), и чтобы сделать её, скажем,
+           редактором, надо было открыть карточку и выставить ступень вторым
+           шагом. Правило то же, что в карточке: потолок этажа и строго ниже
+           своей ступени (Ladder::refusal). Без поля — по слагу, как раньше. */
+        $where = $clientDbId !== null ? \App\Core\Scope::client($clientDbId) : \App\Core\Scope::system();
+        $level = null;
+        if (isset($_POST['access_level']) && $_POST['access_level'] !== '') {
+            $level = (int)$_POST['access_level'];
+            $why = !isset(\App\Core\Ladder::STEPS[$level]) ? t('Такой ступени нет.')
+                : \App\Core\Ladder::refusal(\App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), $where), $level, $where);
+            if ($why !== null) {
+                Flash::error($why);
+                redirect(back_to('/admin/roles'));
+            }
+        } elseif ($clientDbId !== null) {
+            $level = \App\Core\RoleCatalog::levelForIncoming($slug);
         }
+        $rid = Role::create($clientDbId, $slug, $name, trim((string)($_POST['description'] ?? '')) ?: null);
+        if ($level !== null) Role::setLevel($rid, $level);
+        if ($clientDbId !== null) Role::setPermissions($rid, []);   // роль портала прав SSO не несёт
         Audit::log('admin.role.create', ['client' => $clientDbId, 'meta' => ['slug' => $slug]]);
         Flash::success(t('Роль создана.'));
         redirect(back_to('/admin/roles'));

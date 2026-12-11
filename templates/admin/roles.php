@@ -49,14 +49,61 @@ $head = '<thead><tr><th>' . esc(t('Роль')) . '</th><th>' . esc(t('Людей
   <button class="btn btn-primary" type="button" data-modal-open="role-modal"><?= esc(t('Создать роль')) ?></button>
 </div>
 
-<?php if ($system !== []): ?>
-<div class="bento-card">
-  <div class="bc-title"><?= esc(t('Роли системы')) ?></div>
-  <p class="hint mb-16"><?= esc(t('Действуют во всей установке. Выдаются в области: на систему, на организацию или на один сервис — от этого меняется охват, а не смысл.')) ?></p>
+<?php /* v5.16: роли по ступеням. С 5.7 роль — это ступень лестницы, а не
+         название: системная «Админ портала» и «admin» сервиса стоят на одной
+         ступени 70, и сравнивать их удобнее рядом, чем в разных таблицах.
+         Последняя колонка — где ступень можно выдать: потолок этажа
+         (Ladder::CEILING) — портал до 70, организация до 80, система до 98. */
+$floors = static function (int $lvl): string {
+    if ($lvl >= App\Core\Ladder::OWNER) return t('не выдаётся — передаётся');
+    $f = [t('система')];
+    if ($lvl <= App\Core\Ladder::CEILING[App\Core\Scope::ORG]) $f[] = t('организация');
+    if ($lvl <= App\Core\Ladder::CEILING[App\Core\Scope::CLIENT]) $f[] = t('портал');
+    return implode(', ', $f);
+};
+$chips = static function (array $list, bool $portal): string {
+    if ($list === []) return '<span class="hint">—</span>';
+    $out = [];
+    foreach ($list as $r) {
+        $n = (int)$r['users_count'];
+        $out[] = '<a href="/admin/roles/' . (int)$r['id'] . '">'
+            . ($portal ? esc((string)$r['client_name']) . ': ' : '') . esc($r['name']) . '</a>'
+            . ($n > 0 ? ' <span class="hint">· ' . $n . '</span>' : '');
+    }
+    return implode('<br>', $out);
+};
+?>
+<div class="bento-card" data-ladder>
+  <div class="bc-title"><?= esc(t('Лестница ролей')) ?></div>
+  <p class="hint mb-16"><?= esc(t('Девять ступеней от гостя до владельца. Выдать можно только ступень ниже своей и не выше потолка места: портал — до 70, организация — до 80, система — до 98. Число рядом с ролью — сколько у неё людей.')) ?></p>
+  <div class="table-wrap">
+    <table class="table table-cards">
+      <thead><tr><th><?= esc(t('Ступень')) ?></th><th><?= esc(t('Роли системы')) ?></th>
+        <th><?= esc(t('Роли порталов')) ?></th><th><?= esc(t('Где выдаётся')) ?></th></tr></thead>
+      <tbody>
+      <?php foreach ($ladder as $step => $st): ?>
+        <tr data-step="<?= esc($step) ?>">
+          <td class="cell-primary"><span class="cell-main"><?= esc(t($st['title'])) ?></span>
+            <div class="hint mono"><?= (int)$st['level'] ?></div></td>
+          <td data-label="<?= esc(t('Роли системы')) ?>"><?= $chips($st['system'], false) ?></td>
+          <td data-label="<?= esc(t('Роли порталов')) ?>"><?= $chips($st['portal'], true) ?></td>
+          <td data-label="<?= esc(t('Где выдаётся')) ?>" class="hint"><?= esc($floors((int)$st['level'])) ?></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<?php $mine = array_filter($system, static fn(array $r): bool => !$r['is_system']); ?>
+<?php if ($mine !== []): ?>
+<?php /* Свои системные роли — отдельно: их можно удалить, встроенные нет. */ ?>
+<div class="bento-card mt-16">
+  <div class="bc-title"><?= esc(t('Свои роли системы')) ?></div>
   <div class="table-wrap">
     <table class="table table-cards">
       <?= $head ?>
-      <tbody><?php foreach ($system as $r) echo $row($r); ?></tbody>
+      <tbody><?php foreach ($mine as $r) echo $row($r); ?></tbody>
     </table>
   </div>
 </div>
@@ -104,6 +151,16 @@ $head = '<thead><tr><th>' . esc(t('Роль')) . '</th><th>' . esc(t('Людей
               'placeholder' => t('Редактор'), 'required' => true, 'max' => 120]) ?>
       </div>
       <?= field_text('description', t('Описание'), '', ['max' => 255]) ?>
+      <?php /* v5.16: ступень — сразу. Пусто — по слагу: «editor» станет
+               редактором, незнакомое имя — пользователем. */
+      $stepOptions = ['' => t('По слагу')];
+      foreach (App\Core\Ladder::STEPS as $lvl => [, $title]) {
+          if ($lvl > App\Core\Ladder::CEILING[App\Core\Scope::SYSTEM]) continue;
+          if ($myLevel < App\Core\Ladder::OWNER && $myLevel > 0 && $lvl >= $myLevel) continue;
+          $stepOptions[(string)$lvl] = $lvl . ' · ' . t($title);
+      } ?>
+      <?= field_select('access_level', t('Ступень'), $stepOptions, '', [
+            'hint' => t('Порталу — не выше 70. Выдать можно только ниже своей ступени.')]) ?>
       <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Создать роль')) ?></button>
     </form>
     <p class="hint mt-8"><?= esc(t('Роль сервиса поедет в claim как')) ?> <code><?= esc(t('слаг-портала:роль')) ?></code> <?= esc(t('(§9.3). SSO ими не пользуется — просто доставляет.')) ?></p>
