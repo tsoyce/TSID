@@ -161,6 +161,64 @@ final class EventDispatcher
         self::queue($client, 'access.revoked', ['sub' => $user['public_id'], 'mode' => $mode]);
     }
 
+    /**
+     * Что знает о правах человека каждый его портал, получающий роли (v5.12).
+     *
+     * Снимок берётся до правки выдач и сравнивается со снимком после: событие
+     * уходит только тем порталам, у которых что-то действительно поменялось.
+     * Так не надо заново выводить, какие порталы задевает область выдачи, —
+     * ответ уже посчитан тем же кодом, что собирает токен. Порталы без scope
+     * `roles` ролей не видят ни в токене, ни здесь.
+     *
+     * @return array<int, array{roles: list<string>, access_level: int, access_tier: string}>
+     */
+    public static function accessSnapshot(int $userId): array
+    {
+        try {
+            $user = \App\Models\User::find($userId);
+            if ($user === null) return [];
+            $out = [];
+            foreach (Access::forUser($userId) as $access) {
+                $client = \App\Models\Client::find((int)$access['client_id']);
+                if ($client === null || empty($client['backchannel_uri'])) continue;
+                if (!in_array('roles', (array)$client['allowed_scopes'], true)) continue;
+                $level = \App\Core\AccessLevel::forClient($user, (int)$client['id']);
+                $out[(int)$client['id']] = [
+                    'roles' => \App\Models\User::rolesClaim($userId, (int)$client['id']),
+                    'access_level' => $level,
+                    'access_tier' => \App\Core\AccessLevel::tier($level),
+                ];
+            }
+            return $out;
+        } catch (\Throwable $e) {
+            /* Снимок — подсказка порталу, а не условие выдачи: отставшая схема
+               или сбой здесь не должны отменять саму правку ролей. */
+            Log::warning('access_snapshot_failed', ['user_id' => $userId, 'err' => $e->getMessage()]);
+            return [];
+        }
+    }
+
+    /**
+     * access.changed — роли человека сменились, порталу сказано, какие они теперь (v5.12).
+     *
+     * До 5.12 портал узнавал о правах только при входе: снятый в SSO админ
+     * оставался админом портала, пока сам не выйдет, а новому редактору
+     * приходилось выходить и входить. Теперь портал получает те же три поля,
+     * что в токене, и обновляет права сразу.
+     *
+     * @param array<int, array> $before снимок {@see accessSnapshot()} до правки
+     */
+    public static function accessChanged(int $userId, array $before): void
+    {
+        $user = \App\Models\User::find($userId);
+        if ($user === null) return;
+        foreach (self::accessSnapshot($userId) as $clientId => $now) {
+            if (($before[$clientId] ?? null) === $now) continue;
+            $client = \App\Models\Client::find($clientId);
+            if ($client) self::queue($client, 'access.changed', ['sub' => $user['public_id']] + $now);
+        }
+    }
+
     /** access.granted — доступ открыли снова: сервис возвращает закрытого из архива (v4.64). */
     public static function accessGranted(array $user, array $client): void
     {

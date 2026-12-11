@@ -106,6 +106,19 @@ foreach (array_keys($events) as $event) {
             }
             break;
 
+        case 'access.changed':
+            /* v5.12: роли сменились в {{APP_NAME}}. Права, сложенные в сессию
+               при входе, устарели: без своего хука закрываем сессии человека —
+               следующий вход через {{APP_NAME}} принесёт новые права. */
+            if (function_exists('sso_on_access_changed')) {
+                $handled = (bool)sso_on_access_changed($sub, $payload);
+            }
+            if (!$handled) {
+                $sso->killSessionsBySub($sub);
+                $handled = true;
+            }
+            break;
+
         default:
             break;
     }

@@ -116,11 +116,14 @@ final class Role
              WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ?',
             [$userId, $roleId, $scope->type, $scopeId]);
         if ($exists) return;
+        $before = \App\Oidc\EventDispatcher::accessSnapshot($userId);
         DB::insert('user_roles', [
             'user_id' => $userId, 'role_id' => $roleId,
             'granted_by' => $grantedBy, 'created_at' => now(),
             'scope_type' => $scope->type, 'scope_id' => $scopeId,
         ]);
+        // v5.12: порталы узнают о новой роли сразу, а не при следующем входе
+        \App\Oidc\EventDispatcher::accessChanged($userId, $before);
     }
 
     /**
@@ -155,9 +158,12 @@ final class Role
             self::revoke($userId, $roleId);
             return;
         }
+        $before = \App\Oidc\EventDispatcher::accessSnapshot($userId);
         DB::run('DELETE FROM {user_roles}
                   WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ?',
             [$userId, $roleId, $scope->type, $scope->id ?? 0]);
+        // v5.12: снятая роль не должна жить на портале до следующего входа
+        \App\Oidc\EventDispatcher::accessChanged($userId, $before);
     }
 
     /**
