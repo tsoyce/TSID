@@ -677,8 +677,10 @@
     if (reveal) reveal.textContent = shown ? (i18n.show || 'показать') : (i18n.hide || 'скрыть');
   });
 
-  /* ---------- QR (TOTP): [data-qr] с текстом в data-qr ---------- */
-  onPage(function () { document.querySelectorAll('[data-qr]').forEach(function (el) {
+  /* ---------- QR (TOTP): [data-qr] с текстом в data-qr ----------
+     v5.13: тот же рисовальщик зовёт вход по QR-коду (window.ssoDrawQr) — код
+     там появляется после нажатия, и второй копии рисования не нужно. */
+  function drawQr(el) {
     if (typeof qrcode !== 'function' || el.querySelector('svg')) return;
     try {
       var qr = qrcode(0, 'M');
@@ -691,7 +693,9 @@
          работало ровно до второго места применения. */
       if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; svg.style.display = 'block'; }
     } catch (err) { /* секрет останется в ручном виде рядом */ }
-  }); });
+  }
+  window.ssoDrawQr = drawQr;
+  onPage(function () { document.querySelectorAll('[data-qr]').forEach(drawQr); });
 
   /* ---------- Аватар: превью выбранного файла ---------- */
   document.addEventListener('change', function (e) {

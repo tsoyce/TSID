@@ -97,6 +97,11 @@ $router->get('/recover/{token}', [RegistrationController::class, 'showReset']);
 $router->post('/recover/{token}', [RegistrationController::class, 'doReset']);
 $router->get('/password/set/{token}', [RegistrationController::class, 'showSetPassword']);
 $router->post('/password/set/{token}', [RegistrationController::class, 'doSetPassword']);
+/* Вход по QR-коду (v5.13): компьютер показывает и спрашивает, телефон подтверждает. */
+$router->post('/login/qr', [App\Controllers\QrLoginController::class, 'start']);
+$router->post('/login/qr/poll', [App\Controllers\QrLoginController::class, 'poll']);
+$router->get('/qr/{token}', [App\Controllers\QrLoginController::class, 'show'], ['auth']);
+$router->post('/qr/{token}', [App\Controllers\QrLoginController::class, 'decide'], ['auth']);
 $router->post('/passkey/login/options', [App\Controllers\PasskeyController::class, 'loginOptions']);
 $router->post('/passkey/login', [App\Controllers\PasskeyController::class, 'login']);
 $router->post('/passkey/register/options', [App\Controllers\PasskeyController::class, 'registerOptions'], ['auth']);

@@ -169,7 +169,9 @@ echo "\n── Строки app.js — из словаря страницы ─�
    в app.js допустима только запасной — вторым аргументом L() или после ||. */
 /* passkey.js (v4.75) — тот же словарь: его подписи стоят на экране входа. */
 $code = (string)file_get_contents(SSO_ROOT . '/public/assets/js/app.js')
-    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/passkey.js');
+    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/passkey.js')
+    /* qr-login.js (v5.13) — тоже на экране входа. */
+    . "\n" . (string)file_get_contents(SSO_ROOT . '/public/assets/js/qr-login.js');
 $code = (string)preg_replace('~/\*.*?\*/~s', '', $code);
 $code = (string)preg_replace('~(^|[^:\'"\\\\])//[^\n]*~m', '$1', $code);
 preg_match_all('~\'((?:[^\'\\\\\n]|\\\\.)*[А-Яа-яЁё](?:[^\'\\\\\n]|\\\\.)*)\'~u', $code, $lits, PREG_OFFSET_CAPTURE);

@@ -13,7 +13,7 @@ $display = ['popup' => t('Окном поверх сайта'), 'window' => t('�
 $lookMode = App\Core\Bridge::mode($c);
 $lookLabel = ['portal' => t('Как присылает портал'), 'custom' => t('Своё'), 'off' => t('Как у сайта')][$lookMode] ?? $lookMode;
 $methods = App\Core\Bridge::methodsOf($c);
-$methodNames = ['password' => t('Логин и пароль'), 'magic' => t('Ссылка из письма'), 'passkey' => t('Ключ устройства (passkey)'), 'social' => t('Вход через сервисы')];
+$methodNames = App\Core\Appearance::methodTitles();
 $tiles = [
     ['/people', 'users', t('Люди'), (int)$stats['people'],
         (int)$stats['week'] > 0 ? t('за неделю входили: :n', ['n' => (int)$stats['week']]) : t('за неделю никто не входил'), false],

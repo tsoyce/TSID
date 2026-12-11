@@ -3776,6 +3776,42 @@ $mutations = [
         'to'    => "['sub' => \$user['public_id']]);",
         'check' => 'tests/access_events.php',
     ],
+    /* v5.13: вход по QR-коду. */
+    [
+        'why'   => 'QR-код снова входит без второго фактора',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "        if (\$user['totp_enabled_at'] !== null) {\n            json_response(['status' => 'ok', 'redirect' => LoginFlow::stage2fa(",
+        'to'    => "        if (false) {\n            json_response(['status' => 'ok', 'redirect' => LoginFlow::stage2fa(",
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'выключенный вход по QR-коду снова выпускает код',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "        if (!Bridge::methodShown(LoginFlow::pendingClient(), 'qr')) {",
+        'to'    => '        if (false) {',
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'QR-код входит повторно',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "        if (!OneTimeToken::claim((int)\$row['id'])) json_response(['status' => 'gone']);",
+        'to'    => '',
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => '«Это не я» снова пускает компьютер',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "            OneTimeToken::claim((int)\$row['id']);\n            Audit::log('login.qr_denied'",
+        'to'    => "            DB::update('one_time_tokens', ['user_id' => (int)\$user['id']], 'id = ?', [(int)\$row['id']]);\n            Audit::log('login.qr_denied'",
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'телефон снова не видит, кто просит вход по QR',
+        'file'  => 'templates/auth/qr_confirm.php',
+        'from'  => '<dl class="kv-list mb-16" data-qr-request>',
+        'to'    => '<dl class="kv-list mb-16">',
+        'check' => 'tests/qr_login.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
