@@ -1388,6 +1388,13 @@ $mutations = [
         'check' => 'tests/look_builder.php',
     ],
     [
+        'why'   => 'заголовок карточки снова капителью (v5.18)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => "  font-size: var(--fs-14); font-weight: 600; line-height: 1.4;\n  color: var(--text); margin-bottom: 12px;",
+        'to'    => "  font-size: var(--fs-12); font-weight: 600; letter-spacing: .06em; text-transform: uppercase;\n  color: var(--text-3); margin-bottom: 12px;",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => 'толщина заголовков снова зашита в CSS',
         'file'  => 'public/assets/css/app.css',
         'from'  => "h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: var(--fw-heading, 600); }",

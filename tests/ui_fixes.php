@@ -120,5 +120,13 @@ ok(str_contains($js, "mark(e.intersectionRatio < 1 && e.boundingClientRect.botto
 ok(str_contains(form_actions(), '<div class="form-actions"><button class="btn btn-primary" type="submit">'),
     'все формы берут полосу одним вызовом — вид один на всех');
 
+echo "\n── Каркас (v5.18) ──\n";
+$bcTitle = preg_match('~\n\.bc-title \{([^}]*)\}~', $app, $mm) ? $mm[1] : '';
+ok($bcTitle !== '' && !str_contains($bcTitle, 'uppercase') && str_contains($bcTitle, 'font-size: var(--fs-14)'),
+    'заголовок карточки — обычной строкой 14px, без капители');
+$th = preg_match('~\n\.table th \{([^}]*)\}~', $app, $mm) ? $mm[1] : '';
+ok($th !== '' && !str_contains($th, 'uppercase'), 'шапка таблицы — строчными');
+ok(str_contains($app, '.kpi-value { font-size: var(--fs-44);'), 'крупное число плитки — 44px');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);
