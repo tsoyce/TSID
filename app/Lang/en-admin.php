@@ -3820,4 +3820,14 @@ return [
     'Включаем камеру…' => 'Turning on the camera…',
     'Держите код в рамке.' => 'Keep the code inside the frame.',
     'Нет доступа к камере. Разрешите его в настройках или вставьте ссылку ниже.' => 'No camera access. Allow it in settings or paste the link below.',
+    /* v5.16: роли по ступеням */
+    'Где выдаётся' => 'Granted at',
+    'Девять ступеней от гостя до владельца. Выдать можно только ступень ниже своей и не выше потолка места: портал — до 70, организация — до 80, система — до 98. Число рядом с ролью — сколько у неё людей.' => 'Nine steps from guest to owner. You can grant only a step below your own and not above the place’s ceiling: portal up to 70, organization up to 80, system up to 98. The number next to a role is how many people have it.',
+    'Лестница ролей' => 'Role ladder',
+    'Порталу — не выше 70. Выдать можно только ниже своей ступени.' => 'For a portal, no higher than 70. You can grant only below your own step.',
+    'По слагу' => 'By slug',
+    'Роли порталов' => 'Portal roles',
+    'Свои роли системы' => 'Custom system roles',
+    'не выдаётся — передаётся' => 'not granted, only transferred',
+    'организация' => 'organization',
 ];

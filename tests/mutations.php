@@ -3847,6 +3847,55 @@ $mutations = [
         'to'    => '<?php if (false): ?>',
         'check' => 'tests/qr_login.php',
     ],
+    [
+        'why'   => 'user.updated снова не везёт профиль — портал ждёт входа',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "            if (\$event === 'user.updated') \$payload['claims'] = self::profileClaims(\$user, \$client);",
+        'to'    => '',
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'событие профиля снова отдаёт почту порталу без scope email',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "        \$scopes = array_intersect((array)(\$client['allowed_scopes'] ?? []), ['openid', 'profile', 'email', 'phone']);",
+        'to'    => "        \$scopes = ['openid', 'profile', 'email', 'phone'];",
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'событие профиля снова везёт роли',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => "['openid', 'profile', 'email', 'phone']);",
+        'to'    => "['openid', 'profile', 'email', 'phone', 'roles']);",
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => 'удалённый аватар снова живёт на порталах до входа',
+        'file'  => 'app/Controllers/ProfileController.php',
+        'from'  => "        EventDispatcher::userEvent(User::find((int)\$user['id']), 'user.updated', ['fields' => ['picture']]);\n        Flash::success('Аватар удалён",
+        'to'    => "        Flash::success('Аватар удалён",
+        'check' => 'tests/profile_events.php',
+    ],
+    [
+        'why'   => '«Роли» снова не по ступеням: роль не на своей ступени',
+        'file'  => 'templates/admin/roles.php',
+        'from'  => "foreach (\$system as \$r) \$ladder[App\\Core\\Ladder::step((int)(\$r['access_level'] ?? 20))]['system'][] = \$r;",
+        'to'    => "foreach (\$system as \$r) \$ladder['user']['system'][] = \$r;",
+        'check' => 'tests/admin_cards.php',
+    ],
+    [
+        'why'   => 'новая роль снова получает число мимо ступени',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "            \$why = !isset(\\App\\Core\\Ladder::STEPS[\$level]) ? t('Такой ступени нет.')",
+        'to'    => "            \$why = false ? t('Такой ступени нет.')",
+        'check' => 'tests/admin_cards.php',
+    ],
+    [
+        'why'   => 'новая роль снова заводится выше потолка',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "                : \\App\\Core\\Ladder::refusal(\\App\\Core\\Ladder::levelIn((int)\\App\\Core\\Auth::id(), \$where), \$level, \$where);",
+        'to'    => "                : null;",
+        'check' => 'tests/admin_cards.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

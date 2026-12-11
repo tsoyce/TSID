@@ -106,8 +106,26 @@ final class EventDispatcher
     {
         foreach (Access::forUser((int)$user['id']) as $access) {
             $client = \App\Models\Client::find((int)$access['client_id']);
-            if ($client) self::queue($client, $event, ['sub' => $user['public_id']] + $extra);
+            if (!$client) continue;
+            $payload = ['sub' => $user['public_id']] + $extra;
+            if ($event === 'user.updated') $payload['claims'] = self::profileClaims($user, $client);
+            self::queue($client, $event, $payload);
         }
+    }
+
+    /**
+     * Профиль для user.updated (v5.15): те же claims, что портал получает при
+     * входе, по его scope, — без ролей, у них своё событие access.changed.
+     *
+     * До 5.15 событие везло только список изменённых полей, и порталу, чтобы
+     * обновить имя или аватар, оставалось ждать входа человека или опрашивать
+     * userinfo. Профиль один и живёт здесь: портал держит копию и обновляет её
+     * при входе и по этому событию, а не по таймеру.
+     */
+    public static function profileClaims(array $user, array $client): array
+    {
+        $scopes = array_intersect((array)($client['allowed_scopes'] ?? []), ['openid', 'profile', 'email', 'phone']);
+        return IdToken::claims($user, $client, implode(' ', $scopes));
     }
 
     /** Сколько дней удаление можно отменить. Потом — обезличивание (CronTasks). */
