@@ -201,7 +201,30 @@ try {
 
     [, $roles] = http('GET', SSO . '/admin/roles');
     ok(!str_contains($roles, '>системная<'), 'у встроенных ролей нет метки на каждой строке');
+
+    /* v5.16: «Роли» — лестница из девяти ступеней; роль стоит на своей ступени. */
+    ok(str_contains($roles, 'data-ladder') && substr_count($roles, 'data-step="') === 9,
+       'роли разложены по девяти ступеням лестницы');
+    $stepRow = static function (string $html, string $step): string {
+        return preg_match('~<tr data-step="' . $step . '">(.*?)</tr>~s', $html, $m) ? $m[1] : '';
+    };
+    $adminRole = App\Models\Role::findBySlug('client_admin');
+    ok($adminRole !== null && str_contains($stepRow($roles, 'portal_admin'), '/admin/roles/' . (int)$adminRole['id'] . '"'),
+       '«Админ портала» — на ступени 70');
+    ok(!str_contains($stepRow($roles, 'user'), '/admin/roles/' . (int)($adminRole['id'] ?? 0) . '"'),
+       'и только там, не на ступени пользователя');
+
+    $mk = static function (string $slug, string $level) use ($roles): ?array {
+        http('POST', SSO . '/admin/roles/create', ['_csrf' => csrfOf($roles), 'client_id' => '',
+            'slug' => $slug, 'name' => 'Проба ступени', 'access_level' => $level]);
+        return App\Models\Role::findBySlug($slug);
+    };
+    $r60 = $mk('lad60-' . $stamp, '60');
+    ok($r60 !== null && (int)$r60['access_level'] === 60, 'ступень выбирается при создании роли', json_encode($r60));
+    ok($mk('lad99-' . $stamp, '99') === null, 'ступень владельца при создании не выдаётся');
+    ok($mk('lad65-' . $stamp, '65') === null, 'число мимо ступени не принимается');
 } finally {
+    DB::run("DELETE FROM {roles} WHERE slug LIKE 'lad%-" . $stamp . "'");
     if ($orgId > 0) Org::purge($orgId);
     if ($cid > 0) Client::purge($cid);
     foreach ($people as $uid) User::purge($uid);

@@ -224,6 +224,9 @@ final class ProfileController
         $dir = SSO_ROOT . '/storage/avatars/' . $user['public_id'];
         foreach ((array)glob($dir . '/*') as $f) @unlink($f);
         User::update((int)$user['id'], ['avatar_path' => null]);
+        /* v5.15: портал держит копию аватара — без события он показывал бы
+           удалённое фото до следующего входа. */
+        EventDispatcher::userEvent(User::find((int)$user['id']), 'user.updated', ['fields' => ['picture']]);
         Flash::success('Аватар удалён — вернулись инициалы.');
         redirect('/profile/edit');
     }
