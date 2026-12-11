@@ -96,6 +96,45 @@ final class QrLoginController
         ], 'layouts/auth');
     }
 
+    /**
+     * GET /qr/scan — сканер в кабинете (v5.14).
+     *
+     * Камера и поле «вставьте ссылку» приводят сюда же с ?code=: что бы ни
+     * прочла камера, решает сервер, а не скрипт, — один путь проверки.
+     * Пускаем только на свой /qr/{токен}: сканер, который открывает любую
+     * ссылку из кода, — готовый открытый редирект с подписью этого сайта.
+     */
+    public function scan(): never
+    {
+        $code = trim((string)($_GET['code'] ?? ''));
+        $error = null;
+        if ($code !== '') {
+            $token = self::tokenFrom($code);
+            if ($token !== null) redirect('/qr/' . $token);
+            $error = t('Это не код входа. Наведите камеру на QR-код с экрана входа на компьютере.');
+        }
+        View::render('auth/qr_scan', [
+            'pageTitle' => t('Сканировать QR-код'),
+            'error' => $error,
+            'shown' => Bridge::methodShown(null, 'qr'),
+        ], 'layouts/auth');
+    }
+
+    /** Токен из прочитанного: свой адрес /qr/{токен} или голый токен. */
+    public static function tokenFrom(string $code): ?string
+    {
+        $tok = '[A-Za-z0-9_-]{20,128}';
+        if (preg_match('~^' . $tok . '$~', $code)) return $code;
+        $u = parse_url($code);
+        if (!is_array($u) || !isset($u['host'], $u['path'])) return null;
+        $own = parse_url(base_url('/'));
+        $same = strtolower($u['host']) === strtolower((string)($own['host'] ?? ''))
+            && (int)($u['port'] ?? 0) === (int)($own['port'] ?? 0)
+            && in_array(strtolower((string)($u['scheme'] ?? '')), ['https', 'http'], true);
+        if (!$same) return null;
+        return preg_match('~^/qr/(' . $tok . ')$~', $u['path'], $m) ? $m[1] : null;
+    }
+
     /** POST /qr/{token} — подтвердить или отклонить. */
     public function decide(string $token): never
     {

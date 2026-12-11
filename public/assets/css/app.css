@@ -2118,6 +2118,9 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .qr-login { text-align: center; }
 .qr-login-box { width: 208px; height: 208px; }
 .qr-login-box.is-stale { opacity: .25; }
+/* v5.14: сканер в кабинете — квадрат кадра, код на экране тоже квадратный. */
+.qr-scan { text-align: center; }
+.qr-scan-video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-m); background: #000; margin-bottom: 8px; }
 .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
 /* Кнопка фильтра — к правому краю полосы. Фильтров бывает шесть, они не влезают
    в строку, и кнопка переносилась на вторую — к левому краю, где выглядела
