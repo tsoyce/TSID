@@ -3711,6 +3711,35 @@ $mutations = [
         'to'    => '                static fn(string $key): bool => true, ARRAY_FILTER_USE_KEY),',
         'check' => 'tests/ladder.php',
     ],
+    /* v5.11: карточка роли — ступень впереди, сетка свёрнута, у роли портала её нет. */
+    [
+        'why'   => 'роль портала снова получает права SSO через форму',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "        \$sent = \$role['client_id'] !== null ? []",
+        'to'    => "        \$sent = false ? []",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'роли снова ставится число не со ступени лестницы',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "        if (!isset(\\App\\Core\\Ladder::STEPS[\$to]) && \$to !== (int)(\$role['access_level'] ?? 0)) {",
+        'to'    => '        if (false) {',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'у роли портала снова рисуется сетка прав',
+        'file'  => 'templates/admin/role_card.php',
+        'from'  => "  <?php if (!\$isPortal): ?>\n  <details",
+        'to'    => "  <?php if (true): ?>\n  <details",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'в карточке роли снова ступени выше потолка этажа',
+        'file'  => 'templates/admin/role_card.php',
+        'from'  => 'if ($value > $ceiling && $value !== $curLevel) continue; ?>',
+        'to'    => '?>',
+        'check' => 'tests/ladder.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

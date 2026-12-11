@@ -23,7 +23,10 @@
  *   · (5.10) владелец организации открывает её раздел: свою — да, чужую — нет,
  *     опасную зону и чужие порталы — нет; без порталов попадает в свою
  *     организацию, а не в сводку установки; списки выдачи показывают только
- *     роли ниже ступени выдающего.
+ *     роли ниже ступени выдающего;
+ *   · (5.11) у роли портала нет сетки прав и права в SSO через форму не
+ *     принимаются; ступень выбирается из лестницы, не выше потолка этажа; у
+ *     системной роли сетка свёрнута.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -372,6 +375,29 @@ try {
     $offerPortal = array_column(\App\Core\RoleOffer::grantable(Scope::client($a), $pa), 'slug');
     ok(in_array('editor', $offerPortal, true) && !in_array('client_admin', $offerPortal, true),
         'админу портала — редактор есть, админа портала нет', json_encode($offerPortal));
+    echo "\n── Карточка роли: ступень впереди, сетка — тонкая настройка (5.11) ──\n";
+    $sa = $person('sa');
+    Role::assignScoped($sa, (int)Role::findBySlug('superadmin')['id'], Scope::system());
+    $sJar = sys_get_temp_dir() . '/ladder-sa.txt';
+    @unlink($sJar);
+    $login('sa', $sJar);
+    [$st, $pCard] = http('GET', SSO . "/admin/roles/$seller", [], [], $sJar);
+    ok($st === 200 && !str_contains($pCard, 'data-area=') && !str_contains($pCard, 'name="perms[]"'),
+        'у роли портала сетки прав нет', "код $st");
+    ok(str_contains($pCard, '<option value="70"') && !str_contains($pCard, '<option value="90"')
+        && !str_contains($pCard, '<option value="65"'),
+        'ступени — лестницей и не выше потолка портала');
+    http('POST', SSO . "/admin/roles/$seller/permissions", ['_csrf' => csrfOf($pCard),
+        'perms' => ['users.read', 'users.write'], 'access_level' => '60'], [], $sJar);
+    ok(Role::permissions($seller) === [] && (int)Role::find($seller)['access_level'] === 60,
+        'ступень сохраняется, а права SSO роли портала — нет', json_encode(Role::permissions($seller)));
+    http('POST', SSO . "/admin/roles/$seller/permissions", ['_csrf' => csrfOf($pCard),
+        'access_level' => '65'], [], $sJar);
+    ok((int)Role::find($seller)['access_level'] === 60, 'число не со ступени не сохраняется');
+    [$st, $aCard] = http('GET', SSO . '/admin/roles/' . (int)$auditorRole['id'], [], [], $sJar);
+    ok($st === 200 && str_contains($aCard, '<details class="bento-card col-12 disclosure">')
+        && str_contains($aCard, 'data-area='), 'у системной роли сетка есть, но свёрнута', "код $st");
+    @unlink($sJar);
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);

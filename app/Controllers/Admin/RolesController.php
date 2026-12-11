@@ -106,8 +106,19 @@ final class RolesController extends AdminBase
             Flash::error($why);
             redirect('/admin/roles/' . $role['id']);
         }
+        /* v5.10: ступень — со ступеней лестницы. Прежнее число не со ступени
+           (65, 75) сохраняется как есть, пока его не сменят: иначе правка
+           одних галочек молча меняла бы то, что видят порталы. */
+        $to = (int)($_POST['access_level'] ?? 20);
+        if (!isset(\App\Core\Ladder::STEPS[$to]) && $to !== (int)($role['access_level'] ?? 0)) {
+            Flash::error(t('Такой ступени нет.'));
+            redirect('/admin/roles/' . $role['id']);
+        }
 
-        $sent = array_values(array_filter((array)($_POST['perms'] ?? []), 'is_string'));
+        /* Роль портала прав в SSO не несёт никогда (ROLES.md §4): галочек у неё
+           на экране нет, и подставленные в запрос — не принимаются. */
+        $sent = $role['client_id'] !== null ? []
+            : array_values(array_filter((array)($_POST['perms'] ?? []), 'is_string'));
         $perms = \App\Core\Permission::withImplied($sent);
         Role::setPermissions((int)$role['id'], $perms);
         Role::setLevel((int)$role['id'], (int)($_POST['access_level'] ?? 20));

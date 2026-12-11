@@ -32,16 +32,24 @@ $owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) :
 <?= callout(t('Права суперадмина не редактируются: ему разрешено всё. Галочки позволили бы снять их с себя и запереть систему.'), 'info') ?>
 <?php endif; ?>
 
+<?php /* v5.10: главное у роли — ступень лестницы; сетка прав — тонкая
+         настройка для системных ролей, свёрнута. У роли портала сетки нет
+         вовсе: прав в SSO она не несёт (ROLES.md §4), и галочки там только
+         обещали то, чего нет. */
+$isPortal = !empty($role['client_id']);
+$ceiling = App\Core\Ladder::CEILING[$isPortal ? App\Core\Scope::CLIENT : App\Core\Scope::SYSTEM];
+$curLevel = (int)$role['access_level']; ?>
 <form method="post" action="/admin/roles/<?= (int)$role['id'] ?>/permissions" data-perm-form>
   <?= csrf_field() ?>
-  <div class="bento-card col-12">
+  <?php if (!$isPortal): ?>
+  <details class="bento-card col-12 disclosure">
     <?php /* Абзаца-объяснения под заголовком больше нет: первую его половину
              говорит сама таблица, вторую — полая галочка автопроставленного
              чтения. Осталась одна строка справа от заголовка. */ ?>
-    <div class="row-between">
-      <div class="bc-title mb-0"><?= esc(t('Что можно')) ?></div>
+    <summary class="row-between">
+      <span class="bc-title mb-0"><?= esc(t('Права в SSO — тонкая настройка')) ?></span>
       <span class="hint"><?= esc(t('Строки — области, столбцы — действия')) ?></span>
-    </div>
+    </summary>
 
     <div class="table-wrap mt-12">
       <?php /* table-cards: единственная таблица в системе, у которой не было
@@ -101,9 +109,11 @@ $owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) :
              тикет и сравнить глазами с другой ролью — таблицу нельзя. */ ?>
     <div class="perm-mode" data-perm-mode aria-label="<?= esc(t('Права одной строкой')) ?>"></div>
     <p class="hint mt-8 mb-0"><?= esc(t('Точка — действие к области неприменимо.')) ?></p>
-  </div>
+  </details>
+  <?php endif; ?>
 
   <div class="bento">
+    <?php if (!$isPortal): ?>
     <div class="bento-card col-7">
       <div class="bc-title"><?= esc(t('Особые права')) ?></div>
       <?php /* Плиткой, а не стопкой: четыре .checkbox подряд давали четыре
@@ -120,16 +130,23 @@ $owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) :
         <?php endforeach; ?>
       </div>
     </div>
+    <?php endif; ?>
 
-    <div class="bento-card col-5">
-      <div class="bc-title"><?= esc(t('Уровень доступа')) ?></div>
+    <div class="bento-card <?= $isPortal ? 'col-12' : 'col-5' ?>">
+      <div class="bc-title"><?= esc(t('Ступень')) ?></div>
       <div class="field mb-0">
         <label for="f-level"><?= esc(t('Что увидит портал')) ?></label>
+        <?php /* v5.10: девять ступеней лестницы вместо шестнадцати делений
+                 шкалы, не выше потолка этажа. Число не со ступени (65, 75 —
+                 от прежних версий) остаётся пунктом, пока его не сменят. */ ?>
         <select class="select" id="f-level" name="access_level" data-level <?= $locked ? 'disabled' : '' ?>>
-          <?php foreach (AccessLevel::TIERS as $value => [$slug, $tierTitle]): ?>
-          <option value="<?= (int)$value ?>" data-slug="<?= esc($slug) ?>"
-                  <?= (int)$role['access_level'] === (int)$value ? 'selected' : '' ?>>
-            <?= (int)$value ?> — <?= esc(t($tierTitle)) ?> (<?= esc($slug) ?>)
+          <?php if (!isset(App\Core\Ladder::STEPS[$curLevel])): ?>
+          <option value="<?= $curLevel ?>" data-slug="<?= esc(AccessLevel::tier($curLevel)) ?>" selected><?= $curLevel ?> — <?= esc(AccessLevel::title($curLevel)) ?></option>
+          <?php endif; ?>
+          <?php foreach (App\Core\Ladder::STEPS as $value => [$slug, $stepTitle]): if ($value > $ceiling && $value !== $curLevel) continue; ?>
+          <option value="<?= (int)$value ?>" data-slug="<?= esc(AccessLevel::tier((int)$value)) ?>"
+                  <?= $curLevel === (int)$value ? 'selected' : '' ?>>
+            <?= (int)$value ?> — <?= esc(t($stepTitle)) ?>
           </option>
           <?php endforeach; ?>
         </select>
@@ -139,11 +156,13 @@ $owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) :
       <div class="level-plate">
         <span class="level-num" data-level-num><?= (int)$role['access_level'] ?></span>
         <div class="flex-1">
-          <div class="cell-main mono" data-level-slug><?= esc(AccessLevel::TIERS[(int)$role['access_level']][0] ?? '') ?></div>
+          <div class="cell-main mono" data-level-slug><?= esc(AccessLevel::tier((int)$role['access_level'])) ?></div>
           <div class="hint"><?= esc(t('уезжает порталам в claim')) ?> <span class="mono">access_level</span></div>
         </div>
       </div>
-      <p class="hint mt-12 mb-0"><?= esc(t('Внутри SSO уровень не решает ничего — здесь решает таблица слева.')) ?></p>
+      <p class="hint mt-12 mb-0"><?= esc($isPortal
+          ? t('Слово портала получает тот, чья ступень здесь не ниже. Прав в SSO роль портала не несёт.')
+          : t('Кто кого может назначать и трогать, решает ступень; какие кнопки есть в SSO — права выше.')) ?></p>
     </div>
   </div>
 

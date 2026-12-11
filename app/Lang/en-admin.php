@@ -1303,8 +1303,12 @@ return [
     'изменено' => 'changed',
     'Что увидит портал' => 'What the portal will see',
     'уезжает порталам в claim' => 'sent to portals in claim',
-    'Внутри SSO уровень не решает ничего — здесь решает таблица слева.'
-        => 'Inside SSO the level decides nothing — the table on the left does.',
+    /* Карточка роли (v5.11). */
+    'Права в SSO — тонкая настройка' => 'Rights in SSO — fine tuning',
+    'Слово портала получает тот, чья ступень здесь не ниже. Прав в SSO роль портала не несёт.'
+        => 'Whoever’s step here is no lower gets the portal’s word. A portal role carries no rights in SSO.',
+    'Кто кого может назначать и трогать, решает ступень; какие кнопки есть в SSO — права выше.'
+        => 'The step decides who may appoint and touch whom; the rights above decide which buttons exist in SSO.',
     'Аудит не правят и не удаляют поштучно: смысл журнала в том, что его нельзя подчистить'
         => 'Audit records are not edited or deleted one by one: a log you can tidy up is not a log',
     '«Удалить настройку» не значит ничего: у каждой есть значение по умолчанию'
