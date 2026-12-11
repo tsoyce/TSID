@@ -30,7 +30,8 @@ if ($pendingLink = App\Core\PendingLink::peek()): ?>
 $mPassword = App\Core\Bridge::methodShown($client ?? null, 'password');
 $mMagic    = App\Core\Bridge::methodShown($client ?? null, 'magic');
 $mPasskey  = App\Core\Bridge::methodShown($client ?? null, 'passkey');
-$mQr       = App\Core\Bridge::methodShown($client ?? null, 'qr');
+/* QR-код — для компьютера: на телефоне сканировать его нечем, кнопка была бы лишней. */
+$mQr       = App\Core\Bridge::methodShown($client ?? null, 'qr') && !is_mobile_ua();
 $social    = App\Core\Bridge::methodShown($client ?? null, 'social') ? App\Social\Provider::enabled() : [];
 /* «Сервисы — первыми» (v4.86): кнопки над формой, как у Google, Apple и X, —
    в окне поверх сайта они иначе оказываются ниже первого экрана. */

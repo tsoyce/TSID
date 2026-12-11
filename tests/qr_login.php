@@ -109,6 +109,10 @@ try {
         [$uid, $uid]) >= 1,
        'вход записан в журнал как «Вход по QR-коду»');
     ok((pollAs($csrf)['status'] ?? '') === 'gone', 'второй опрос того же кода не входит повторно');
+    /* Погашен в базе, а не только забыт сессией: два опроса, пришедшие
+       одновременно, иначе вошли бы оба. */
+    ok(DB::val('SELECT consumed_at FROM {one_time_tokens} WHERE token_hash = ?', [App\Core\Crypto::hashToken($tok)]) !== null,
+       'использованный код погашен в базе');
 
     echo "\n── «Это не я» ──\n";
     $csrf = desk();
