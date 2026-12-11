@@ -42,6 +42,8 @@
       <td class="hint mono"><?= esc(url_label((string)$p['base_url'])) ?></td>
       <td class="hint"><?= (int)App\Models\Client::usersCount((int)$p['id']) ?></td>
       <td>
+        <?php /* v5.10: отдать и присоединить портал — решение SSO. */ ?>
+        <?php if (App\Core\Auth::isAdmin()): ?>
         <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action"
               data-confirm="<?= esc(t('Отсоединить сервис от организации? Роли, выданные на организацию, перестанут в нём действовать.')) ?>">
           <?= csrf_field() ?>
@@ -49,6 +51,7 @@
           <input type="hidden" name="client_id" value="<?= (int)$p['id'] ?>">
           <button class="btn btn-ghost btn-s" type="submit"><?= esc(t('Отсоединить')) ?></button>
         </form>
+        <?php endif; ?>
       </td>
     </tr>
     <?php endforeach; ?>
@@ -58,6 +61,7 @@
 </div>
 <?php endif; ?>
 
+<?php if (App\Core\Auth::isAdmin()): ?>
 <div class="bento-card mt-16">
   <div class="bc-title"><?= esc(t('Присоединить сервис')) ?></div>
   <?php if ($free === []): ?>
@@ -73,6 +77,7 @@
   <p class="hint mt-8"><?= esc(t('Показаны только ничьи порталы. Роль, выданная на организацию, начнёт действовать в присоединённом сразу.')) ?></p>
   <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php if ($canCreate): ?>
 <?= App\Core\View::fetch('admin/_client_wizard', ['wizardOrgId' => (int)$org['id']]) ?>

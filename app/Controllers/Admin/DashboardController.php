@@ -45,6 +45,12 @@ final class DashboardController extends AdminBase
         if (!Auth::isAdmin() && $scope !== null && $scope !== []) {
             redirect('/admin/clients/' . $scope[0]);
         }
+        /* v5.10: ведёт организацию без порталов — в её карточку. Сводка по
+           всей установке ему не положена, а пустой список порталов её бы не
+           спрятал. */
+        if (!Auth::isAdmin() && $this->permittedClientIds() === []) {
+            redirect('/admin/orgs/' . Auth::orgAdminIds()[0]);
+        }
 
         /* Сутки — местные, вход — любой из LOGIN_EVENTS (v4.98): см. Stats.
            Период — выбор человека (v4.99): до этого всё было «сегодня» над

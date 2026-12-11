@@ -17,7 +17,7 @@
         <?= csrf_field() ?><input type="hidden" name="action" value="create_invite">
         <?php
         $roleOptions = ['' => t('— без роли')];
-        foreach ($roles as $r) $roleOptions[(int)$r['id']] = $r['slug'] . ' — ' . $r['name'];
+        foreach ($roles as $r) $roleOptions[(int)$r['id']] = (int)$r['access_level'] . ' · ' . $r['name'] . ' (' . $r['slug'] . ')';
         ?>
         <?= field_select('invite_role', t('Роль при принятии'), $roleOptions, '', [
               'note' => t('(необязательно)')]) ?>

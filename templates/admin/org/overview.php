@@ -25,13 +25,16 @@ $tiles = [
   <div class="bento-card col-12">
     <div class="bc-title"><?= esc(t('Основное')) ?></div>
     <form method="post" action="/admin/orgs/<?= $oid ?>/action">
-      <?= csrf_field() ?><input type="hidden" name="action" value="rename"><input type="hidden" name="active_present" value="1">
+      <?= csrf_field() ?><input type="hidden" name="action" value="rename"><?php if (App\Core\Auth::isAdmin()): ?><input type="hidden" name="active_present" value="1"><?php endif; ?>
       <div class="grid-2">
         <?= field_text('name', t('Название'), $org['name'], ['max' => 120, 'required' => true, 'id' => 'f-org-name']) ?>
         <?= field_text('description', t('Описание'), $org['description'], ['max' => 255, 'id' => 'f-org-descr']) ?>
       </div>
+      <?php /* v5.10: выключить организацию — решение SSO, не её владельца. */ ?>
+      <?php if (App\Core\Auth::isAdmin()): ?>
       <?= field_toggle('is_active', t('Организация включена'), (int)$org['is_active'] === 1,
             t('Выключенная не пускает своих участников в свои порталы без личного доступа.')) ?>
+      <?php endif; ?>
       <?php /* Слаг не редактируется: его уже разобрали на стороне порталов,
                и смена сломала бы им разбор claim. */ ?>
       <p class="hint"><?= esc(t('Слаг :slug не меняется: он уходит порталам в claim orgs.', ['slug' => $org['slug']])) ?></p>

@@ -67,13 +67,13 @@ $gone = 0;
   <?php endif; ?>
 </div>
 
-<?php if ($isGlobalAdmin): ?>
+<?php if ($isGlobalAdmin && $allRoles !== []): ?>
 <div class="bento-card mt-16">
   <div class="bc-title"><?= esc(t('Выдать роль')) ?></div>
   <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles" class="row">
     <?= csrf_field() ?><input type="hidden" name="action" value="assign">
     <?php $opts = ['' => t('— выберите роль')];
-          foreach ($allRoles as $r) $opts[(int)$r['id']] = $r['name'] . ' (' . $r['slug'] . ')'; ?>
+          foreach ($allRoles as $r) $opts[(int)$r['id']] = (int)$r['access_level'] . ' · ' . $r['name'] . ' (' . $r['slug'] . ')'; ?>
     <?= field_select('role_id', t('Роль'), $opts, '', ['id' => 'f-grant-role']) ?>
     <?= field_submit(t('Выдать')) ?>
   </form>

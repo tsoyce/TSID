@@ -78,8 +78,38 @@ abstract class AdminBase
     {
         if (Auth::isAdmin()) return null;
         $ids = Auth::clientAdminIds();
-        if ($ids === []) ErrorPage::render(403);
+        /* v5.10: тот, кто ведёт организацию без порталов, в админку входит —
+           и порталов у него просто ноль, а не 403 на каждом списке. */
+        if ($ids === [] && Auth::orgAdminIds() === []) ErrorPage::render(403);
         return $ids;
+    }
+
+    /**
+     * Организации по полномочиям (v5.10): null — глобальный админ (все),
+     * иначе те, что человек ведёт.
+     */
+    protected function permittedOrgIds(): ?array
+    {
+        if (Auth::isAdmin()) return null;
+        return Auth::orgAdminIds();
+    }
+
+    /**
+     * Право в организации (v5.10). Глобальному админу — право вообще, как
+     * раньше; остальным — право В ОБЛАСТИ этой организации. Без области права
+     * всех выдач складывались бы: владелец организации A, админ организации B,
+     * правил бы B правом из A.
+     */
+    protected function requireOrgPerm(string $perm, int $orgId): void
+    {
+        if (Auth::isAdmin()) {
+            $this->requirePerm($perm);
+            return;
+        }
+        if (!in_array($orgId, Auth::orgAdminIds(), true)
+            || !Auth::can($perm, \App\Core\Scope::org($orgId))) {
+            ErrorPage::render(403);
+        }
     }
 
     protected function requireGlobalAdmin(): void

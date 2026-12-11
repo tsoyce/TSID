@@ -176,7 +176,7 @@ final class UsersController extends AdminBase
             'roles' => Role::ofUser((int)$user['id']),
             /* Систематизировано (v4.50): на всю систему осмысленно выдать
                только системные роли, а не весь список из всех порталов. */
-            'allRoles' => \App\Core\RoleOffer::inScope(\App\Core\Scope::system()),
+            'allRoles' => \App\Core\RoleOffer::grantable(\App\Core\Scope::system()),
         ]);
     }
 
@@ -198,7 +198,7 @@ final class UsersController extends AdminBase
             'roles' => Role::ofUser((int)$user['id']),
             /* Систематизировано (v4.50): на всю систему осмысленно выдать
                только системные роли, а не весь список из всех порталов. */
-            'allRoles' => \App\Core\RoleOffer::inScope(\App\Core\Scope::system()),
+            'allRoles' => \App\Core\RoleOffer::grantable(\App\Core\Scope::system()),
             /* Область у каждой выдачи: без неё «роль есть» ничего не говорит
                о том, где она действует (SCOPES §2). */
             'grants' => $this->scopedGrants((int)$user['id']),

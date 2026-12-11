@@ -1,9 +1,13 @@
 <?php /** Организации (§ROADMAP v3.0): групповая выдача доступа к порталам. */ ?>
+<?php /* v5.10: заводит организации SSO; тот, кто ведёт свою, видит только её. */
+$mayCreate ??= true; ?>
 <div class="page-head">
   <h1><?= esc(t('Организации')) ?></h1>
+  <?php if ($mayCreate): ?>
   <button class="btn btn-primary" type="button" data-modal-open="org-modal">
     <?= icon('plus', 16) ?> <?= esc(t('Создать организацию')) ?>
   </button>
+  <?php endif; ?>
 </div>
 
 <?php /* v4.90: объяснение — одной строкой под заголовком, а не плашкой во всю
@@ -44,6 +48,7 @@
   <?php endif; ?>
 </div>
 
+<?php if ($mayCreate): ?>
 <div class="modal-backdrop" id="org-modal">
   <div class="modal modal-s" role="dialog" aria-modal="true">
     <div class="modal-head"><h2 class="mb-0"><?= esc(t('Новая организация')) ?></h2>
@@ -58,3 +63,4 @@
     </form>
   </div>
 </div>
+<?php endif; ?>
