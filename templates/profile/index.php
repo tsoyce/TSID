@@ -79,9 +79,15 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
     <?php else: ?>
       <div class="svc-grid">
       <?php foreach (array_slice($services, 0, 6) as $s): ?>
+        <?php /* v5.19: знак портала вместо цветной точки — тот же, что в списке
+                 порталов и на входе. Статус словом — только когда он не «подключён». */ ?>
         <div class="row gap-8">
-          <span class="badge <?= $s['status'] === 'active' ? 'badge-ok' : ($s['status'] === 'pending' ? 'badge-warn' : 'badge-danger') ?>">●</span>
-          <span class="cell-main"><?= esc($s['name']) ?></span>
+          <?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'brand_logo' => $s['brand_logo'] ?? '',
+              'name' => $s['name'], 'slug' => $s['slug']], 24) ?>
+          <span class="cell-main truncate"><?= esc($s['name']) ?></span>
+          <?php if ($s['status'] !== 'active'): ?>
+          <span class="badge <?= $s['status'] === 'pending' ? 'badge-warn' : 'badge-danger' ?>"><?= esc($s['status'] === 'pending' ? t('заявка') : t('закрыт')) ?></span>
+          <?php endif; ?>
           <?php /* «—» вместо даты означало «никогда не входил», но рядом с
                    именем портала читалось как оборванная строка. Молчим. */ ?>
           <?php if (!empty($s['last_login_at'])): ?>

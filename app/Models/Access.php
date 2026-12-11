@@ -156,7 +156,7 @@ final class Access
     public static function forUser(int $userId): array
     {
         return DB::all(
-            'SELECT a.*, c.name, c.slug, c.base_url, c.icon_path, c.access_policy, c.is_trusted, c.is_active
+            'SELECT a.*, c.name, c.slug, c.base_url, c.icon_path, c.brand_logo, c.access_policy, c.is_trusted, c.is_active
              FROM {user_client_access} a JOIN {clients} c ON c.id = a.client_id
              WHERE a.user_id = ? ORDER BY c.sort_order, c.name', [$userId]);
     }

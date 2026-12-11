@@ -7,7 +7,7 @@
            порталов в админке. «Подключён» стояло на каждой карточке и ничего
            не различало: видно только заявку и закрытый доступ. */ ?>
   <div class="bento-card col-4 list-card">
-    <div class="list-card-head"><?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'name' => $s['name'], 'slug' => $s['slug']], 28) ?>
+    <div class="list-card-head"><?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'brand_logo' => $s['brand_logo'] ?? '', 'name' => $s['name'], 'slug' => $s['slug']], 28) ?>
       <h3 class="list-card-name"><a href="<?= esc($s['base_url']) ?>" rel="noopener"><?= esc($s['name']) ?></a></h3>
       <?php if ($s['status'] === 'pending'): ?><span class="badge badge-warn"><?= esc(t('заявка на рассмотрении')) ?></span>
       <?php elseif ($s['status'] !== 'active'): ?><span class="badge badge-danger"><?= esc(t('доступ закрыт')) ?></span><?php endif; ?>

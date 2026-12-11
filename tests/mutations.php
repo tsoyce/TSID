@@ -1402,6 +1402,13 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => 'список порталов снова рисует букву, когда логотип есть (v5.19)',
+        'file'  => 'app/helpers.php',
+        'from'  => "    if (\$logo !== '' && is_file(SSO_ROOT . '/storage/avatars/' . \$logo)) {\n        return '<img src=\"' . esc(base_url('/brand/'",
+        'to'    => "    if (false) {\n        return '<img src=\"' . esc(base_url('/brand/'",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => 'толщина заголовков снова зашита в CSS',
         'file'  => 'public/assets/css/app.css',
         'from'  => "h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: var(--fw-heading, 600); }",

@@ -140,5 +140,18 @@ ok(str_contains($profile, "aria-label=\"<?= esc(t('Редактировать'))
     && str_contains($profile, "<?= icon('qr', 18) ?></a>") && str_contains($src('public/assets/icons.svg'), 'id="i-qr"'),
     'шапка кабинета — иконками, подпись в aria-label (v5.19, владелец: «максимум иконок»)');
 
+echo "\n── Знак портала из одного источника (v5.19) ──\n";
+@mkdir(SSO_ROOT . '/storage/avatars/branding', 0750, true);
+$probe = 'branding/ui-fixes-probe.webp';
+file_put_contents(SSO_ROOT . '/storage/avatars/' . $probe, 'x');
+$withLogo = client_icon_html(['id' => 7, 'icon_path' => null, 'brand_logo' => $probe, 'name' => 'Проба', 'slug' => 'p'], 36);
+$noLogo = client_icon_html(['id' => 7, 'icon_path' => null, 'brand_logo' => 'branding/нет-такого.webp', 'name' => 'Проба', 'slug' => 'p'], 36);
+@unlink(SSO_ROOT . '/storage/avatars/' . $probe);
+ok(str_contains($withLogo, '/brand/7.webp') && str_contains($withLogo, 'object-fit:contain'),
+    'нет своей иконки — знак берёт логотип из манифеста, как экран входа');
+ok(str_contains($noLogo, '>П</span>'), 'файла логотипа нет — буква, а не битая картинка');
+ok(str_contains($profile, '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'') && str_contains($src('templates/profile/services.php'), '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'')
+    && str_contains($src('app/Models/Access.php'), 'c.icon_path, c.brand_logo,'), 'кабинет передаёт логотип в знак портала');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);
