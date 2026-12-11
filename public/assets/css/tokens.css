@@ -117,6 +117,8 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px;
   --fs-18: 18px; --fs-22: 22px; --fs-28: 28px; --fs-36: 36px;
+  /* v5.18: заголовок страницы и крупное число плитки. */
+  --fs-32: 32px; --fs-44: 44px;
 
   color-scheme: light;
 }
