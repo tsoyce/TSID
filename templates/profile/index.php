@@ -2,7 +2,15 @@
 use App\Controllers\ProfileController; ?>
 <div class="page-head">
   <h1><?= esc(t('Профиль')) ?></h1>
-  <a class="btn btn-secondary" href="/profile/edit"><?= esc(t('Редактировать')) ?></a>
+  <?php /* v5.14: сканер QR — телефону, где вход стоит приложением: системная
+           камера открыла бы код в браузере. На компьютере код показывают, а не
+           сканируют, поэтому там кнопки нет. */ ?>
+  <div class="row">
+    <?php if (is_mobile_ua() && App\Core\Bridge::methodShown(null, 'qr')): ?>
+    <a class="btn btn-secondary" href="/qr/scan" data-qr-scan-link><?= icon('phone', 17) ?> <?= esc(t('Сканировать QR')) ?></a>
+    <?php endif; ?>
+    <a class="btn btn-secondary" href="/profile/edit"><?= esc(t('Редактировать')) ?></a>
+  </div>
 </div>
 
 <?php

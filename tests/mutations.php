@@ -3812,6 +3812,41 @@ $mutations = [
         'to'    => '<dl class="kv-list mb-16">',
         'check' => 'tests/qr_login.php',
     ],
+    [
+        'why'   => 'сканер QR снова открывает чужие адреса (открытый редирект)',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "        if (!\$same) return null;",
+        'to'    => '',
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'сканер QR снова принимает любой свой адрес, а не только код входа',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => "        return preg_match('~^/qr/(' . \$tok . ')\$~', \$u['path'], \$m) ? \$m[1] : null;",
+        'to'    => "        return preg_match('~/(' . \$tok . ')\$~', \$u['path'], \$m) ? \$m[1] : null;",
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'кнопка «Сканировать QR» снова на компьютере',
+        'file'  => 'templates/profile/index.php',
+        'from'  => "<?php if (is_mobile_ua() && App\\Core\\Bridge::methodShown(null, 'qr')): ?>",
+        'to'    => "<?php if (App\\Core\\Bridge::methodShown(null, 'qr')): ?>",
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'сканера QR снова нет в ярлыках приложения',
+        'file'  => 'app/Controllers/PwaController.php',
+        'from'  => "                ['name' => t('Сканировать QR-код'), 'url' => '/qr/scan'],",
+        'to'    => '',
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'выключенный вход по QR снова показывает сканер',
+        'file'  => 'templates/auth/qr_scan.php',
+        'from'  => '<?php if (!$shown): ?>',
+        'to'    => '<?php if (false): ?>',
+        'check' => 'tests/qr_login.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

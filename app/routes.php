@@ -100,6 +100,10 @@ $router->post('/password/set/{token}', [RegistrationController::class, 'doSetPas
 /* Вход по QR-коду (v5.13): компьютер показывает и спрашивает, телефон подтверждает. */
 $router->post('/login/qr', [App\Controllers\QrLoginController::class, 'start']);
 $router->post('/login/qr/poll', [App\Controllers\QrLoginController::class, 'poll']);
+/* v5.14: сканер в кабинете — для телефона, где вход стоит приложением (PWA):
+   системная камера открывает ссылку в браузере, а не в нём. Раньше /qr/{token},
+   иначе «scan» сочтётся токеном. */
+$router->get('/qr/scan', [App\Controllers\QrLoginController::class, 'scan'], ['auth']);
 $router->get('/qr/{token}', [App\Controllers\QrLoginController::class, 'show'], ['auth']);
 $router->post('/qr/{token}', [App\Controllers\QrLoginController::class, 'decide'], ['auth']);
 $router->post('/passkey/login/options', [App\Controllers\PasskeyController::class, 'loginOptions']);
