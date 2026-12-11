@@ -302,15 +302,27 @@ final class Bridge
     public const BUILDER = [
         'weight_heading' => ['400', '500', '600', '700'],
         'weight_button'  => ['400', '500', '600', '700'],
-        'button'         => ['fill', 'soft', 'outline'],
+        /* v5.17: gradient — заливка от акцента к его соседу по кругу оттенков. */
+        'button'         => ['fill', 'soft', 'outline', 'gradient'],
         'field_border'   => ['1', '1.5', '2'],
         'shadows'        => ['none', 'soft', 'strong'],
         'control'        => ['compact', 'normal', 'large'],
         /* v4.80: тема для тех, кто её ещё не выбирал; узор фона; вид карточек. */
         'theme_default'  => ['light', 'dark'],
-        'pattern'        => ['grid', 'lines'],
+        'pattern'        => ['grid', 'lines', 'pixels'],
         'card'           => ['flat', 'glass'],
     ];
+
+    /** Заливки акцентом, кроме главной кнопки, которые градиент тоже красит (v5.17). */
+    private const GRADIENT_FILLS = '.isle-nav a[aria-current],.dock a[aria-current],.pagination .current,.stepper-item.is-done .stepper-dot';
+
+    /**
+     * Узор «Пиксели» (v5.17): редкие квадраты 4×4 на сетке 4 px, плитка 48×48.
+     * Серый с прозрачностью виден и на светлом фоне, и на тёмном; цвет текста
+     * сюда не дотянуть, картинка не читает переменных CSS.
+     */
+    private const PIXELS = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'48\' height=\'48\' fill=\'%23808080\' fill-opacity=\'.09\'%3E'
+        . '%3Cpath d=\'M4 4h4v4H4zM8 8h4v4H8zM4 12h4v4H4zM28 16h4v4h-4zM32 20h4v4h-4zM32 28h4v4h-4zM16 36h4v4h-4zM40 40h4v4h-4zM44 36h4v4h-4z\'/%3E%3C/svg%3E")';
 
     /** Высота полей и кнопок: обычная и малая, px. */
     private const CONTROL_H = ['compact' => [36, 30], 'normal' => [40, 32], 'large' => [48, 38]];
@@ -746,6 +758,8 @@ final class Bridge
             $light['pattern'] = 'repeating-linear-gradient(0deg,var(--pat) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,var(--pat) 0 1px,transparent 1px 28px)';
         } elseif (($b['pattern'] ?? '') === 'lines') {
             $light['pattern'] = 'repeating-linear-gradient(-45deg,var(--pat) 0 1px,transparent 1px 14px)';
+        } elseif (($b['pattern'] ?? '') === 'pixels') {
+            $light['pattern'] = self::PIXELS;
         }
         /* Главная кнопка: мягкая и контурная берут текст ссылки (--ink-text),
            у которого контраст на подложках уже проверен палитрой. */
@@ -756,6 +770,14 @@ final class Bridge
             'outline' => '.btn-primary{background:transparent;color:var(--ink-text);border-color:var(--ink);box-shadow:none}'
                 . '.btn-primary:hover:not(:disabled){background:var(--ink-soft);box-shadow:none}'
                 . '.btn-primary.is-loading::after{color:var(--ink-text)}',
+            /* v5.17: градиент там, где акцент — заливка. Второй цвет (--ink-2)
+               считает браузер из --ink, какой бы акцент ни пришёл: из брендинга,
+               из палитры сайта или из темы портала. Браузер без относительных
+               цветов оставляет сплошную заливку. */
+            'gradient' => '@supports (color:oklch(from red l c h)){'
+                . '.btn-primary,.btn-primary:hover:not(:disabled),' . self::GRADIENT_FILLS . '{background:linear-gradient(135deg,var(--ink),var(--ink-2))}'
+                . '.btn-primary:hover:not(:disabled){filter:brightness(1.06)}'
+                . '.score-bar>i,.welcome-bar>span{background:linear-gradient(90deg,var(--ink),var(--ink-2))}}',
             default => '',
         };
         $rules .= match ($b['card'] ?? '') {

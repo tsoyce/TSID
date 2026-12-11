@@ -2213,6 +2213,10 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .choices-seg .choice-title { white-space: nowrap; }
 /* Образцы узора фона. */
 .pattern-sample { display: block; width: 100%; height: 34px; border-radius: 6px; border: 1px solid var(--line); background-color: var(--surface-2); }
+/* v5.17: образцы узоров рисуют сам узор, а не пустую плашку. */
+.ps-grid { background-image: repeating-linear-gradient(0deg, var(--pat) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, var(--pat) 0 1px, transparent 1px 12px); }
+.ps-lines { background-image: repeating-linear-gradient(-45deg, var(--pat) 0 1px, transparent 1px 8px); }
+.ps-pixels { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='%23808080' fill-opacity='.3'%3E%3Cpath d='M4 4h4v4H4zM8 8h4v4H8zM4 12h4v4H4zM28 16h4v4h-4zM32 20h4v4h-4zM32 28h4v4h-4zM16 36h4v4h-4zM40 40h4v4h-4zM44 36h4v4h-4z'/%3E%3C/svg%3E"); }
 .choice-title { font-size: var(--fs-13); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .choice-hint { font-size: var(--fs-12); color: var(--text-3); line-height: 1.35; }
 /* Варианты строками — для узкой колонки: плотнее, подпись над пояснением.
@@ -2302,6 +2306,8 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .bs-fill { background: var(--ink); color: var(--on-ink); }
 .bs-soft { background: var(--ink-soft); color: var(--ink-text); border-color: var(--ink-border); }
 .bs-outline { background: transparent; color: var(--ink-text); border-color: var(--ink); }
+.bs-gradient { background: var(--ink); color: var(--on-ink); }
+@supports (color: oklch(from red l c h)) { .bs-gradient { background: linear-gradient(135deg, var(--ink), var(--ink-2)); } }
 /* Шрифты из Google (v4.78): образец написан самим шрифтом. */
 .font-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .font-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }

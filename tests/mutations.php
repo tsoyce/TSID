@@ -1374,6 +1374,20 @@ $mutations = [
         'check' => 'tests/look_builder.php',
     ],
     [
+        'why'   => 'градиент из конструктора не доходит до главной кнопки (v5.17)',
+        'file'  => 'app/Core/Bridge.php',
+        'from'  => "                . '.btn-primary,.btn-primary:hover:not(:disabled),' . self::GRADIENT_FILLS . '{background:linear-gradient(135deg,var(--ink),var(--ink-2))}'\n",
+        'to'    => "                . self::GRADIENT_FILLS . '{background:var(--ink)}'\n",
+        'check' => 'tests/look_builder.php',
+    ],
+    [
+        'why'   => 'второй цвет градиента пропал из токенов (v5.17)',
+        'file'  => 'public/assets/css/tokens.css',
+        'from'  => "  --ink-2: color-mix(in oklab, oklch(from var(--ink) l c calc(h - 80)) 85%, oklch(from var(--on-ink) calc(1 - l) 0 0));\n",
+        'to'    => "",
+        'check' => 'tests/look_builder.php',
+    ],
+    [
         'why'   => 'толщина заголовков снова зашита в CSS',
         'file'  => 'public/assets/css/app.css',
         'from'  => "h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: var(--fw-heading, 600); }",

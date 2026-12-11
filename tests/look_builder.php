@@ -138,6 +138,24 @@ Setting::flush();
 $css = Bridge::themeStyle(null);
 ok(!str_contains($css, '--pattern:') && !str_contains($css, 'backdrop-filter') && Bridge::defaultTheme(null) === null,
     'не выбрано — узора нет, карточки и тема как у установки');
+
+echo "\n── Градиент и пиксели (v5.17) ──\n";
+$ok = Bridge::sanitize(['button' => 'gradient', 'pattern' => 'pixels'], 'site');
+ok(($ok['button'] ?? '') === 'gradient' && ($ok['pattern'] ?? '') === 'pixels', 'градиент и пиксели — значения из списка');
+Setting::set('look.theme', (string)json_encode(['button' => 'gradient', 'pattern' => 'pixels']));
+Setting::flush();
+$css = Bridge::themeStyle(null);
+ok(str_contains($css, '@supports (color:oklch(from red l c h)){.btn-primary,')
+    && str_contains($css, '{background:linear-gradient(135deg,var(--ink),var(--ink-2))}')
+    && str_contains($css, '.isle-nav a[aria-current]'), 'градиент — на главной кнопке и активном пункте, только при поддержке браузером');
+ok(str_contains($css, "--pattern:url(\"data:image/svg+xml,") && substr_count($css, '<style>') === 1,
+    'пиксели — токеном узора, картинкой с нашего кода');
+$tokens = (string)file_get_contents(SSO_ROOT . '/public/assets/css/tokens.css');
+ok(str_contains($tokens, '--ink-2: color-mix(in oklab, oklch(from var(--ink) l c calc(h - 80))'), 'второй цвет градиента есть в токенах: одна формула на обе темы');
+$editor = (string)file_get_contents(SSO_ROOT . '/templates/admin/_look_editor.php');
+ok(str_contains($editor, "'gradient' => t('Градиент')") && str_contains($editor, "'pixels' => t('Пиксели')"), 'оба варианта есть в редакторе');
+Setting::set('look.theme', (string)json_encode(['accent' => '#A53718']));
+Setting::flush();
 $tokens = (string)file_get_contents(SSO_ROOT . '/public/assets/css/tokens.css');
 $ident = (string)file_get_contents(SSO_ROOT . '/public/assets/css/identity.css');
 ok(str_contains($tokens, '--pattern: none;') && str_contains($tokens, '--pat: color-mix(in srgb, var(--text) 7%, transparent);')
