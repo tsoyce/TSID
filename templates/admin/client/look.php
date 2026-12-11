@@ -93,10 +93,7 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
   <div class="bento-card look-card">
     <div class="bc-title"><?= esc(t('Способы входа')) ?></div>
     <?php
-    $labels = [
-        'password' => t('Логин и пароль'), 'magic' => t('Ссылка из письма'),
-        'passkey' => t('Ключ устройства (passkey)'), 'social' => t('Вход через сервисы'),
-    ];
+    $labels = Appearance::methodTitles();
     $options = [];
     foreach (Appearance::METHODS as $m) {
         $options[$m] = [$labels[$m], Appearance::method($m) ? '' : t('выключен на всём сайте')];

@@ -29,7 +29,22 @@ use App\Models\Client;
 final class Appearance
 {
     /** Способы входа, которые можно убрать с экрана. */
-    public const METHODS = ['password', 'magic', 'passkey', 'social'];
+    public const METHODS = ['password', 'magic', 'passkey', 'qr', 'social'];
+
+    /**
+     * Названия способов входа — одним списком (v5.13). До 5.13 их писали
+     * руками в трёх шаблонах, и новый способ пришлось бы вписывать трижды.
+     *
+     * @return array<string, string>
+     */
+    public static function methodTitles(): array
+    {
+        return [
+            'password' => t('Логин и пароль'), 'magic' => t('Ссылка из письма'),
+            'passkey' => t('Ключ устройства (passkey)'), 'qr' => t('QR-код с телефона'),
+            'social' => t('Вход через сервисы'),
+        ];
+    }
 
     /**
      * Показывать ли способ входа.

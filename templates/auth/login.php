@@ -30,6 +30,7 @@ if ($pendingLink = App\Core\PendingLink::peek()): ?>
 $mPassword = App\Core\Bridge::methodShown($client ?? null, 'password');
 $mMagic    = App\Core\Bridge::methodShown($client ?? null, 'magic');
 $mPasskey  = App\Core\Bridge::methodShown($client ?? null, 'passkey');
+$mQr       = App\Core\Bridge::methodShown($client ?? null, 'qr');
 $social    = App\Core\Bridge::methodShown($client ?? null, 'social') ? App\Social\Provider::enabled() : [];
 /* «Сервисы — первыми» (v4.86): кнопки над формой, как у Google, Apple и X, —
    в окне поверх сайта они иначе оказываются ниже первого экрана. */
@@ -52,7 +53,7 @@ ob_start();
 
 <?php if ($socialFirst): ?>
 <?= $oauthRow ?>
-<?php if ($mPassword || $mMagic || $mPasskey): ?>
+<?php if ($mPassword || $mMagic || $mPasskey || $mQr): ?>
 <div class="auth-divider"><?= esc(t('login.or')) ?></div>
 <?php endif; ?>
 <?php endif; ?>
@@ -79,7 +80,7 @@ ob_start();
 </form>
 <?php endif; ?>
 
-<?php if ($mPassword && ($mMagic || $mPasskey)): ?>
+<?php if ($mPassword && ($mMagic || $mPasskey || $mQr)): ?>
 <div class="auth-divider"><?= esc(t('login.or')) ?></div>
 <?php endif; ?>
 
@@ -114,6 +115,21 @@ ob_start();
 </button>
 <div id="passkey-status" class="hint mt-8 text-center"></div>
 <script src="<?= esc(asset('assets/js/passkey.js')) ?>" defer></script>
+<?php endif; ?>
+
+<?php if ($mQr): ?>
+<?php /* v5.13: вход с телефона, где человек уже вошёл. Кнопка, а не код
+         сразу: код живёт две минуты, и рисовать его каждому, кто открыл
+         форму ради пароля, значит выпускать токены впустую. */ ?>
+<button class="btn btn-secondary btn-block mt-8" type="button" data-qr-login>
+  <?= icon('phone', 17) ?> <?= esc(t('Войти с телефона по QR-коду')) ?>
+</button>
+<div class="qr-login mt-12" data-qr-panel hidden>
+  <div class="qr-box qr-login-box" data-qr-code></div>
+  <p class="hint mt-8 text-center" data-qr-status><?= esc(t('Наведите камеру телефона, на котором вы уже вошли, и подтвердите вход.')) ?></p>
+</div>
+<script src="<?= esc(asset('assets/js/qrcode.js')) ?>" defer></script>
+<script src="<?= esc(asset('assets/js/qr-login.js')) ?>" defer></script>
 <?php endif; ?>
 
 <?php if ($social !== [] && !$socialFirst): ?>

@@ -121,6 +121,7 @@ step "Подключение сервиса" php $PHP_FLAGS tests/portal_connect
 # карточке Архива не сказало Архиву ничего (v4.62).
 step "Удаление доходит до порталов" php $PHP_FLAGS tests/deletion_events.php
 step "Смена ролей доходит до порталов" php $PHP_FLAGS tests/access_events.php
+step "Вход по QR-коду" php $PHP_FLAGS tests/qr_login.php
 
 # Экран входа в оформлении портала: параметры, а не CSS; контраст считается на
 # фоне портала, шрифты — ключами из нашего списка, знак SSO остаётся (v4.65).

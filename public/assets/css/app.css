@@ -2113,6 +2113,11 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 /* Размер задаётся здесь, а не скриптом: раньше 176px были зашиты в app.js и
    работали ровно до второго места применения. */
 .qr-box { background: #fff; padding: 12px; border-radius: var(--radius-m); display: inline-block; border: 1px solid var(--line); width: 200px; height: 200px; }
+/* v5.13: код входа с телефона — по центру под кнопкой; устаревший гаснет,
+   чтобы его не сканировали впустую. */
+.qr-login { text-align: center; }
+.qr-login-box { width: 208px; height: 208px; }
+.qr-login-box.is-stale { opacity: .25; }
 .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
 /* Кнопка фильтра — к правому краю полосы. Фильтров бывает шесть, они не влезают
    в строку, и кнопка переносилась на вторую — к левому краю, где выглядела

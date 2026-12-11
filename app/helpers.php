@@ -1400,6 +1400,11 @@ function js_i18n(): string
 {
     $strings = [
         'filters' => t('Фильтры'),
+        /* Вход по QR-коду (v5.13) */
+        'qrStale' => t('Код устарел.'),
+        'qrRefresh' => t('Показать новый код'),
+        'qrGone' => t('Код отклонён или устарел. Покажите новый.'),
+        'qrFailed' => t('Не получилось — попробуйте ещё раз.'),
         'copied' => t('common.copied'),
         'permChanged' => t('изменено'),
         'show' => t('показать'),

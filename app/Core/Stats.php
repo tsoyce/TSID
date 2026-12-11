@@ -89,6 +89,7 @@ final class Stats
             'login.success' => t('Пароль'),
             'login.magic_link' => t('Ссылка из письма'),
             'login.passkey' => t('Passkey'),
+            'login.qr' => t('QR-код'),
             'login.social' => t('Соцсети'),
         ];
     }
