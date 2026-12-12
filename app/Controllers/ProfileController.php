@@ -307,28 +307,15 @@ final class ProfileController
     public function serveBranding(string $file): never
     {
         /* Белый список, а не «отдай что попросят»: имя приходит из адреса, и
-           без списка это был бы обход каталога. */
-        $types = ['logo.webp' => 'image/webp', 'favicon.png' => 'image/png'];
-        if (!isset($types[$file])) ErrorPage::render(404);
-        $path = SSO_ROOT . '/storage/avatars/branding/' . $file;
-        if (!is_file($path)) ErrorPage::render(404);
-        header('Content-Type: ' . $types[$file]);
-        header('Cache-Control: public, max-age=86400');
-        header('Content-Length: ' . (string)filesize($path));
-        readfile($path);
-        exit;
+           без списка это был бы обход каталога. v5.20: svg и png рядом с webp. */
+        if (preg_match('~^(logo|favicon)\.(svg|webp|png)$~', $file) !== 1) ErrorPage::render(404);
+        \App\Core\Image::serve(SSO_ROOT . '/storage/avatars/branding/' . $file);
     }
 
     /** GET /client-icon/{id} — иконка портала (публично: видна на экране входа). */
     public function serveClientIcon(string $id): never
     {
-        $path = SSO_ROOT . '/storage/avatars/clients/' . (int)$id . '.webp';
-        if (!is_file($path)) ErrorPage::render(404);
-        header('Content-Type: image/webp');
-        header('Cache-Control: public, max-age=86400');
-        header('Content-Length: ' . (string)filesize($path));
-        readfile($path);
-        exit;
+        \App\Core\Image::serve(\App\Core\Image::find(SSO_ROOT . '/storage/avatars/clients/' . (int)$id));
     }
 
     /* ---- Устройства (§5.1) ---- */

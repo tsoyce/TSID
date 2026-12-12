@@ -238,54 +238,32 @@ final class SettingsController extends AdminBase
         redirect($section === 'branding' ? '/admin/settings' : '/admin/settings/section/' . $section);
     }
 
-    /** Логотип (webp, высота 64, прозрачность) и favicon (png 64×64). */
+    /**
+     * Логотип и favicon. v5.20: SVG — как есть, после чистки; растр — в webp,
+     * а без webp в GD — в png. Один путь через Image::acceptUpload.
+     */
     private function handleBrandingUploads(): void
     {
         $dir = SSO_ROOT . '/storage/avatars/branding';
-        if (!is_dir($dir)) mkdir($dir, 0750, true);
-
-        if (!empty($_POST['logo_delete'])) {
-            @unlink($dir . '/logo.webp');
-            Setting::delete('branding.logo_v');
-        } elseif (($f = $_FILES['logo'] ?? null) && $f['error'] === UPLOAD_ERR_OK && $f['size'] <= 2 * 1024 * 1024) {
-            $img = \App\Core\Image::fromBytes((string)file_get_contents($f['tmp_name']));
-            if ($img !== false && function_exists('imagewebp')) {
-                $w = imagesx($img); $h = imagesy($img);
-                $nh = 64;
-                $nw = max(1, min(400, (int)round($w * $nh / max(1, $h))));
-                $dst = imagecreatetruecolor($nw, $nh);
-                imagealphablending($dst, false);
-                imagesavealpha($dst, true);
-                imagefill($dst, 0, 0, (int)imagecolorallocatealpha($dst, 0, 0, 0, 127));
-                imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
-                imagewebp($dst, $dir . '/logo.webp', 92);
-                imagedestroy($dst);
-                imagedestroy($img);
-                Setting::set('branding.logo_v', (string)time());
-            } else {
-                Flash::error('Логотип: не удалось обработать файл (нужен GD с webp).');
+        $parts = [
+            /* Логотип — по высоте 96: в шапке он 26 px, и на экране с плотностью 3 растр не мылится. */
+            'logo' => ['Логотип', 2 * 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::fitHeight($i, 96, 600), true],
+            /* favicon растром — всегда png: webp-иконку понимают не все браузеры. */
+            'favicon' => ['Favicon', 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::square($i, 192), false],
+        ];
+        foreach ($parts as $key => [$label, $max, $fit, $webp]) {
+            if (!empty($_POST[$key . '_delete'])) {
+                \App\Core\Image::remove($dir . '/' . $key);
+                Setting::delete('branding.' . $key . '_v');
+                continue;
             }
-        }
-
-        if (!empty($_POST['favicon_delete'])) {
-            @unlink($dir . '/favicon.png');
-            Setting::delete('branding.favicon_v');
-        } elseif (($f = $_FILES['favicon'] ?? null) && $f['error'] === UPLOAD_ERR_OK && $f['size'] <= 1024 * 1024) {
-            $img = \App\Core\Image::fromBytes((string)file_get_contents($f['tmp_name']));
-            if ($img !== false) {
-                $w = imagesx($img); $h = imagesy($img);
-                $side = min($w, $h);
-                $dst = imagecreatetruecolor(64, 64);
-                imagealphablending($dst, false);
-                imagesavealpha($dst, true);
-                imagefill($dst, 0, 0, (int)imagecolorallocatealpha($dst, 0, 0, 0, 127));
-                imagecopyresampled($dst, $img, 0, 0, (int)(($w - $side) / 2), (int)(($h - $side) / 2), 64, 64, $side, $side);
-                imagepng($dst, $dir . '/favicon.png');
-                imagedestroy($dst);
-                imagedestroy($img);
-                Setting::set('branding.favicon_v', (string)time());
+            $f = $_FILES[$key] ?? null;
+            if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+            $r = \App\Core\Image::acceptUpload($f, $dir . '/' . $key, $max, $fit, $webp);
+            if ($r['ok']) {
+                Setting::set('branding.' . $key . '_v', (string)time());
             } else {
-                Flash::error('Favicon: не удалось обработать файл.');
+                Flash::error(t($label) . ': ' . t($r['error']) . '.');
             }
         }
     }

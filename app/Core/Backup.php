@@ -36,7 +36,9 @@ final class Backup
         $zip->addFromString('database.sql', self::dump());
 
         // Аватары и брендинг — не критично, но приятно не потерять
-        foreach ((array)glob(SSO_ROOT . '/storage/avatars/*/*.webp') as $f) {
+        /* v5.20: иконки порталов бывают и svg, и png. GLOB_BRACE есть не везде (musl). */
+        $pics = array_merge(...array_map(fn($e) => (array)glob(SSO_ROOT . '/storage/avatars/*/*.' . $e), \App\Core\Image::EXTS));
+        foreach ($pics as $f) {
             $zip->addFile($f, 'avatars/' . basename(dirname($f)) . '/' . basename($f));
         }
         foreach ((array)glob(SSO_ROOT . '/storage/avatars/branding/*') as $f) {
