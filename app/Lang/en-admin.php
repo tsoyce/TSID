@@ -3842,4 +3842,7 @@ return [
     'SVG не прошёл проверку (нужен viewBox или размеры, без DOCTYPE)' => 'the SVG failed the check (needs a viewBox or size, no DOCTYPE)',
     'не похоже на картинку: подойдут svg, png, jpeg, webp или gif' => 'does not look like an image: svg, png, jpeg, webp or gif will do',
     'не удалось записать файл' => 'could not write the file',
+    // v5.21: значки на входе и регистрации
+    'Письмо не пришло' => 'Did not get the email',
+    'Показать пароль' => 'Show password',
 ];

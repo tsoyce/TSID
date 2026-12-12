@@ -1143,10 +1143,11 @@ $mutations = [
         'check' => 'tools/i18n_coverage.php',
     ],
     [
-        'why'   => 'кнопка «показать пароль» снова пишет по-русски «скрыть»',
+        'why'   => 'кнопка раскрытия секрета снова пишет по-русски «скрыть»',
         'file'  => 'public/assets/js/app.js',
-        'from'  => "    eye.textContent = input.type === 'password' ? L('show', 'показать') : L('hide', 'скрыть');",
-        'to'    => "    eye.textContent = input.type === 'password' ? 'показать' : 'скрыть';",
+        /* v5.21: глаз пароля — значком, подпись сменилась только у раскрытия секрета. */
+        'from'  => "    if (reveal) reveal.textContent = shown ? (i18n.show || 'показать') : (i18n.hide || 'скрыть');",
+        'to'    => "    if (reveal) reveal.textContent = shown ? 'показать' : 'скрыть';",
         'check' => 'tests/mail_i18n.php',
     ],
     [
@@ -1159,7 +1160,8 @@ $mutations = [
     [
         'why'   => 'в словаре для app.js снова нет подписи, которую он просит',
         'file'  => 'app/helpers.php',
-        'from'  => "        'hide' => t('скрыть'),\n",
+        /* v5.21: L('hide') больше не зовётся — ломаем ключ, который app.js просит. */
+        'from'  => "        'details' => t('Подробности'),\n",
         'to'    => "",
         'check' => 'tests/mail_i18n.php',
     ],
@@ -1442,6 +1444,20 @@ $mutations = [
         'from'  => "        if (self::isSvg(\$bytes)) {\n            \$svg = self::svg(\$bytes);",
         'to'    => "        if (false) {\n            \$svg = self::svg(\$bytes);",
         'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'пароль снова показывается словом «показать» (v5.21)',
+        'file'  => 'app/helpers.php',
+        'from'  => "        . icon('eye', 18, 'eye-on') . icon('eye-off', 18, 'eye-off') . '</button>'",
+        'to'    => "        . esc(t('показать')) . '</button>'",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'шаги регистрации снова строкой (v5.21)',
+        'file'  => 'templates/auth/register.php',
+        'from'  => '<div class="signup-steps" role="progressbar"',
+        'to'    => '<div class="signup-step hint"',
+        'check' => 'tests/ui_fixes.php',
     ],
     [
         'why'   => 'толщина заголовков снова зашита в CSS',
@@ -4045,9 +4061,18 @@ foreach ($mutations as $m) {
     if (isset($seen[$m['check']])) continue;
     $seen[$m['check']] = true;
     exec("$php " . escapeshellarg(SSO_ROOT . '/' . $m['check']) . ' 2>&1', $out, $code);
-    unset($out);
     if ($code === 0) { echo "  ✓ {$m['check']} зелена\n"; $passed++; }
-    else { echo "  ✗ {$m['check']} красная БЕЗ мутации (код $code)\n"; $failed++; }
+    else {
+        echo "  ✗ {$m['check']} красная БЕЗ мутации (код $code)\n"; $failed++;
+        /* v5.21: на чистом дереве изредка краснеет то одна, то другая
+           проверка (small_bounds, fraud), а повторить нельзя: нужен её вывод.
+           Печатаем провалившиеся строки — без «✗» в начале, чтобы аннотация
+           прогона не размножала их. */
+        foreach (array_slice(preg_grep('~✗|Fatal|Warning|Exception~u', $out), 0, 8) as $line) {
+            echo '      · ' . trim(str_replace('✗', '×', $line)) . "\n";
+        }
+    }
+    unset($out);
 }
 
 echo "\n══ Итог ══\n";

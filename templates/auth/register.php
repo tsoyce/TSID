@@ -18,7 +18,12 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
 
 <?= auth_tabs('register') ?>
 
-<p class="signup-step hint"><?= esc(t('Шаг :n из :of', ['n' => $n, 'of' => $steps])) ?></p>
+<?php /* v5.21: шаги — полоской из сегментов, а не строкой «Шаг 1 из 3»:
+         видно разом, сколько пройдено и сколько осталось. Текст — для чтения с экрана. */ ?>
+<div class="signup-steps" role="progressbar" aria-valuemin="1" aria-valuemax="<?= (int)$steps ?>" aria-valuenow="<?= (int)$n ?>"
+     aria-label="<?= esc(t('Шаг :n из :of', ['n' => $n, 'of' => $steps])) ?>">
+  <?php for ($i = 1; $i <= $steps; $i++): ?><i<?= $i <= $n ? ' class="is-done"' : '' ?>></i><?php endfor; ?>
+</div>
 
 <?php if ($step === 'email'): ?>
 <form method="post" action="/register">
@@ -31,7 +36,8 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
         'hint' => isset($errors['email']) ? '' : (App\Core\EmailGate::active()
             ? t('Пришлём код — убедиться, что почта ваша. Имя и пароль — следующим шагом.') : t('Имя и пароль — следующим шагом.'))]) ?>
   <?php if (!empty($captcha)): ?><?= captcha_field('captcha-reg', t('Проверка от ботов: так владелец сервиса настроил регистрацию.')) ?><?php endif; ?>
-  <button class="btn btn-primary btn-block mt-16" type="submit"><?= esc(t('Продолжить')) ?></button>
+  <?php /* v5.21: без mt-16 — отступ даёт поле, как на «Не помню»; кнопка не прыгает между вкладками. */ ?>
+  <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Продолжить')) ?></button>
 </form>
 
 <?php elseif ($step === 'code'): ?>
@@ -49,12 +55,14 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
   <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Подтвердить')) ?></button>
 </form>
 <p class="hint text-center mt-12 mb-0"><?= esc(t('Письмо идёт до пары минут. Нет во «Входящих» — загляните в «Спам».')) ?></p>
-<div class="signup-alt mt-16">
+<?php /* v5.21: «ещё раз» и «другой адрес» — значками в ряд, как способы входа:
+         две полосы во всю ширину спорили с главной кнопкой. */ ?>
+<div class="auth-alt mt-16" role="group" aria-label="<?= esc(t('Письмо не пришло')) ?>">
   <form method="post" action="/register/resend"><?= csrf_field() ?><?= $keep ?>
-    <button class="btn btn-secondary btn-block" type="submit"><?= icon('refresh', 16) ?> <?= esc(t('Прислать код ещё раз')) ?></button>
+    <button class="auth-alt-btn" type="submit" aria-label="<?= esc(t('Прислать код ещё раз')) ?>" title="<?= esc(t('Прислать код ещё раз')) ?>"><?= icon('refresh', 20) ?></button>
   </form>
   <form method="post" action="/register/restart"><?= csrf_field() ?><?= $keep ?>
-    <button class="btn btn-secondary btn-block" type="submit"><?= esc(t('Другой адрес')) ?></button>
+    <button class="auth-alt-btn" type="submit" aria-label="<?= esc(t('Другой адрес')) ?>" title="<?= esc(t('Другой адрес')) ?>"><?= icon('edit', 20) ?></button>
   </form>
 </div>
 

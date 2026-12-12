@@ -475,12 +475,17 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
 .consent-docs { display: block; margin-top: 4px; }
 .consent-docs a { display: block; line-height: 1.5; }
 .input-wrap { position: relative; }
-.input-wrap .input { padding-right: 74px; }
+.input-wrap .input { padding-right: 48px; }
+/* v5.21: глаз вместо слова; квадрат 36 — палец попадает, поле не теряет места. */
 .input-eye {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-  background: none; border: 0; color: var(--ink-text); font: 500 var(--fs-12) var(--font-ui);
-  cursor: pointer; padding: 6px 8px; border-radius: var(--radius-s);
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; color: var(--text-2);
+  cursor: pointer; padding: 0; border-radius: var(--radius-s);
 }
+.input-eye:hover, .input-eye[aria-pressed="true"] { color: var(--ink-text); }
+.input-eye .eye-off, .input-eye[aria-pressed="true"] .eye-on { display: none; }
+.input-eye[aria-pressed="true"] .eye-off { display: inline; }
 /* Экран слияния: два аккаунта и стрелка «кто в кого вливается» */
 .merge-pair { display: flex; align-items: stretch; gap: 12px; }
 .merge-side {
@@ -1034,8 +1039,11 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
 .auth-footer { margin-top: 20px; text-align: center; font-size: var(--fs-13); color: var(--text-2); }
 /* Регистрация по шагам (v4.96): номер шага под вкладками, почта уже
    введённая — строкой с «Изменить», запасные действия шага с кодом — столбиком. */
-.signup-step { margin: 0 0 12px; }
-.signup-alt { display: grid; gap: 8px; }
+/* v5.21: шаги регистрации — сегменты; пройденные залиты акцентом. */
+.signup-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0 0 16px; }
+.signup-steps i { height: 4px; border-radius: 2px; background: var(--line); transition: background .2s; }
+.signup-steps i.is-done { background: var(--ink); }
+.auth-alt > form { display: contents; }
 .signup-email {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   contain: inline-size; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-m); font-size: var(--fs-14);
