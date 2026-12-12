@@ -174,5 +174,18 @@ ok(str_contains($login, "\$magicOpen = \$mMagic && (!\$mPassword || (\$_GET['via
 ok(str_contains($login, "\$altBtn('qr', t('Войти с телефона по QR-коду'), 'data-qr-login')") && !str_contains($src('public/assets/js/qr-login.js'), 'btn.lastChild.textContent'),
     'QR — значок в ряду; «показать новый код» меняет подсказку, а не текст поверх значка');
 
+echo "\n── Регистрация и пароль: значки и шаги (v5.21) ──\n";
+$pw = field_password('pw', 'Пароль');
+ok(str_contains($pw, 'aria-pressed="false"') && str_contains($pw, '#i-eye"') && str_contains($pw, '#i-eye-off"')
+    && !str_contains($pw, '>показать<'), 'пароль показывает глаз, а не слово «показать»; состояние — aria-pressed');
+ok(str_contains($src('public/assets/js/app.js'), "eye.setAttribute('aria-pressed', input.type === 'text' ? 'true' : 'false');")
+    && str_contains($src('public/assets/css/app.css'), '.input-eye[aria-pressed="true"] .eye-off { display: inline; }'),
+    'нажатие меняет значок через aria-pressed, текст кнопки не переписывается');
+$reg = $src('templates/auth/register.php');
+ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contains($reg, 'class="signup-step hint"'),
+    'шаги регистрации — полоской с progressbar, а не строкой');
+ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
+    '«прислать ещё раз» и «другой адрес» — значками в ряд');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

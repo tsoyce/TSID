@@ -1444,6 +1444,20 @@ $mutations = [
         'check' => 'tests/images.php',
     ],
     [
+        'why'   => 'пароль снова показывается словом «показать» (v5.21)',
+        'file'  => 'app/helpers.php',
+        'from'  => "        . icon('eye', 18, 'eye-on') . icon('eye-off', 18, 'eye-off') . '</button>'",
+        'to'    => "        . esc(t('показать')) . '</button>'",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'шаги регистрации снова строкой (v5.21)',
+        'file'  => 'templates/auth/register.php',
+        'from'  => '<div class="signup-steps" role="progressbar"',
+        'to'    => '<div class="signup-step hint"',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => 'толщина заголовков снова зашита в CSS',
         'file'  => 'public/assets/css/app.css',
         'from'  => "h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: var(--fw-heading, 600); }",

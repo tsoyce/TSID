@@ -1955,8 +1955,11 @@ function field_password(string $name, string $label, array $opt = []): string
         . '<div class="input-wrap">'
         . '<input class="input' . (!empty($opt['error']) ? ' is-invalid' : '') . '" type="password"' . $notes['attrs']
         . ' id="' . esc($id) . '" name="' . esc($name) . '"' . $attrs . '>'
-        . '<button class="input-eye" type="button" data-pw-toggle="' . esc($id) . '">'
-        . esc(t('показать')) . '</button>'
+        /* v5.21: глаз вместо слова «показать» — значок понятен без языка и
+           не съедает 70 px поля. Состояние — aria-pressed, подпись одна. */
+        . '<button class="input-eye" type="button" data-pw-toggle="' . esc($id) . '" aria-pressed="false"'
+        . ' aria-label="' . esc(t('Показать пароль')) . '" title="' . esc(t('Показать пароль')) . '">'
+        . icon('eye', 18, 'eye-on') . icon('eye-off', 18, 'eye-off') . '</button>'
         . '</div>'
         . ($new ? '<div class="pw-meter" id="' . esc($meter) . '"><i></i></div>' : '')
         . $notes['blocks']

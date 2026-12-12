@@ -279,7 +279,8 @@
     var input = document.getElementById(eye.dataset.pwToggle);
     if (!input) return;
     input.type = input.type === 'password' ? 'text' : 'password';
-    eye.textContent = input.type === 'password' ? L('show', 'показать') : L('hide', 'скрыть');
+    /* v5.21: значок меняет CSS по aria-pressed — текст кнопки не трогаем. */
+    eye.setAttribute('aria-pressed', input.type === 'text' ? 'true' : 'false');
   });
 
   /* ---------- PasswordMeter: честный (длина + список утёкших) ---------- */
