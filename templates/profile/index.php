@@ -7,9 +7,13 @@ use App\Controllers\ProfileController; ?>
            сканируют, поэтому там кнопки нет. */ ?>
   <div class="row">
     <?php if (is_mobile_ua() && App\Core\Bridge::methodShown(null, 'qr')): ?>
-    <a class="btn btn-secondary" href="/qr/scan" data-qr-scan-link><?= icon('phone', 17) ?> <?= esc(t('Сканировать QR')) ?></a>
+    <?php /* v5.19: иконки вместо подписей — владелец: «площадь экрана
+             эффективнее». Подпись живёт в aria-label и подсказке. */ ?>
+    <a class="btn btn-secondary btn-square" href="/qr/scan" data-qr-scan-link
+       aria-label="<?= esc(t('Сканировать QR')) ?>" title="<?= esc(t('Сканировать QR')) ?>"><?= icon('qr', 18) ?></a>
     <?php endif; ?>
-    <a class="btn btn-secondary" href="/profile/edit"><?= esc(t('Редактировать')) ?></a>
+    <a class="btn btn-secondary btn-square" href="/profile/edit"
+       aria-label="<?= esc(t('Редактировать')) ?>" title="<?= esc(t('Редактировать')) ?>"><?= icon('edit', 18) ?></a>
   </div>
 </div>
 
@@ -32,7 +36,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
          целиком открывается по нажатию и занимает всё внимание. Заодно номер,
          роль и MRZ перестают попадать в каждый скриншот профиля. */ ?>
 <button class="pass-trigger mb-16" type="button" data-modal-open="pass-sheet">
-  <?= avatar_html($user, 48) ?>
+  <?= avatar_html($user, 64) ?>
   <span class="tile-main">
     <span class="tile-title"><?= esc(user_name($user)) ?><?php if ($user['is_verified_badge']): ?>
       <span class="verified-badge" title="<?= esc(t('Подтверждённый аккаунт')) ?>"><?= icon('badge-check', 15) ?></span>
@@ -64,17 +68,26 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
     <div class="bc-footer"><a href="/profile/security"><?= esc(t('Настроить →')) ?></a></div>
   </div>
 
+  <?php /* v5.19: сервисы шире — список в две колонки, а не столбик в
+           треть экрана; устройства и входы делят второй ряд поровну. Раньше
+           «Последние входы» стояли одни под тремя карточками. */ ?>
   <!-- Сервисы -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-8">
     <div class="bc-title"><?= esc(t('Сервисы')) ?> (<?= count($services) ?>)</div>
     <?php if ($services === []): ?>
       <?= empty_state('portal', t('Пока ни одного входа в порталы'), '', 'pad-16') ?>
     <?php else: ?>
-      <div class="stack">
-      <?php foreach (array_slice($services, 0, 4) as $s): ?>
+      <div class="svc-grid">
+      <?php foreach (array_slice($services, 0, 6) as $s): ?>
+        <?php /* v5.19: знак портала вместо цветной точки — тот же, что в списке
+                 порталов и на входе. Статус словом — только когда он не «подключён». */ ?>
         <div class="row gap-8">
-          <span class="badge <?= $s['status'] === 'active' ? 'badge-ok' : ($s['status'] === 'pending' ? 'badge-warn' : 'badge-danger') ?>">●</span>
-          <span class="cell-main"><?= esc($s['name']) ?></span>
+          <?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'brand_logo' => $s['brand_logo'] ?? '',
+              'name' => $s['name'], 'slug' => $s['slug']], 24) ?>
+          <span class="cell-main truncate"><?= esc($s['name']) ?></span>
+          <?php if ($s['status'] !== 'active'): ?>
+          <span class="badge <?= $s['status'] === 'pending' ? 'badge-warn' : 'badge-danger' ?>"><?= esc($s['status'] === 'pending' ? t('заявка') : t('закрыт')) ?></span>
+          <?php endif; ?>
           <?php /* «—» вместо даты означало «никогда не входил», но рядом с
                    именем портала читалось как оборванная строка. Молчим. */ ?>
           <?php if (!empty($s['last_login_at'])): ?>
@@ -88,7 +101,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </div>
 
   <!-- Сессии -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Устройства')) ?> (<?= count($sessions) ?>)</div>
     <div class="stack">
     <?php foreach ($sessions as $s): ?>
@@ -103,7 +116,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </div>
 
   <!-- Последние входы -->
-  <div class="bento-card col-4">
+  <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Последние входы')) ?></div>
     <?php if ($logins === []): ?>
       <?= empty_state('clock', t('История пока пуста'), '', 'pad-16') ?>

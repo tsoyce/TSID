@@ -657,7 +657,7 @@ function mail_button(string $url, string $label): string
  * четыре новых списка людей просили 28, экран блокировки — 56, и ни одного
  * такого правила в CSS не было.
  */
-const AVATAR_SIZES = [24, 32, 48, 96];
+const AVATAR_SIZES = [24, 32, 48, 64, 96];
 
 function avatar_html(array $u, int $size = 32): string
 {
@@ -872,6 +872,15 @@ function client_icon_html(array $client, int $size = 24): string
     if (!empty($client['icon_path'])) {
         return '<img src="' . esc(base_url('/client-icon/' . (int)$client['id'] . '?v=' . substr(md5($client['icon_path']), 0, 6)))
             . '" alt="" style="' . $style . ';object-fit:cover" loading="lazy">';
+    }
+    /* v5.19: иконки нет — берём логотип из манифеста портала, тот же, что
+       стоит на экране входа. Владелец: «не поймёшь, подтягиваются логотипы
+       или нет» — в списке порталов была буква, а на входе логотип. Логотип
+       бывает не квадратным, поэтому contain на подложке, а не cover. */
+    $logo = (string)($client['brand_logo'] ?? '');
+    if ($logo !== '' && is_file(SSO_ROOT . '/storage/avatars/' . $logo)) {
+        return '<img src="' . esc(base_url('/brand/' . (int)$client['id'] . '.webp')) . '" alt="" style="' . $style
+            . ';object-fit:contain;background:var(--surface-2)" loading="lazy">';
     }
     /* Буква — картинка, а не текст (v4.47). У варианта со снимком стоит
        alt="", то есть «декоративно, не озвучивать», а у запасного варианта
