@@ -32,6 +32,7 @@
          а нижний край поля с подсказкой — это низ подсказки: кнопка «Найти»
          оказывалась ниже поля ровно на её высоту. Подсказка и относится не к
          полю, а ко всему поиску. */ ?>
+<?= filters_begin() ?>
 <form method="get" action="/admin/logs/errors" class="filter-bar is-search mb-4">
   <?= field_text('incident', t('Номер инцидента'), $incident, [
         'mono' => true, 'placeholder' => 'a6154c59', 'id' => 'f-incident',
@@ -62,6 +63,7 @@
       ], $level) ?>
   <noscript><?= field_submit(t('Показать')) ?></noscript>
 </form>
+<?= filters_end() ?>
 
 <?php /* Одинаковые сообщения свёрнуты в одну строку со счётчиком. Замер живого
          журнала: 460 записей за день — это шесть разных сообщений, и экран

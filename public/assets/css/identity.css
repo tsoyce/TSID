@@ -288,53 +288,29 @@ html[data-frame-origin] .auth-wrap { justify-content: flex-start; padding: 32px 
    постоянная полоса из app.css оставляла светлую ленту вдоль правого края. */
 html[data-frame-origin] { overflow-y: auto; }
 
-/* Кнопки сторонних сервисов (v4.86): фирменный знак и «Продолжить с …» по
-   центру, во всю ширину — как у Google, Apple и X. Рост и скругление — как
-   у поля над ними, насыщенность — из конструктора («Кнопки»); цветной здесь
-   только знак, а сама кнопка — в теме, чтобы три-четыре сервиса не спорили
-   цветами с кнопкой «Войти». */
-.oauth-row { display: grid; gap: 10px; }
-.oauth-btn {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-width: 0;
-  height: calc(var(--control-h) + 4px); padding: 0 16px; border-radius: var(--radius-s);
+/* Другие способы входа (v5.21) — один ряд значков равной ширины: ключ
+   доступа, QR, ссылка из письма, сервисы. Владелец: «максимум иконок».
+   До 5.21 каждый способ был кнопкой во всю ширину с подписью «Продолжить с …»
+   и вход занимал два экрана телефона. Рост — как у поля, чтобы ряд под
+   кнопкой «Войти» читался органами управления, а не картинками; цветной
+   только знак сервиса, сама кнопка в теме. Подпись — в aria-label и title. */
+.auth-alt { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.auth-alt-btn {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+  height: calc(var(--control-h) + 4px); border-radius: var(--radius-s);
   border: var(--control-border, 1px) solid var(--line-strong); background: var(--surface); color: var(--text);
-  font: var(--fw-button, 600) var(--fs-14)/1 var(--font-ui); letter-spacing: -.005em;
   cursor: pointer; text-decoration: none !important;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
-.oauth-btn:hover { border-color: var(--text-3); background: var(--surface-2); }
-.oauth-btn:active { transform: translateY(1px); }
-.oauth-btn .icon { flex: none; width: 20px; height: 20px; }
-.oauth-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.oauth-short { display: none; }
-@media (min-width: 480px) {
-  .oauth-row-2 { grid-template-columns: 1fr 1fr; }
-  .oauth-row-2 .oauth-long { display: none; }
-  .oauth-row-2 .oauth-short { display: inline; }
-}
-
-/* Passkey — главный способ, а не «ещё один»: пароля может не быть вовсе, он
-   выключен по умолчанию. Поэтому заливка сплошная, как у .btn-primary, а
-   отправка пароля ниже — вторичная кнопка.
-   Тонированной подложки здесь быть не может: Palette тянет --ink-text ровно
-   до 4.5:1 против --surface, запаса ноль, и на --ink-soft оранжевый акцент
-   давал 3.77:1. Правило общее — акцент как ТЕКСТ живёт только на --surface,
-   на акцентной заливке текстом работает --on-ink. */
-/* Сплошная заливка осталась в прошлом порядке экрана: тогда ключ устройства
-   был главным способом входа. Сейчас главный — логин с паролем, и вторая
-   сплошная кнопка на том же экране спорит с ним за нажатие.
-   Поэтому здесь тонированная подложка: цвет есть, а спора нет. Надпись при
-   этом обычная, не акцентная, — акцент как ТЕКСТ живёт только на --surface,
-   на тонировке Palette запаса не даёт (оранжевый давал 3.77:1). Цветом
-   отвечает знак ключа: рядом с подписью он не несёт смысла в одиночку, и
-   требование 4.5 к нему не предъявляется. */
-.btn-passkey {
-  background: var(--ink-soft); border-color: var(--ink-border); color: var(--text);
-  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-.btn-passkey .icon { color: var(--ink-text); }
-.btn-passkey:hover:not(:disabled) { background: var(--ink-soft-2); border-color: var(--ink); }
+.auth-alt-btn:hover { border-color: var(--text-3); background: var(--surface-2); }
+.auth-alt-btn:active { transform: translateY(1px); }
+.auth-alt-btn:disabled { opacity: .5; cursor: default; }
+.auth-alt-btn[aria-expanded="true"] { border-color: var(--ink); background: var(--ink-soft); }
+.auth-alt-btn .icon { flex: none; width: 20px; height: 20px; }
+/* Значки своих способов — цветом акцента, сервисов — своими цветами. */
+.auth-alt-btn:not(.is-brand) .icon { color: var(--ink-text); }
+.auth-alt-panel[hidden] { display: none; }
 
 /* ---- Табы входа -----------------------------------------------------------
    Регистрация — не сноска под формой, а равноправная вкладка. Раньше «Нет

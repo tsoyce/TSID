@@ -331,7 +331,8 @@ final class Client
            транзакция не должна оставить живой портал без лица (v4.71). До этого
            иконка, логотип из манифеста и обложка оставались на диске навсегда. */
         $dir = SSO_ROOT . '/storage/avatars/clients/';
-        foreach ([$clientDbId . '.webp', 'brand-' . $clientDbId . '.webp', 'cover-' . $clientDbId . '.webp'] as $f) {
+        \App\Core\Image::remove($dir . $clientDbId);
+        foreach (['brand-' . $clientDbId . '.webp', 'cover-' . $clientDbId . '.webp'] as $f) {
             if (is_file($dir . $f)) @unlink($dir . $f);
         }
         /* Обложка на витрине (v4.76) и запись о ней — туда же. */

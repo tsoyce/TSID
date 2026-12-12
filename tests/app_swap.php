@@ -66,7 +66,7 @@ foreach ([
     'тосты' => "onPage(function () { document.querySelectorAll('.toast').forEach(function (t) {\n    if (t._ssoToast) return;",
     'пачка с галочками' => "onPage(function () { document.querySelectorAll('form[data-bulk]').forEach(bulkSync); });",
     'QR' => "if (typeof qrcode !== 'function' || el.querySelector('svg')) return;",
-    'фильтры на телефоне' => "    if (bar._ssoFilters) return;",
+    'фильтры на телефоне' => "    if (btn._ssoFilters) return;",
     'маски' => "onPage(function () { document.querySelectorAll('[data-mask]').forEach(function (el) {",
     'клетки под цифры' => "    if (box._ssoDigits) return;",
     'матрица прав' => "    if (!form || form._ssoPerm) return;",

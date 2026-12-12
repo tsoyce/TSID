@@ -50,14 +50,19 @@ final class PwaController
             'orientation' => 'portrait-primary',
             'background_color' => '#FFFFFF',
             'theme_color' => Palette::normalize($accent),
-            'icons' => [
+            'icons' => array_merge(
+                /* v5.20: векторный favicon — ещё и иконкой «любого размера»:
+                   там, где PNG собран без Imagick точкой, браузер возьмёт знак. */
+                ($fav = branding_favicon_file()) !== null && str_ends_with($fav, '.svg')
+                    ? [['src' => '/branding/favicon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any']]
+                    : [], [
                 ['src' => '/pwa/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
                 ['src' => '/pwa/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
                 /* maskable — отдельные файлы: у них поля по 20% с каждой стороны,
                    иначе Android обрежет логотип по краям своей маской. */
                 ['src' => '/pwa/maskable-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
                 ['src' => '/pwa/maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
-            ],
+            ]),
             'shortcuts' => [
                 ['name' => t('Безопасность'), 'url' => '/profile/security'],
                 ['name' => t('Сервисы'), 'url' => '/profile/services'],
@@ -202,16 +207,19 @@ final class PwaController
            Квадрат, влезающий в этот круг, имеет сторону 0.8/√2 ≈ 0.57 стороны
            иконки — отсюда и множители. */
         $inner = (int)round($size * ($maskable ? 0.56 : 0.72));
-        $offset = (int)round(($size - $inner) / 2);
 
-        if ($src !== null) {
-            $logo = @imagecreatefrompng($src);
-            if ($logo !== false) {
-                imagealphablending($logo, true);
-                imagecopyresampled($im, $logo, $offset, $offset, 0, 0,
-                    $inner, $inner, imagesx($logo), imagesy($logo));
-                imagedestroy($logo);
-            }
+        /* v5.20: favicon бывает svg, webp или png. SVG растрирует Imagick, а
+           без него — знак-точка, как без favicon: пустая плашка хуже. */
+        $logo = $src !== null ? \App\Core\Image::load($src, $inner) : false;
+        if ($logo !== false) {
+            imagealphablending($logo, true);
+            /* Не квадратный знак вписываем с сохранением пропорций. */
+            $lw = imagesx($logo); $lh = imagesy($logo);
+            $k = $inner / max($lw, $lh);
+            $dw = (int)round($lw * $k); $dh = (int)round($lh * $k);
+            imagecopyresampled($im, $logo, (int)(($size - $dw) / 2), (int)(($size - $dh) / 2), 0, 0,
+                $dw, $dh, $lw, $lh);
+            imagedestroy($logo);
         } else {
             /* Цвет знака — тот же, что Palette подбирает для текста на акценте
                во всём интерфейсе: контраст считается, а не угадывается. */

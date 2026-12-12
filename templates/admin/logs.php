@@ -6,6 +6,7 @@
 
 <?= logs_tabs('audit') ?>
 
+<?= filters_begin() ?>
 <form method="get" action="/admin/logs" class="filter-bar">
   <?php
   $clientOptions = ['' => t('— любой')];
@@ -24,6 +25,7 @@
   <?= field_text('to', t('По дату'), $_GET['to'] ?? '', ['type' => 'date', 'class' => 'field-narrow']) ?>
   <noscript><?= field_submit(t('Фильтровать')) ?></noscript>
 </form>
+<?= filters_end() ?>
 
 <div class="table-wrap">
 <table class="table">

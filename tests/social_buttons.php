@@ -91,44 +91,39 @@ try {
         'знак GitHub берёт цвет текста — на тёмной теме не пропадает');
     ok((new \App\Social\YandexProvider())->icon() === 'brand-yandex', 'кнопка рисует знак своего сервиса, а не общий «наружу»');
 
-    echo "\n── Два сервиса: во всю ширину, «Продолжить с …» ──\n";
+    echo "\n── Значки в ряд, «Продолжить с …» — подсказкой (v5.21) ──\n";
     $turn(['telegram', 'yandex']);
     $page = $loginPage();
-    ok(str_contains($page, '<div class="oauth-row">'), 'столбец — по кнопке в строку');
-    ok((bool)preg_match('~<a class="oauth-btn" href="/social/yandex/start" data-social="yandex">\s*<svg class="icon" width="20" height="20"[^>]*><use href="[^"]*#i-brand-yandex"></use></svg><span class="oauth-long">Продолжить с Яндекс ID</span><span class="oauth-short">Яндекс ID</span>~u', $page),
-        'кнопка Яндекса: знак и «Продолжить с Яндекс ID»');
-    ok(str_contains($page, '<span class="oauth-long">Продолжить с Telegram</span>') && str_contains($page, '#i-brand-telegram'), 'и Telegram так же');
+    ok((bool)preg_match('~<a class="auth-alt-btn is-brand" href="/social/yandex/start" data-social="yandex" aria-label="Продолжить с Яндекс ID" title="Продолжить с Яндекс ID"><svg class="icon" width="20" height="20"[^>]*><use href="[^"]*#i-brand-yandex"></use></svg></a>~u', $page),
+        'Яндекс — значок сервиса, «Продолжить с Яндекс ID» в подписи для чтения с экрана и в подсказке');
+    ok(str_contains($page, 'aria-label="Продолжить с Telegram"') && str_contains($page, '#i-brand-telegram'), 'и Telegram так же');
     ok(Lang::using('en', static fn(): string => t('Продолжить с :name', ['name' => (new \App\Social\YandexProvider())->title()])) === 'Continue with Yandex ID',
         'по-английски — Continue with Yandex ID');
-
-    echo "\n── Четыре сервиса: два столбца, одно имя ──\n";
     $turn($ids);
     $page = $loginPage();
-    ok(str_contains($page, '<div class="oauth-row oauth-row-2">')
-        && str_contains($page, '<span class="oauth-long">Продолжить с GitHub</span><span class="oauth-short">GitHub</span>'),
-        'у кнопки обе подписи — полная и имя');
+    ok(substr_count($page, 'class="auth-alt-btn is-brand"') === count($ids) && substr_count($page, '<div class="auth-alt" role="group"') === 1,
+        'четыре сервиса и свои способы — один ряд, а не столбец во всю ширину');
     $css = $src('public/assets/css/identity.css');
-    ok(str_contains($css, ".oauth-short { display: none; }\n@media (min-width: 480px) {\n  .oauth-row-2 { grid-template-columns: 1fr 1fr; }\n  .oauth-row-2 .oauth-long { display: none; }\n  .oauth-row-2 .oauth-short { display: inline; }"),
-        'имя вместо полной — только в два столбца на широком экране; на телефоне и во фрейме столбец один и подпись полная');
-    ok(str_contains($css, 'display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-width: 0;')
-        && str_contains($css, 'height: calc(var(--control-h) + 4px);') && str_contains($css, '.oauth-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'),
-        'знак и подпись по центру, рост от поля; длинное имя не рвёт кнопку');
+    ok(str_contains($css, '.auth-alt { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }')
+        && str_contains($css, 'height: calc(var(--control-h) + 4px);'),
+        'значки равной ширины в одну строку, рост — от поля');
 
     echo "\n── «Сервисы — первыми» ──\n";
     $turn(['telegram', 'yandex']);
     Setting::delete('appearance.social_first');
     Setting::flush();
     $page = $loginPage();
-    ok(strpos($page, 'class="oauth-row') > strpos($page, '<form method="post" action="/login">') && str_contains($page, 'или через сервис'),
-        'по умолчанию сервисы — под формой, с подписью «или через сервис»');
+    $row = (int)strpos($page, 'data-social="telegram"');
+    $form = (int)strpos($page, '<form method="post" action="/login">');
+    ok($row > $form && $form > 0, 'по умолчанию сервисы — в ряду под формой');
     Setting::set('appearance.social_first', '1');
     Setting::flush();
     $page = $loginPage();
-    $row = (int)strpos($page, 'class="oauth-row');
+    $row = (int)strpos($page, 'data-social="telegram"');
     $form = (int)strpos($page, '<form method="post" action="/login">');
-    ok($row > 0 && $row < $form && !str_contains($page, 'или через сервис')
+    ok($row > 0 && $row < $form
         && (bool)preg_match('~</div>\s*<div class="auth-divider">' . preg_quote(t('login.or'), '~') . '</div>\s*<form method="post" action="/login">~u', $page),
-        'включено — кнопки над формой и «или» между ними, как у Google, Apple и X');
+        'включено — ряд сервисов над формой и «или» между ними');
     Setting::delete('appearance.social_first');
     Setting::flush();
     \App\Core\Bridge::preview(null, 'off', [], null, null, true);

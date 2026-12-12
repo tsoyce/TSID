@@ -189,6 +189,8 @@ step "Границы прав: приглашения, API, SCIM, порталы
 step "Лестница ролей" php $PHP_FLAGS tests/ladder.php
 step "Вход и токены: 2FA соцвхода, замок, FedCM, refresh" php $PHP_FLAGS tests/login_bounds.php
 step "Инфраструктура: журнал почты, cron, хранение, установщик" php $PHP_FLAGS tests/infra_bounds.php
+# Картинки (v5.20): svg как есть и чистым, растр без обязательного webp.
+step "Картинки: svg, растр без webp" php $PHP_FLAGS tests/images.php
 step "Мелкие находки: время входа, пароль в сессии, вход по ключу, админ портала" php $PHP_FLAGS tests/small_bounds.php
 
 # Письма и интерфейс на одном языке (v4.74): английское письмо без русских

@@ -41,7 +41,7 @@
       box.setAttribute('data-qr', j.url);
       if (window.ssoDrawQr) window.ssoDrawQr(box);
       panel.hidden = false;
-      btn.hidden = true;
+      btn.setAttribute('aria-expanded', 'true');
       var until = Date.now() + (j.ttl || 120) * 1000;
       poll(btn, box, status, until);
     }).catch(function () {
@@ -56,8 +56,11 @@
     stop();
     box.classList.add('is-stale');
     status.textContent = msg;
-    btn.hidden = false;
-    btn.lastChild.textContent = ' ' + L('qrRefresh', 'Показать новый код');
+    /* v5.21: кнопка — значок в ряду способов; подпись меняется в подсказке. */
+    var again = L('qrRefresh', 'Показать новый код');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', again);
+    btn.title = again;
   }
 
   function poll(btn, box, status, until) {

@@ -47,15 +47,15 @@ $repDark = Palette::report($accentRaw !== '' ? $accentRaw : '#60A5FA', true);
 
       <div class="grid-2">
         <?= field_image('logo', t('Логотип'), branding_logo_html(), (bool)Setting::get('branding.logo_v'), [
-              'note' => t('(png, jpeg или webp, до 2 МБ)'),
+              'note' => t('(svg, png, jpeg или webp, до 2 МБ)'),
               'remove' => t('Убрать логотип (вернётся «● Название»)'),
               'hint' => t('Впишется в высоту шапки, прозрачность сохраняется')]) ?>
         <?= field_image('favicon', 'Favicon',
               '<img src="' . esc(branding_favicon_href()) . '" alt="" width="24" height="24">',
               (bool)Setting::get('branding.favicon_v'), [
-              'note' => t('(квадрат, до 1 МБ)'),
+              'note' => t('(svg или квадрат, до 1 МБ)'),
               'remove' => t('Убрать favicon (вернётся дефолтный)'),
-              'hint' => t('Обрежем в 64×64')]) ?>
+              'hint' => t('SVG — как есть, растр обрежем в квадрат')]) ?>
       </div>
 
       <?php /* Панель на экране входа переехала в «Оформление сайта»: она

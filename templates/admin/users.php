@@ -4,6 +4,7 @@
   <h1><?= esc(t('Пользователи')) ?> <span class="muted fw-400"><?= number_format($total, 0, '', ' ') ?></span></h1>
 </div>
 
+<?= filters_begin() ?>
 <form method="get" action="/admin/users" class="filter-bar">
   <?php
   $clientOptions = ['' => t('— любой')];
@@ -32,6 +33,7 @@
            Без скрипта она на месте. */ ?>
   <noscript><?= field_submit(t('Фильтровать')) ?></noscript>
 </form>
+<?= filters_end() ?>
 
 <?php if (($bots ?? 0) > 0): ?>
 <div class="knock-line hint mb-12">

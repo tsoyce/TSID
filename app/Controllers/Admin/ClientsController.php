@@ -780,39 +780,28 @@ final class ClientsController extends AdminBase
         redirect('/admin/clients/' . $client['id'] . '/req');
     }
 
-    /** Иконка портала: перекодируем в webp 64×64 (как аватары, §8.2). */
+    /**
+     * Иконка портала. v5.20: SVG — как есть, после чистки; растр — квадратом
+     * 128×128 в webp, а без webp в GD — в png (Image::acceptUpload).
+     */
     private function handleIconUpload(array $client): ?string
     {
-        $dir = SSO_ROOT . '/storage/avatars/clients';
-        $file = $dir . '/' . (int)$client['id'] . '.webp';
+        $base = SSO_ROOT . '/storage/avatars/clients/' . (int)$client['id'];
         if (!empty($_POST['icon_delete'])) {
-            @unlink($file);
+            \App\Core\Image::remove($base);
             return null;
         }
         $f = $_FILES['icon'] ?? null;
-        if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return $client['icon_path']; // ничего не меняли
         }
-        if ($f['size'] > 2 * 1024 * 1024 || !function_exists('imagewebp')) {
-            Flash::error('Иконка: до 2 МБ, и серверному GD нужна поддержка webp.');
+        $r = \App\Core\Image::acceptUpload($f, $base, 2 * 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::square($i, 128));
+        if (!$r['ok']) {
+            Flash::error(t('Иконка') . ': ' . t($r['error']) . '.');
             return $client['icon_path'];
         }
-        $img = \App\Core\Image::fromBytes((string)file_get_contents($f['tmp_name']));
-        if ($img === false) {
-            Flash::error('Иконка не похожа на изображение.');
-            return $client['icon_path'];
-        }
-        $w = imagesx($img); $h = imagesy($img);
-        $side = min($w, $h);
-        $dst = imagecreatetruecolor(64, 64);
-        imagealphablending($dst, false);
-        imagesavealpha($dst, true);
-        imagecopyresampled($dst, $img, 0, 0, (int)(($w - $side) / 2), (int)(($h - $side) / 2), 64, 64, $side, $side);
-        if (!is_dir($dir)) mkdir($dir, 0750, true);
-        imagewebp($dst, $file, 90);
-        imagedestroy($dst);
-        imagedestroy($img);
-        return 'clients/' . (int)$client['id'] . '.webp';
+        /* Путь в базе — ещё и отпечаток для сброса кэша: новое время, новый адрес. */
+        return 'clients/' . $r['file'] . '#' . time();
     }
 
     /** Действия карточки: rotate_secret / setup_link / retry_event. */
@@ -1101,7 +1090,7 @@ final class ClientsController extends AdminBase
                 $counts = Client::purge((int)$client['id']);
                 /* Иконка лежит по id, а не по icon_path: путь в базе —
                    отпечаток для сброса кэша, файл всегда один и тот же. */
-                @unlink(SSO_ROOT . '/storage/avatars/clients/' . (int)$client['id'] . '.webp');
+                \App\Core\Image::remove(SSO_ROOT . '/storage/avatars/clients/' . (int)$client['id']);
                 Audit::log('admin.client.delete', ['meta' => [
                     'name' => $client['name'], 'client_id' => $client['client_id'], 'removed' => $counts,
                 ]]);

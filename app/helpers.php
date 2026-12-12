@@ -721,8 +721,10 @@ function branding_logo_html(string $classes = ''): string
 {
     $name = App\Core\Setting::appName();
     $v = (string)setting('branding.logo_v', '');
-    if ($v !== '' && is_file(SSO_ROOT . '/storage/avatars/branding/logo.webp')) {
-        return '<img src="' . esc(base_url('/branding/logo.webp?v=' . $v)) . '" alt="' . esc($name)
+    /* v5.20: файл бывает svg, webp или png — какой нашёлся, тот и отдаём. */
+    $file = $v !== '' ? App\Core\Image::find(SSO_ROOT . '/storage/avatars/branding/logo') : null;
+    if ($file !== null) {
+        return '<img src="' . esc(base_url('/branding/' . basename($file) . '?v=' . $v)) . '" alt="' . esc($name)
             . '" style="height:26px;width:auto;display:block"' . ($classes ? ' class="' . esc($classes) . '"' : '') . '>';
     }
     return '<span class="logo-mark">●</span> ' . esc($name);
@@ -767,15 +769,14 @@ function branding_theme_color(): string
 function branding_favicon_file(): ?string
 {
     $v = (string)setting('branding.favicon_v', '');
-    $path = SSO_ROOT . '/storage/avatars/branding/favicon.png';
-    return ($v !== '' && is_file($path)) ? $path : null;
+    return $v !== '' ? App\Core\Image::find(SSO_ROOT . '/storage/avatars/branding/favicon') : null;
 }
 
 /** href favicon'а: загруженный или дефолтный inline-SVG в цвете акцента. */
 function branding_favicon_href(): string
 {
-    if (branding_favicon_file() !== null) {
-        return base_url('/branding/favicon.png?v=' . (string)setting('branding.favicon_v', ''));
+    if (($f = branding_favicon_file()) !== null) {
+        return base_url('/branding/' . basename($f) . '?v=' . (string)setting('branding.favicon_v', ''));
     }
     /* «#» в data-URI начал бы фрагмент и обрезал бы картинку — только %23. */
     $accent = branding_theme_color();
@@ -871,7 +872,9 @@ function client_icon_html(array $client, int $size = 24): string
     $style = "width:{$size}px;height:{$size}px;border-radius:" . max(6, (int)($size / 4)) . 'px';
     if (!empty($client['icon_path'])) {
         return '<img src="' . esc(base_url('/client-icon/' . (int)$client['id'] . '?v=' . substr(md5($client['icon_path']), 0, 6)))
-            . '" alt="" style="' . $style . ';object-fit:cover" loading="lazy">';
+            /* v5.20: SVG не обрезан в квадрат, как растр, — вписываем целиком. */
+            . '" alt="" style="' . $style . ';object-fit:' . (str_contains((string)$client['icon_path'], '.svg') ? 'contain' : 'cover')
+            . '" loading="lazy">';
     }
     /* v5.19: иконки нет — берём логотип из манифеста портала, тот же, что
        стоит на экране входа. Владелец: «не поймёшь, подтягиваются логотипы
@@ -1405,10 +1408,38 @@ function t_html(string $key, array $html = []): string
  * писала «скрыть», а кнопка темы подписывалась «Тема: авто». Теперь его
  * зовут все четыре раскладки.
  */
+/**
+ * Сворачиваемые фильтры на телефоне (v5.20): обёртка и кнопка — с сервера.
+ *
+ * До 5.20 их достраивал скрипт после загрузки: телефон сначала рисовал всю
+ * панель фильтров, а через кадр сворачивал её, и список прыгал вверх на
+ * четверть экрана (замер: сдвиг макета 0.21 на «Пользователях» при норме
+ * 0.1). Открыта ли панель, решает число заданных фильтров в адресе.
+ *
+ * @param list<string> $ignore параметры адреса, которые фильтром не считаются
+ */
+function filters_begin(array $ignore = ['page', 'sort', 'dir']): string
+{
+    $active = 0;
+    foreach ($_GET as $k => $v) {
+        if (in_array($k, $ignore, true) || is_array($v)) continue;
+        if (trim((string)$v) !== '') $active++;
+    }
+    $label = t('Фильтры');
+    return '<div class="filters' . ($active ? ' open' : '') . '">'
+        . '<button type="button" class="btn btn-secondary btn-s filters-toggle" aria-expanded="' . ($active ? 'true' : 'false') . '"'
+        . ' aria-label="' . esc($label) . '" title="' . esc($label) . '">' . icon('filter', 16)
+        . ($active ? ' <span class="badge badge-ink">' . $active . '</span>' : '') . '</button>';
+}
+
+function filters_end(): string
+{
+    return '</div>';
+}
+
 function js_i18n(): string
 {
     $strings = [
-        'filters' => t('Фильтры'),
         /* Вход по QR-коду (v5.13) */
         'qrStale' => t('Код устарел.'),
         'qrRefresh' => t('Показать новый код'),
