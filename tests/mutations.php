@@ -1143,10 +1143,11 @@ $mutations = [
         'check' => 'tools/i18n_coverage.php',
     ],
     [
-        'why'   => 'кнопка «показать пароль» снова пишет по-русски «скрыть»',
+        'why'   => 'кнопка раскрытия секрета снова пишет по-русски «скрыть»',
         'file'  => 'public/assets/js/app.js',
-        'from'  => "    eye.textContent = input.type === 'password' ? L('show', 'показать') : L('hide', 'скрыть');",
-        'to'    => "    eye.textContent = input.type === 'password' ? 'показать' : 'скрыть';",
+        /* v5.21: глаз пароля — значком, подпись сменилась только у раскрытия секрета. */
+        'from'  => "    if (reveal) reveal.textContent = shown ? (i18n.show || 'показать') : (i18n.hide || 'скрыть');",
+        'to'    => "    if (reveal) reveal.textContent = shown ? 'показать' : 'скрыть';",
         'check' => 'tests/mail_i18n.php',
     ],
     [
@@ -1159,7 +1160,8 @@ $mutations = [
     [
         'why'   => 'в словаре для app.js снова нет подписи, которую он просит',
         'file'  => 'app/helpers.php',
-        'from'  => "        'hide' => t('скрыть'),\n",
+        /* v5.21: L('hide') больше не зовётся — ломаем ключ, который app.js просит. */
+        'from'  => "        'details' => t('Подробности'),\n",
         'to'    => "",
         'check' => 'tests/mail_i18n.php',
     ],
