@@ -4061,9 +4061,18 @@ foreach ($mutations as $m) {
     if (isset($seen[$m['check']])) continue;
     $seen[$m['check']] = true;
     exec("$php " . escapeshellarg(SSO_ROOT . '/' . $m['check']) . ' 2>&1', $out, $code);
-    unset($out);
     if ($code === 0) { echo "  ✓ {$m['check']} зелена\n"; $passed++; }
-    else { echo "  ✗ {$m['check']} красная БЕЗ мутации (код $code)\n"; $failed++; }
+    else {
+        echo "  ✗ {$m['check']} красная БЕЗ мутации (код $code)\n"; $failed++;
+        /* v5.21: на чистом дереве изредка краснеет то одна, то другая
+           проверка (small_bounds, fraud), а повторить нельзя: нужен её вывод.
+           Печатаем провалившиеся строки — без «✗» в начале, чтобы аннотация
+           прогона не размножала их. */
+        foreach (array_slice(preg_grep('~✗|Fatal|Warning|Exception~u', $out), 0, 8) as $line) {
+            echo '      · ' . trim(str_replace('✗', '×', $line)) . "\n";
+        }
+    }
+    unset($out);
 }
 
 echo "\n══ Итог ══\n";
