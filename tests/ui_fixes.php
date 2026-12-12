@@ -153,5 +153,26 @@ ok(str_contains($noLogo, '>П</span>'), 'файла логотипа нет — 
 ok(str_contains($profile, '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'') && str_contains($src('templates/profile/services.php'), '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'')
     && str_contains($src('app/Models/Access.php'), 'c.icon_path, c.brand_logo,'), 'кабинет передаёт логотип в знак портала');
 
+echo "\n── Без скачков: фильтры на телефоне (v5.20) ──\n";
+$_GET = ['q' => 'ivan', 'page' => '3', 'status' => ''];
+$fb = filters_begin();
+$_GET = [];
+ok(str_contains($fb, '<div class="filters open">') && str_contains($fb, 'aria-expanded="true"') && str_contains($fb, '<span class="badge badge-ink">1</span>'),
+    'обёртка и кнопка фильтров — с сервера; заданный фильтр держит панель открытой, страница фильтром не считается');
+ok(str_contains(filters_begin(), '<div class="filters">') && !str_contains($src('public/assets/js/app.js'), "document.createElement('div');\n    wrap.className = 'filters'"),
+    'без фильтров панель свёрнута сразу, скрипт её больше не достраивает (сдвиг макета 0.21 → 0)');
+foreach (['users', 'logs', 'logs_errors', 'logs_requests'] as $tpl) {
+    $t = $src("templates/admin/$tpl.php");
+    ok(substr_count($t, 'filters_begin()') === 1 && substr_count($t, 'filters_end()') === 1, "$tpl: фильтры в обёртке с сервера");
+}
+
+echo "\n── Вход: способы значками (v5.21) ──\n";
+$login = $src('templates/auth/login.php');
+ok(str_contains($login, "\$magicOpen = \$mMagic && (!\$mPassword || (\$_GET['via'] ?? '') === 'magic');")
+    && str_contains($login, 'href="?via=magic" data-alt-open="magic"') && str_contains($src('public/assets/js/app.js'), "var a = e.target.closest('[data-alt-open]');"),
+    'ссылка из письма — значок: со скриптом раскрывается на месте, без него сервер открывает поле по ?via=magic; без пароля — главная форма');
+ok(str_contains($login, "\$altBtn('qr', t('Войти с телефона по QR-коду'), 'data-qr-login')") && !str_contains($src('public/assets/js/qr-login.js'), 'btn.lastChild.textContent'),
+    'QR — значок в ряду; «показать новый код» меняет подсказку, а не текст поверх значка');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

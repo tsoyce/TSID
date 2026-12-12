@@ -3539,7 +3539,7 @@ return [
     'Проверяем ответ Telegram…' => 'Checking Telegram’s answer…',
     'Telegram не вернул данные входа. Попробуйте ещё раз или выберите другой способ.' => 'Telegram did not return sign-in data. Try again or choose another way.',
     /* v4.86: кнопки сервисов входа */
-    'Продолжить с :name' => 'Continue with :name',
+    'Продолжить с :name' => 'Continue with :name', 'Другие способы входа' => 'Other ways to sign in',
     'Яндекс ID' => 'Yandex ID',
     'Сервисы — первыми' => 'Services first',
     'Кнопки «Продолжить с …» над формой, как у Google, Apple и X: в окне поверх сайта портала они тогда видны сразу. Выключено — под формой.' => 'The “Continue with …” buttons go above the form, as at Google, Apple and X, so they are visible right away in the window over a portal’s site. Off — below the form.',
@@ -3830,4 +3830,16 @@ return [
     'Свои роли системы' => 'Custom system roles',
     'не выдаётся — передаётся' => 'not granted, only transferred',
     'организация' => 'organization',
+    // v5.20: картинки — svg как есть, растр без обязательного webp
+    '(svg, png, jpeg или webp, до 2 МБ)' => '(svg, png, jpeg or webp, up to 2 MB)',
+    '(svg или квадрат, до 1 МБ)' => '(svg or a square, up to 1 MB)',
+    '(svg или квадрат, до 2 МБ)' => '(svg or a square, up to 2 MB)',
+    'SVG — как есть, растр обрежем в квадрат' => 'SVG as is, raster is cropped to a square',
+    'Иконка' => 'Icon',
+    'файл не дошёл' => 'the file did not arrive',
+    'больше 1 МБ' => 'larger than 1 MB',
+    'больше 2 МБ' => 'larger than 2 MB',
+    'SVG не прошёл проверку (нужен viewBox или размеры, без DOCTYPE)' => 'the SVG failed the check (needs a viewBox or size, no DOCTYPE)',
+    'не похоже на картинку: подойдут svg, png, jpeg, webp или gif' => 'does not look like an image: svg, png, jpeg, webp or gif will do',
+    'не удалось записать файл' => 'could not write the file',
 ];

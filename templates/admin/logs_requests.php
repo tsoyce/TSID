@@ -12,6 +12,7 @@
 
 <?= logs_tabs('requests') ?>
 
+<?= filters_begin() ?>
 <form method="get" action="/admin/logs/requests" class="filter-bar">
   <?= field_text('user', t('Человек'), (string)($_GET['user'] ?? ''), ['placeholder' => t('почта или логин'), 'class' => 'field-grow']) ?>
   <?= field_text('ip', 'IP', (string)($_GET['ip'] ?? ''), ['mono' => true, 'class' => 'field-narrow']) ?>
@@ -20,6 +21,7 @@
   <?php if (($_GET['show'] ?? '') === 'all'): ?><input type="hidden" name="show" value="all"><?php endif; ?>
   <noscript><?= field_submit(t('Фильтровать')) ?></noscript>
 </form>
+<?= filters_end() ?>
 
 <?php /* Срок 0 — «не чистить» (ActivityLog::purge его пропускает); раньше
          страница печатала «Хранится 0 дн.». */ ?>

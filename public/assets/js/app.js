@@ -708,39 +708,31 @@
 
   /* ---------- Фильтры: на телефоне сворачиваются ----------
      Панель из пяти полей занимала весь первый экран, и до списка приходилось
-     доскроллить. Кнопку добавляет скрипт, а не шаблоны: фильтр-баров три, и
-     любой новый получит сворачивание сам. Без JS всё остаётся как было. */
-  onPage(function () { document.querySelectorAll('.filter-bar').forEach(function (bar) {
-    if (bar._ssoFilters) return;
-    bar._ssoFilters = true;
-    var active = 0;
-    bar.querySelectorAll('input, select').forEach(function (f) {
-      if (f.type === 'hidden' || f.type === 'submit') return;
-      if (f.value && f.value !== '') active++;
-    });
-    var wrap = document.createElement('div');
-    wrap.className = 'filters' + (active ? ' open' : '');
-    bar.parentNode.insertBefore(wrap, bar);
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-secondary btn-s filters-toggle';
-    btn.setAttribute('aria-expanded', active ? 'true' : 'false');
-    var label = (window.ssoI18n && window.ssoI18n.filters) || 'Фильтры';
-    btn.textContent = label;
-    if (active) {
-      var badge = document.createElement('span');
-      badge.className = 'badge badge-ink';
-      badge.textContent = String(active);
-      btn.appendChild(document.createTextNode(' '));
-      btn.appendChild(badge);
-    }
-    wrap.appendChild(btn);
-    wrap.appendChild(bar);
+     доскроллить. Без JS панель видна целиком. */
+  /* v5.20: обёртку и кнопку рисует сервер (filters_begin): достроенные
+     скриптом, они сворачивали уже нарисованную панель, и список прыгал. */
+  onPage(function () { document.querySelectorAll('.filters-toggle').forEach(function (btn) {
+    if (btn._ssoFilters) return;
+    btn._ssoFilters = true;
     btn.addEventListener('click', function () {
-      var open = wrap.classList.toggle('open');
+      var open = btn.parentNode.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }); });
+
+  /* ---------- Вход: значок раскрывает свой способ на месте (v5.21) ----------
+     Без скрипта значок — ссылка ?via=magic, и сервер открывает поле сам. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-alt-open]');
+    if (!a) return;
+    var panel = document.querySelector('[data-alt-panel="' + a.getAttribute('data-alt-open') + '"]');
+    if (!panel) return;
+    e.preventDefault();
+    var open = panel.hidden;
+    panel.hidden = !open;
+    a.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var f = panel.querySelector('input:not([type=hidden])'); if (f) f.focus(); }
+  });
 
   /* ---------- Акцент: пипетка пишет в hex-поле, hex-поле — в пипетку ---------- */
   document.addEventListener('input', function (e) {
