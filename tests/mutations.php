@@ -4011,6 +4011,35 @@ $mutations = [
         'to'    => "",
         'check' => 'tests/ladder.php',
     ],
+    /* v5.23–5.24: ступень на организацию — членство, ступень на портал — доступ. */
+    [
+        'why'   => 'убранный из состава снова остаётся со ступенью на организацию',
+        'file'  => 'app/Models/Org.php',
+        'from'  => "        \\App\\Models\\Role::revokeAllIn(\$userId, \\App\\Core\\Scope::org(\$orgId));\n",
+        'to'    => "",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'роль на организацию снова не вписывает в состав',
+        'file'  => 'app/Models/Role.php',
+        'from'  => "if (\$scope->is(\\App\\Core\\Scope::ORG)) Org::ensureMember(",
+        'to'    => "if (false) Org::ensureMember(",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'роль на портал снова снимает блокировку',
+        'file'  => 'app/Models/Access.php',
+        'from'  => "        if (\$st === 'active' || \$st === 'blocked') return;\n        /* Выдача",
+        'to'    => "        if (\$st === 'active') return;\n        /* Выдача",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => '«Убрать» из портала снова оставляет его роли',
+        'file'  => 'app/Models/Access.php',
+        'from'  => "        Role::revokeAllIn(\$userId, \\App\\Core\\Scope::client(\$clientDbId));\n",
+        'to'    => "",
+        'check' => 'tests/ladder.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
