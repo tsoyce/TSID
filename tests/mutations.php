@@ -1418,6 +1418,20 @@ $mutations = [
         'check' => 'tests/images.php',
     ],
     [
+        'why'   => 'скрипт группы снова принимает PHP-тег (v5.25)',
+        'file'  => 'app/Controllers/Admin/SettingsController.php',
+        'from'  => "|| str_contains(\$body, \"\\0\") || stripos(\$body, '<?php') !== false) {",
+        'to'    => "|| str_contains(\$body, \"\\0\")) {",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'слоты группы снова видны без загруженного скрипта (v5.25)',
+        'file'  => 'app/helpers.php',
+        'from'  => "    if (branding_group_src() === null) return '';\n    return '<span data-group-slot=",
+        'to'    => "    return '<span data-group-slot=",
+        'check' => 'tests/images.php',
+    ],
+    [
         'why'   => 'SVG снова отдаётся без запрещающего CSP (v5.20)',
         'file'  => 'app/Core/Image.php',
         'from'  => "        if (\$ext === 'svg') {\n            header(\"Content-Security-Policy",

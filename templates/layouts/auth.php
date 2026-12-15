@@ -127,6 +127,7 @@ $layout = App\Core\Bridge::layout($portal); ?>
       <?php endforeach; ?>
     </span>
     <?php endif; ?>
+    <?= branding_group_slot('created') ?>
     <span class="lang-switch"><?php foreach (App\Core\Lang::SUPPORTED as $code => $name): ?><a href="/lang/<?= esc($code) ?>"<?= lang() === $code ? ' class="is-current"' : '' ?>><?= esc(strtoupper($code)) ?></a><?php endforeach; ?></span>
     <?php /* На экране входа документы остаются ссылками, а не прячутся на
              «О сервисе»: здесь человек соглашается с ними, и до текста должно
@@ -146,5 +147,6 @@ $layout = App\Core\Bridge::layout($portal); ?>
 
 <?= js_i18n() ?>
 <script src="<?= esc(asset('assets/js/app.js')) ?>" defer></script>
+<?= branding_group_script() ?>
 </body>
 </html>

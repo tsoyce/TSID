@@ -308,8 +308,22 @@ final class ProfileController
     {
         /* Белый список, а не «отдай что попросят»: имя приходит из адреса, и
            без списка это был бы обход каталога. v5.20: svg и png рядом с webp. */
+        if ($file === 'group.js') $this->serveGroupScript();
         if (preg_match('~^(logo|favicon)\.(svg|webp|png)$~', $file) !== 1) ErrorPage::render(404);
         \App\Core\Image::serve(SSO_ROOT . '/storage/avatars/branding/' . $file);
+    }
+
+    /** GET /branding/group.js — скрипт группы проектов (v5.25), если загружен. */
+    private function serveGroupScript(): never
+    {
+        $path = SSO_ROOT . '/storage/avatars/branding/group.js';
+        if ((string)setting('branding.group_v', '') === '' || !is_file($path)) ErrorPage::render(404);
+        header('Content-Type: text/javascript; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: public, max-age=86400');
+        header('Content-Length: ' . (string)filesize($path));
+        readfile($path);
+        exit;
     }
 
     /** GET /client-icon/{id} — иконка портала (публично: видна на экране входа). */

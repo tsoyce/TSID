@@ -766,6 +766,39 @@ function branding_theme_color(): string
  * переносе. Одного признака мало, поэтому источник правды здесь один и им
  * пользуются и <link rel=icon>, и иконки PWA.
  */
+/**
+ * Скрипт группы проектов (v5.25). Владелец, у которого несколько сайтов, даёт
+ * им общую кнопку «все проекты» и подпись автора: загружает один .js в
+ * «Брендинге», а SSO ставит его на свои страницы и оставляет пустые слоты
+ * data-group-slot. Что в них нарисовать, знает скрипт, а не движок: код SSO
+ * остаётся нейтральным, и без загрузки ничего не меняется. Файл лежит у
+ * себя, а не по чужому адресу: на экране входа скрипт со стороннего сайта
+ * читал бы пароли, стоило тому сайту попасть в чужие руки.
+ */
+function branding_group_src(): ?string
+{
+    $v = (string)setting('branding.group_v', '');
+    if ($v === '' || !is_file(SSO_ROOT . '/storage/avatars/branding/group.js')) return null;
+    return base_url('/branding/group.js?v=' . $v);
+}
+
+/** Тег скрипта группы — пусто, если скрипт не загружен. */
+function branding_group_script(): string
+{
+    $src = branding_group_src();
+    if ($src === null) return '';
+    $here = (string)setting('branding.group_here', '');
+    return '<script src="' . esc($src) . '"' . ($here !== '' ? ' data-here="' . esc($here) . '"' : '') . ' defer></script>';
+}
+
+/** Пустой слот, в который скрипт группы положит кнопку или подпись. */
+function branding_group_slot(string $look, string $name = ''): string
+{
+    if (branding_group_src() === null) return '';
+    return '<span data-group-slot="' . esc($look) . '" lang="' . esc(lang()) . '"'
+        . ($name !== '' ? ' data-name="' . esc($name) . '"' : '') . '></span>';
+}
+
 function branding_favicon_file(): ?string
 {
     $v = (string)setting('branding.favicon_v', '');
