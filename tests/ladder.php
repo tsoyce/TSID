@@ -211,8 +211,19 @@ try {
     /* Строка, записанная до 5.8: организации открыт чужой портал с ролью. */
     DB::insert('org_client_access', ['org_id' => $fo, 'client_id' => $foreign, 'role_id' => $fEditor,
         'granted_by' => null, 'created_at' => now()]);
+    /* И строка без роли: с 5.24 роль портала сама открывает вход, поэтому
+       личный доступ миграции проверяем там, где роли нет. */
+    [$bare] = Client::create(['name' => 'Без роли ' . $stamp, 'slug' => 'ladder-b-' . $stamp,
+        'base_url' => "https://ladder-b-$stamp.example", 'redirect_uris' => ["https://ladder-b-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-b-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'invite']);
+    $bare = (int)$bare;
+    $clients[] = $bare;
+    DB::insert('org_client_access', ['org_id' => $fo, 'client_id' => $bare, 'role_id' => null,
+        'granted_by' => null, 'created_at' => now()]);
     (require __DIR__ . '/../migrations/033_org_access.php')();
     ok((\App\Models\Access::get($m1, $foreign)['status'] ?? null) === 'active','участник получил личный доступ');
+    ok((\App\Models\Access::get($m1, $bare)['status'] ?? null) === 'active', 'и туда, где роли не было');
     ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
         [$m1, $fEditor, $foreign]) === 1, 'и роль — в области этого портала');
     ok((int)DB::val('SELECT COUNT(*) FROM {org_client_access}') === 0, 'таблица доступа организаций пуста');

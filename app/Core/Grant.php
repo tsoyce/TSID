@@ -26,9 +26,8 @@ use App\Models\Role;
  *   mayManage(где)   — есть ли у него вообще выдача в этом месте;
  *   refusal(роль, где) — уместна ли роль здесь (RoleOffer) и по чину ли она
  *                       (Ladder::mayGrant);
- *   give(кому, роль, где) — выдача; на организацию — с членством, как в её
- *                       разделе: роль без членства не видна ни в составе, ни
- *                       в claim orgs.
+ *   give(кому, роль, где) — выдача; на организацию — с членством (его
+ *                       вписывает Role::assignScoped).
  */
 final class Grant
 {
@@ -78,12 +77,9 @@ final class Grant
      */
     public static function give(int $userId, array $role, Scope $scope): bool
     {
-        $joined = false;
-        if ($scope->is(Scope::ORG)
-            && !DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?', [(int)$scope->id, $userId])) {
-            Org::addMember((int)$scope->id, $userId, 'member', (int)Auth::id());
-            $joined = true;
-        }
+        /* В состав организации вписывает сама выдача (v5.23, Role::assignScoped). */
+        $joined = $scope->is(Scope::ORG)
+            && !DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?', [(int)$scope->id, $userId]);
         Role::assignScoped($userId, (int)$role['id'], $scope, (int)Auth::id());
         AccessResolver::forget();
         Audit::log('admin.role.assign', ['on' => $userId,

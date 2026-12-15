@@ -357,7 +357,7 @@ final class OrgsController extends AdminBase
                    составе, ни в claim orgs. */
                 $joined = !\App\Core\DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?',
                     [$orgId, $uid]);
-                if ($joined) Org::addMember($orgId, $uid, 'member', (int)Auth::id());
+                /* v5.23: в состав вписывает сама выдача (Role::assignScoped). */
                 Role::assignScoped($uid, $rid, \App\Core\Scope::org($orgId), (int)Auth::id());
                 Audit::log('admin.org.role_grant', ['org' => $orgId, 'on' => $uid,
                     'meta' => ['role' => $role['slug'], 'joined' => $joined]]);

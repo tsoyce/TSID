@@ -535,13 +535,6 @@ $mutations = [
         'check' => 'tests/deletion_events.php',
     ],
     [
-        'why'   => 'роль на организацию снова не делает человека участником',
-        'file'  => 'app/Controllers/Admin/OrgsController.php',
-        'from'  => '                if ($joined) Org::addMember($orgId, $uid, \'member\', (int)Auth::id());',
-        'to'    => '',
-        'check' => 'tests/admin_cards.php',
-    ],
-    [
         'why'   => 'в состав организации снова ищут только по почте',
         'file'  => 'app/Controllers/Admin/OrgsController.php',
         'from'  => '                    : User::findByLoginOrEmail(trim((string)($_POST[\'email\'] ?? \'\')));',
@@ -3995,13 +3988,6 @@ $mutations = [
         'file'  => 'app/Core/Grant.php',
         'from'  => "        return Ladder::mayGrant((int)Auth::id(), \$role, \$scope);",
         'to'    => "        return null;",
-        'check' => 'tests/ladder.php',
-    ],
-    [
-        'why'   => 'роль на организацию снова выдаётся без членства',
-        'file'  => 'app/Core/Grant.php',
-        'from'  => "            Org::addMember((int)\$scope->id, \$userId, 'member', (int)Auth::id());",
-        'to'    => "",
         'check' => 'tests/ladder.php',
     ],
     [
