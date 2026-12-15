@@ -122,8 +122,31 @@ final class Role
             'granted_by' => $grantedBy, 'created_at' => now(),
             'scope_type' => $scope->type, 'scope_id' => $scopeId,
         ]);
+        /* v5.23: ступень на организацию и есть членство. До 5.23 роль на
+           организацию и строка состава жили порознь: роль, выданная через API
+           или карточку, не делала человека участником (не видно ни в составе,
+           ни в claim orgs). Теперь выдача сама вписывает в состав. */
+        if ($scope->is(\App\Core\Scope::ORG)) Org::ensureMember((int)$scope->id, $userId, $grantedBy);
+        /* v5.24: ступень на портал и есть доступ в него. Роль «Редактор» без
+           доступа значила «редактор, которого не пускают»; теперь выдача
+           открывает вход (и одобряет заявку). Блокировку не снимает:
+           блокировка на портале сильнее любой ступени. */
+        if ($scope->is(\App\Core\Scope::CLIENT)) Access::admit($userId, (int)$scope->id, $grantedBy);
         // v5.12: порталы узнают о новой роли сразу, а не при следующем входе
         \App\Oidc\EventDispatcher::accessChanged($userId, $before);
+    }
+
+    /**
+     * Снять все выдачи человека в области (v5.23): уход из состава
+     * организации снимает и её ступени. Каждую — через revokeScoped, чтобы
+     * порталы узнали о снятой роли событием.
+     */
+    public static function revokeAllIn(int $userId, \App\Core\Scope $scope): void
+    {
+        if (!\App\Core\AccessResolver::ready()) return;
+        $ids = DB::all('SELECT role_id FROM {user_roles} WHERE user_id = ? AND scope_type = ? AND scope_id = ?',
+            [$userId, $scope->type, $scope->id ?? 0]);
+        foreach ($ids as $r) self::revokeScoped($userId, (int)$r['role_id'], $scope);
     }
 
     /**

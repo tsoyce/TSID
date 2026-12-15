@@ -6,7 +6,14 @@ namespace App\Models;
 
 use App\Core\DB;
 
-/** Доступ к порталу — отдельный факт, не роль (§9.1). */
+/**
+ * Вход в портал (§9.1).
+ *
+ * v5.24: доступ — это ступень от Гостя, а не второе измерение рядом с ролью.
+ * Роль в области портала открывает вход (admit), уход из портала снимает его
+ * ступени (remove). Строка доступа остаётся записью о входе: заявка, первый и
+ * последний вход, согласие и блокировка — флажок, который сильнее ступени.
+ */
 final class Access
 {
     public static function get(int $userId, int $clientDbId): ?array
@@ -71,6 +78,22 @@ final class Access
         if ($status === 'active') self::announce('access.granted', $userId, $clientDbId);
     }
 
+    /**
+     * Открыть вход тому, кому выдали ступень на портале (v5.24).
+     *
+     * Нет строки или висит заявка — доступ активный (выдача роли и есть
+     * одобрение). Заблокирован — остаётся заблокированным.
+     */
+    public static function admit(int $userId, int $clientDbId, ?int $by): void
+    {
+        $st = (string)(self::get($userId, $clientDbId)['status'] ?? '');
+        if ($st === 'active' || $st === 'blocked') return;
+        /* Выдача на удалённый портал бывает (осталась от него) — входа в
+           несуществующее не заводим. */
+        if (Client::find($clientDbId) === null) return;
+        self::grant($userId, $clientDbId, $by, 'active');
+    }
+
     public static function setStatus(int $userId, int $clientDbId, string $status): void
     {
         $was = self::get($userId, $clientDbId);
@@ -96,6 +119,10 @@ final class Access
     public static function remove(int $userId, int $clientDbId, string $mode = 'removed'): void
     {
         $was = self::get($userId, $clientDbId);
+        /* v5.24: ниже Гостя ступени нет — убранный из портала теряет и его
+           роли. Иначе роль «Редактор» пережила бы «Убрать» и при следующей
+           выдаче чего угодно вернула бы человека с прежней ступенью. */
+        Role::revokeAllIn($userId, \App\Core\Scope::client($clientDbId));
         DB::run('DELETE FROM {user_client_access} WHERE user_id = ? AND client_id = ?', [$userId, $clientDbId]);
         if (in_array($was['status'] ?? '', ['active', 'blocked'], true)) {
             self::announce('access.revoked', $userId, $clientDbId, $mode);

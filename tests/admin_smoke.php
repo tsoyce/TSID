@@ -3826,8 +3826,8 @@ $demoId = (int)$demoId;
 $demoRole = \App\Models\Role::create($demoId, 'client_admin', 'Админ портала', 'смоук');
 $someUser = (int)\App\Core\DB::val('SELECT id FROM {users} ORDER BY id LIMIT 1');
 \App\Models\Role::assign($someUser, (int)$demoRole);
-\App\Core\DB::insert('user_client_access',
-    ['user_id' => $someUser, 'client_id' => $demoId, 'status' => 'active', 'created_at' => now()]);
+/* v5.24: роль портала сама открывает вход — строка доступа уже есть. */
+\App\Models\Access::grant($someUser, $demoId, null, 'active');
 
 /* Удаление живёт отдельной страницей за паролем: кнопка, уносящая портал, не
    должна попадаться тому, кто зашёл поправить redirect_uri. */

@@ -28,7 +28,10 @@
  *     принимаются; ступень выбирается из лестницы, не выше потолка этажа; у
  *     системной роли сетка свёрнута;
  *   · (5.22) в карточке человека роль выдаётся «где + что»: система,
- *     организация или портал; роль уместна там и ниже ступени выдающего.
+ *     организация или портал; роль уместна там и ниже ступени выдающего;
+ *   · (5.23) роль на организацию вписывает в состав, уход из состава снимает
+ *     её ступени; (5.24) роль на портал открывает вход, «Убрать» снимает роли
+ *     портала, блокировка сильнее ступени.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -208,8 +211,19 @@ try {
     /* Строка, записанная до 5.8: организации открыт чужой портал с ролью. */
     DB::insert('org_client_access', ['org_id' => $fo, 'client_id' => $foreign, 'role_id' => $fEditor,
         'granted_by' => null, 'created_at' => now()]);
+    /* И строка без роли: с 5.24 роль портала сама открывает вход, поэтому
+       личный доступ миграции проверяем там, где роли нет. */
+    [$bare] = Client::create(['name' => 'Без роли ' . $stamp, 'slug' => 'ladder-b-' . $stamp,
+        'base_url' => "https://ladder-b-$stamp.example", 'redirect_uris' => ["https://ladder-b-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-b-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'invite']);
+    $bare = (int)$bare;
+    $clients[] = $bare;
+    DB::insert('org_client_access', ['org_id' => $fo, 'client_id' => $bare, 'role_id' => null,
+        'granted_by' => null, 'created_at' => now()]);
     (require __DIR__ . '/../migrations/033_org_access.php')();
     ok((\App\Models\Access::get($m1, $foreign)['status'] ?? null) === 'active','участник получил личный доступ');
+    ok((\App\Models\Access::get($m1, $bare)['status'] ?? null) === 'active', 'и туда, где роли не было');
     ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
         [$m1, $fEditor, $foreign]) === 1, 'и роль — в области этого портала');
     ok((int)DB::val('SELECT COUNT(*) FROM {org_client_access}') === 0, 'таблица доступа организаций пуста');
@@ -431,6 +445,55 @@ try {
     http('POST', SSO . "/admin/users/$who/roles", ['_csrf' => $wCsrf, 'action' => 'assign',
         'where' => 'system', 'role_id' => (int)$adminRole['id']]);
     ok($scopeOf($who, (int)$adminRole['id']) === [], 'роль своей ступени подделкой формы — тоже');
+
+    echo "\n── Ступень на организацию и есть членство (5.23) ──\n";
+    $mo = \App\Models\Org::create('Состав ' . $stamp, null, null);
+    $orgs[] = $mo;
+    $mm = $person('mm');
+    $member = static fn(int $o, int $uid): bool =>
+        (bool)DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?', [$o, $uid]);
+    Role::assignScoped($mm, (int)Role::findBySlug('org_auditor')['id'], Scope::org($mo));
+    ok($member($mo, $mm), 'роль на организацию вписывает в состав, каким бы путём ни выдали');
+    \App\Models\Org::addMember($mo, $mm, 'owner', null);
+    \App\Models\Org::removeMember($mo, $mm);
+    ok(DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND scope_type = 'org' AND scope_id = ?",
+        [$mm, $mo]) == 0, 'убранный из состава теряет и ступени на организацию');
+    ok(Ladder::levelIn($mm, Scope::org($mo)) === 0, 'и распоряжаться ей больше не может');
+    Role::assignScoped($mm, (int)Role::findBySlug('org_auditor')['id'], Scope::org($mo));
+    DB::run('DELETE FROM {org_members} WHERE org_id = ? AND user_id = ?', [$mo, $mm]);
+    (require __DIR__ . '/../migrations/035_org_membership.php')();
+    ok($member($mo, $mm), 'миграция 035 вписывает в состав тех, у кого есть роль на организацию');
+
+    echo "\n── Ступень на портал и есть доступ (5.24) ──\n";
+    [$ip] = Client::create(['name' => 'По приглашению ' . $stamp, 'slug' => 'ladder-i-' . $stamp,
+        'base_url' => "https://ladder-i-$stamp.example", 'redirect_uris' => ["https://ladder-i-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-i-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 0, 'access_policy' => 'invite']);
+    $ip = (int)$ip;
+    $clients[] = $ip;
+    $ipEditor = Role::create($ip, 'editor', 'Редактор');
+    Role::setLevel($ipEditor, 60);
+    $roles[] = $ipEditor;
+    $status = static fn(int $uid): ?string =>
+        ($v = DB::val('SELECT status FROM {user_client_access} WHERE user_id = ? AND client_id = ?', [$uid, $ip])) === null ? null : (string)$v;
+    $ed = $person('ed');
+    ok(\App\Models\Access::resolveForLogin($ed, Client::find($ip)) === 'denied', 'без ступени в портал по приглашению не пускают');
+    Role::assignScoped($ed, $ipEditor, Scope::client($ip));
+    ok($status($ed) === 'active', 'роль на портал открывает вход');
+    $req = $person('req');
+    \App\Models\Access::grant($req, $ip, null, 'pending');
+    Role::assignScoped($req, $ipEditor, Scope::client($ip));
+    ok($status($req) === 'active', 'и одобряет заявку');
+    $bl = $person('bl');
+    \App\Models\Access::grant($bl, $ip, null, 'blocked');
+    Role::assignScoped($bl, $ipEditor, Scope::client($ip));
+    ok($status($bl) === 'blocked', 'блокировка сильнее ступени');
+    \App\Models\Access::remove($ed, $ip);
+    ok($status($ed) === null && $grants($ed, $ipEditor) === 0, '«Убрать» из портала снимает и его роли');
+    Role::assignScoped($ed, $ipEditor, Scope::client($ip));
+    DB::run('DELETE FROM {user_client_access} WHERE user_id = ? AND client_id = ?', [$ed, $ip]);
+    (require __DIR__ . '/../migrations/036_portal_entry.php')();
+    ok($status($ed) === 'active' && $status($bl) === 'blocked', 'миграция 036 открывает вход по ступени, блокировку не трогает');
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);

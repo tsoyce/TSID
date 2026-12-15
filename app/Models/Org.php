@@ -178,14 +178,25 @@ final class Org
     public static function addMember(int $orgId, int $userId, string $role, ?int $addedBy): void
     {
         if (!isset(self::ROLES[$role])) $role = 'member';
-        $exists = DB::row('SELECT 1 AS x FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
-        if (!$exists) {
-            DB::insert('org_members', [
-                'org_id' => $orgId, 'user_id' => $userId, 'role' => 'member',
-                'added_by' => $addedBy, 'created_at' => now(),
-            ]);
-        }
+        self::ensureMember($orgId, $userId, $addedBy);
         self::applyRole($orgId, $userId, $role, $addedBy);
+    }
+
+    /**
+     * Вписать в состав, если ещё не вписан (v5.23) — без полномочий.
+     *
+     * Зовётся из Role::assignScoped при любой выдаче на организацию: ступень на
+     * организацию и есть членство, отдельного пути «стать участником» нет.
+     */
+    public static function ensureMember(int $orgId, int $userId, ?int $addedBy): void
+    {
+        if (!self::ready()) return;
+        $exists = DB::row('SELECT 1 AS x FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
+        if ($exists || self::find($orgId) === null) return;
+        DB::insert('org_members', [
+            'org_id' => $orgId, 'user_id' => $userId, 'role' => 'member',
+            'added_by' => $addedBy, 'created_at' => now(),
+        ]);
     }
 
     /**
@@ -212,8 +223,16 @@ final class Org
         \App\Models\Role::assignScoped($userId, (int)$r['id'], $scope, $by);
     }
 
+    /**
+     * Убрать из состава — и снять все ступени на организацию (v5.23).
+     *
+     * До 5.23 удалялась только строка состава: владелец, убранный из
+     * организации, оставался с ролью org_owner в её области и распоряжался ей
+     * дальше — роль на организацию членства не спрашивает.
+     */
     public static function removeMember(int $orgId, int $userId): void
     {
+        \App\Models\Role::revokeAllIn($userId, \App\Core\Scope::org($orgId));
         DB::run('DELETE FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
     }
 
