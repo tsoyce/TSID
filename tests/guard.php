@@ -253,6 +253,12 @@ http('GET', SSO . '/authorize?client_id=cli_nope&state=S3CRET-STATE&code_challen
 http('GET', SSO . '/assets/css/nope-probe.css');
 http('GET', SSO . '/nope-probe-page');
 http('GET', SSO . '/admin/users');
+/* v5.25: гость-краулер не пишется, гость с браузером — пишется (контроль). */
+$guestJar = __DIR__ . '/tmp/guard-guest.txt';
+@unlink($guestJar);
+http('GET', SSO . '/nope-crawl', [], ['User-Agent: meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)'], $guestJar);
+http('GET', SSO . '/nope-human', [], ['User-Agent: Mozilla/5.0 (Linux; Android 12; CUBOT_X30) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'], $guestJar);
+@unlink($guestJar);
 $rows = DB::all('SELECT * FROM {activity_log} WHERE id > ? ORDER BY id', [$mark]);
 $paths = array_column($rows, 'path');
 ok(in_array('/magic/…', $paths, true) && !str_contains(implode(' ', $paths), $secretTok), 'токен из адреса вырезан',
@@ -263,6 +269,8 @@ ok($auth !== null && $auth['query_keys'] === 'client_id,code_challenge,state', '
 ok(!str_contains((string)json_encode($rows), 'S3CRET'), 'значения параметров не записаны');
 ok(!in_array('/assets/css/nope-probe.css', $paths, true) && in_array('/nope-probe-page', $paths, true),
     'статика не пишется, а обычный адрес — пишется', implode(' ', $paths));
+ok(!in_array('/nope-crawl', $paths, true) && in_array('/nope-human', $paths, true),
+    'гость-краулер не пишется, гость с браузером (и CUBOT в строке) — пишется', implode(' ', $paths));
 $adm = array_values(array_filter($rows, static fn($r) => $r['path'] === '/admin/users'))[0] ?? null;
 ok($adm !== null && (int)$adm['user_id'] === (int)$admin['id'] && (int)$adm['status'] === 200,
     'запрос вошедшего — с человеком и ответом');
