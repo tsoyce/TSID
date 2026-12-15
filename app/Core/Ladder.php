@@ -51,6 +51,16 @@ final class Ladder
         10 => ['guest', 'Гость'],
     ];
 
+    /** Название ступени для числа: ближайшая снизу (v5.22, подписи выдачи). */
+    public static function title(int $level): string
+    {
+        $best = self::STEPS[10][1];
+        foreach (array_reverse(self::STEPS, true) as $threshold => [, $title]) {
+            if ($level >= $threshold) $best = $title;
+        }
+        return t($best);
+    }
+
     /**
      * Потолок этажа: выше этого числа в области не выдаётся ничего, кем бы ни
      * был выдающий. Поэтому стать админом SSO через портал или организацию

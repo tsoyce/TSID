@@ -1185,7 +1185,7 @@ function role_cell(
     ?array $offer = null,
     ?bool $mayGrant = null
 ): string {
-    $mayGrant ??= \App\Core\Auth::can('roles.write', $scope);
+    $mayGrant ??= \App\Core\Grant::mayManage($scope);
     $offer ??= ($mayGrant ? \App\Core\RoleOffer::grantable($scope) : []);
     $ask = match ($scope->type) {
         \App\Core\Scope::CLIENT => t('Отозвать роль в этом сервисе?'),

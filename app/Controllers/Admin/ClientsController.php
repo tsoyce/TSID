@@ -500,7 +500,7 @@ final class ClientsController extends AdminBase
                выпадающего списка на пятьсот имён: вопрос «выдать роль вот
                этому» решался поиском того же человека во втором списке. А он
                уже перед глазами — в этой самой таблице. */
-            'mayRoles' => \App\Core\Auth::can('roles.write'),
+            'mayRoles' => \App\Core\Grant::mayManage(\App\Core\Scope::client($cid)),
             'scope' => $scope = \App\Core\Scope::client($cid),
             /* Что осмысленно выдать здесь, решает RoleOffer, а не запрос
                «свои плюс системные»: последний вырастал до двенадцати пунктов
@@ -855,7 +855,6 @@ final class ClientsController extends AdminBase
             'rotate_secret' => 'clients.write', 'setup_link' => 'clients.write',
             'retry_event' => 'clients.write',
             'create_invite' => 'clients.write', 'revoke_invite' => 'clients.write',
-            'role_grant' => 'roles.write', 'role_revoke' => 'roles.write',
             'role_adopt' => 'roles.write', 'role_level' => 'roles.write',
             'delete' => 'clients.delete',
         ];
@@ -941,6 +940,8 @@ final class ClientsController extends AdminBase
                     break;
                 }
                 $scope = \App\Core\Scope::client((int)$client['id']);
+                /* v5.22: право выдачи — одно на все места (Grant::mayManage). */
+                if (!\App\Core\Grant::mayManage($scope)) ErrorPage::render(403);
                 /* Список рисуется в разметке, а приходит POST. Спрятать пункт и
                    считать вопрос закрытым — значит охранять дверь занавеской:
                    роль чужой области или та, о которой портал не слышал, ушла

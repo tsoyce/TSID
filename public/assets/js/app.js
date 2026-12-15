@@ -1858,6 +1858,33 @@
     setTimeout(function () { bad.focus(); }, 0);
   });
 
+  /* ---------- Список, зависящий от другого: [data-depends="#id"] ----------
+     v5.22: выдача «где + роль». Роли к выдаче свои у каждого места, и у
+     пункта второго списка в data-for перечислены места, где он есть. Сменили
+     место — видны только его роли, выбор сбрасывается на первую из них. Без
+     JS видны все, и сервер всё равно проверяет, уместна ли роль там. */
+  onPage(function () {
+    document.querySelectorAll('select[data-depends]').forEach(function (sel) {
+      if (sel._ssoDepends) return;
+      sel._ssoDepends = true;
+      var master = document.querySelector(sel.getAttribute('data-depends'));
+      if (!master) return;
+      var sync = function () {
+        var key = master.value, first = null, keep = false;
+        Array.prototype.forEach.call(sel.options, function (o) {
+          var on = (' ' + (o.getAttribute('data-for') || '') + ' ').indexOf(' ' + key + ' ') !== -1;
+          o.hidden = !on;
+          o.disabled = !on;
+          if (on && !first) first = o;
+          if (on && o.selected) keep = true;
+        });
+        if (!keep && first) first.selected = true;
+      };
+      master.addEventListener('change', sync);
+      sync();
+    });
+  });
+
   /* ---------- Отбор строк в таблице: [data-filter="#id-таблицы"] ----------
      Список людей сервиса бывает на двести строк, и найти в нём нужного значит
      проскроллить глазами. Отбор идёт по уже отрисованным строкам, без запроса

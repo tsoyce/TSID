@@ -2088,8 +2088,6 @@ return [
     'Ролей нет — только базовая «Пользователь».' => 'No roles — only the base “User”.',
     'Выдать роль' => 'Grant a role',
     '— выберите роль' => '— choose a role',
-    'Роль выдаётся в своей области: глобальная — на всю систему, роль сервиса — в этом сервисе. Роль в организации выдают в её разделе «Пользователи».'
-        => 'A role is granted in its own scope: a global one across the installation, a service role within that service. Organization roles are granted in its “Users” section.',
 
     /* Рабочее место организации (v4.29): сервисы, люди, роли, журнал. */
     'Сервисы — :name' => 'Services — :name',
@@ -3845,4 +3843,12 @@ return [
     // v5.21: значки на входе и регистрации
     'Письмо не пришло' => 'Did not get the email',
     'Показать пароль' => 'Show password',
+    // v5.22: выдача «где + роль» в карточке человека
+    'Где' => 'Where',
+    'Выберите, где и какую роль выдать.' => 'Choose where and which role to grant.',
+    'Здесь вы роли не выдаёте.' => 'You do not grant roles here.',
+    'Роль «:role» выдана.' => 'Role “:role” granted.',
+    'Роль на организацию действует во всех её порталах. В списке только роли ниже вашей ступени.' => 'A role on an organization applies to all of its portals. Only roles below your rank are listed.',
+    'Суперадмина выдаёт только суперадмин.' => 'Only a superadmin grants superadmin.',
+    'Эта роль здесь не действует.' => 'This role does not apply here.',
 ];

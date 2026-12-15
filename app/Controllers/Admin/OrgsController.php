@@ -139,10 +139,9 @@ final class OrgsController extends AdminBase
             'grantable' => \App\Core\RoleOffer::grantable($scope),
             'offerWhy' => \App\Core\RoleOffer::why($scope),
             'rolesByUser' => \App\Core\RoleOffer::grantsByUser($scope),
-            /* v5.10: право выдавать — в области этой организации; на ком и до
-               какой ступени — решает лестница. */
-            'mayRoles' => \App\Core\Auth::isAdmin() ? \App\Core\Auth::can('roles.write')
-                : \App\Core\Auth::can('roles.write', $scope),
+            /* v5.22: право выдавать — одно на все места (Grant::mayManage);
+               на ком и до какой ступени — решает лестница. */
+            'mayRoles' => \App\Core\Grant::mayManage($scope),
         ], '', $this->counts($orgId));
     }
 
@@ -291,6 +290,12 @@ final class OrgsController extends AdminBase
             'role_grant' => '/people', 'role_revoke' => '/people',
             'project_attach' => '/projects', 'project_detach' => '/projects',
         ][$act] ?? '';
+
+        /* v5.22: выдавать и снимать роли — то же право, что в карточке человека. */
+        if (in_array($act, ['role_grant', 'role_revoke'], true)
+            && !\App\Core\Grant::mayManage(\App\Core\Scope::org($orgId))) {
+            ErrorPage::render(403);
+        }
 
         switch ($act) {
             /* ── Сервисы организации: владение ─────────────────────────── */

@@ -67,16 +67,51 @@ $gone = 0;
   <?php endif; ?>
 </div>
 
-<?php if ($isGlobalAdmin && $allRoles !== []): ?>
+<?php if ($places !== []):
+  /* v5.22: человек + ступень + где. Место — из тех, где выдающий распоряжается;
+     роли — уместные там и ниже его ступени (Grant::places). Пункт роли знает,
+     в каких местах он есть: второй список следует за первым (app.js). */
+  $byRole = [];
+  foreach ($places as $p) {
+      foreach ($p['roles'] as $r) {
+          $rid = (int)$r['id'];
+          $byRole[$rid] ??= ['r' => $r, 'for' => []];
+          $byRole[$rid]['for'][] = $p['key'];
+      }
+  }
+  uasort($byRole, static fn(array $a, array $b): int
+      => [(int)$b['r']['access_level'], (string)$a['r']['name']] <=> [(int)$a['r']['access_level'], (string)$b['r']['name']]);
+  $groups = [];
+  foreach ($places as $p) $groups[$p['group']][] = $p;
+?>
 <div class="bento-card mt-16">
   <div class="bc-title"><?= esc(t('Выдать роль')) ?></div>
   <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles" class="row">
     <?= csrf_field() ?><input type="hidden" name="action" value="assign">
-    <?php $opts = ['' => t('— выберите роль')];
-          foreach ($allRoles as $r) $opts[(int)$r['id']] = (int)$r['access_level'] . ' · ' . $r['name'] . ' (' . $r['slug'] . ')'; ?>
-    <?= field_select('role_id', t('Роль'), $opts, '', ['id' => 'f-grant-role']) ?>
+    <div class="field">
+      <label for="f-grant-where"><?= esc(t('Где')) ?></label>
+      <select class="select" id="f-grant-where" name="where">
+        <?php foreach ($groups as $g => $list): ?>
+        <optgroup label="<?= esc($g) ?>">
+          <?php foreach ($list as $p): ?>
+          <option value="<?= esc($p['key']) ?>"><?= esc($p['label']) ?></option>
+          <?php endforeach; ?>
+        </optgroup>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-grant-role"><?= esc(t('Роль')) ?></label>
+      <select class="select" id="f-grant-role" name="role_id" data-depends="#f-grant-where">
+        <?php foreach ($byRole as $rid => $x):
+          $name = (string)(($x['r']['name'] ?? '') !== '' ? $x['r']['name'] : $x['r']['slug']);
+          $step = App\Core\Ladder::title((int)$x['r']['access_level']); ?>
+        <option value="<?= (int)$rid ?>" data-for="<?= esc(implode(' ', $x['for'])) ?>"><?= esc(mb_strtolower($name) === mb_strtolower($step) ? $name : $name . ' · ' . $step) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
     <?= field_submit(t('Выдать')) ?>
   </form>
-  <p class="hint mt-8"><?= esc(t('Роль выдаётся в своей области: глобальная — на всю систему, роль сервиса — в этом сервисе. Роль в организации выдают в её разделе «Пользователи».')) ?></p>
+  <p class="hint mt-8"><?= esc(t('Роль на организацию действует во всех её порталах. В списке только роли ниже вашей ступени.')) ?></p>
 </div>
 <?php endif; ?>
