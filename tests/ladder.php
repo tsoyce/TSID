@@ -26,7 +26,9 @@
  *     роли ниже ступени выдающего;
  *   · (5.11) у роли портала нет сетки прав и права в SSO через форму не
  *     принимаются; ступень выбирается из лестницы, не выше потолка этажа; у
- *     системной роли сетка свёрнута.
+ *     системной роли сетка свёрнута;
+ *   · (5.22) в карточке человека роль выдаётся «где + что»: система,
+ *     организация или портал; роль уместна там и ниже ступени выдающего.
  *
  * Перезапускаемый: всё, что заводит, убирает за собой.
  * Запуск: php tests/ladder.php  (нужен dev-сервер на :8710)
@@ -398,6 +400,37 @@ try {
     ok($st === 200 && str_contains($aCard, '<details class="bento-card col-12 disclosure">')
         && str_contains($aCard, 'data-area='), 'у системной роли сетка есть, но свёрнута', "код $st");
     @unlink($sJar);
+
+    echo "\n── Выдача: человек + ступень + где (5.22) ──\n";
+    $who = $person('where');
+    [$st, $wCard] = http('GET', SSO . "/admin/users/$who/roles");
+    ok($st === 200 && str_contains($wCard, 'name="where"') && str_contains($wCard, 'value="org:' . $org . '"')
+        && str_contains($wCard, 'value="client:' . $a . '"'), 'в карточке выбор места: система, организации, порталы', "код $st");
+    ok((bool)preg_match('~<option value="' . $editorId . '" data-for="[^"]*client:' . $a . '[^"]*"~', $wCard),
+        'роль портала знает, где она есть');
+    ok(!preg_match('~<option value="' . (int)$adminRole['id'] . '"~', $wCard), 'роли своей ступени в списке нет');
+    $scopeOf = static fn(int $uid, int $rid): array => DB::all(
+        'SELECT scope_type, scope_id FROM {user_roles} WHERE user_id = ? AND role_id = ?', [$uid, $rid]);
+    $wCsrf = csrfOf($wCard);
+    http('POST', SSO . "/admin/users/$who/roles", ['_csrf' => $wCsrf, 'action' => 'assign',
+        'where' => 'client:' . $a, 'role_id' => $editorId]);
+    $got = $scopeOf($who, $editorId);
+    ok(count($got) === 1 && $got[0]['scope_type'] === 'client' && (int)$got[0]['scope_id'] === $a,
+        'роль портала выдана в этом портале', json_encode($got));
+    $orgAud = Role::findBySlug('org_auditor');
+    http('POST', SSO . "/admin/users/$who/roles", ['_csrf' => $wCsrf, 'action' => 'assign',
+        'where' => 'org:' . $org, 'role_id' => (int)$orgAud['id']]);
+    $got = $scopeOf($who, (int)$orgAud['id']);
+    ok(count($got) === 1 && $got[0]['scope_type'] === 'org' && (int)$got[0]['scope_id'] === $org,
+        'аудитор организации — в её области', json_encode($got));
+    ok((bool)DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?', [$org, $who]),
+        'и человек вошёл в её состав');
+    http('POST', SSO . "/admin/users/$who/roles", ['_csrf' => $wCsrf, 'action' => 'assign',
+        'where' => 'system', 'role_id' => $editorId]);
+    ok(count($scopeOf($who, $editorId)) === 1, 'роль портала на всю систему подменой поля не выдаётся');
+    http('POST', SSO . "/admin/users/$who/roles", ['_csrf' => $wCsrf, 'action' => 'assign',
+        'where' => 'system', 'role_id' => (int)$adminRole['id']]);
+    ok($scopeOf($who, (int)$adminRole['id']) === [], 'роль своей ступени подделкой формы — тоже');
 } finally {
     foreach ($tokens as $t) DB::run('DELETE FROM {api_tokens} WHERE id = ?', [$t]);
     foreach ($orgs as $o) if (\App\Models\Org::find($o)) \App\Models\Org::purge($o);

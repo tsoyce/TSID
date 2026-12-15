@@ -3982,6 +3982,35 @@ $mutations = [
         'to'    => "                : null;",
         'check' => 'tests/admin_cards.php',
     ],
+    /* v5.22: выдача «человек + ступень + где» в карточке человека. */
+    [
+        'why'   => 'выдача по месту снова не спрашивает, уместна ли роль там',
+        'file'  => 'app/Core/Grant.php',
+        'from'  => "        if (!RoleOffer::allows(\$scope, (int)\$role['id'])) {",
+        'to'    => "        if (false) {",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'выдача по месту снова не спрашивает лестницу',
+        'file'  => 'app/Core/Grant.php',
+        'from'  => "        return Ladder::mayGrant((int)Auth::id(), \$role, \$scope);",
+        'to'    => "        return null;",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'роль на организацию снова выдаётся без членства',
+        'file'  => 'app/Core/Grant.php',
+        'from'  => "            Org::addMember((int)\$scope->id, \$userId, 'member', (int)Auth::id());",
+        'to'    => "",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'карточка человека снова предлагает только систему',
+        'file'  => 'app/Core/Grant.php',
+        'from'  => "            \$add(Scope::client((int)\$c['id']), t('Порталы'), (string)\$c['name']);",
+        'to'    => "",
+        'check' => 'tests/ladder.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

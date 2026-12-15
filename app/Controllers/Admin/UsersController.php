@@ -15,6 +15,7 @@ use App\Core\View;
 use App\Models\Access;
 use App\Models\Client;
 use App\Models\OneTimeToken;
+use App\Models\Org;
 use App\Models\RefreshToken;
 use App\Models\Role;
 use App\Models\SessionModel;
@@ -196,9 +197,9 @@ final class UsersController extends AdminBase
         $user = $this->person($id);
         $this->personPage($user, 'roles', [
             'roles' => Role::ofUser((int)$user['id']),
-            /* Систематизировано (v4.50): на всю систему осмысленно выдать
-               только системные роли, а не весь список из всех порталов. */
-            'allRoles' => \App\Core\RoleOffer::grantable(\App\Core\Scope::system()),
+            /* v5.22: где выдающий может что-то выдать и что именно — одна форма
+               «где + роль» вместо системных ролей здесь и остального по разделам. */
+            'places' => \App\Core\Grant::places(),
             /* Область у каждой выдачи: без неё «роль есть» ничего не говорит
                о том, где она действует (SCOPES §2). */
             'grants' => $this->scopedGrants((int)$user['id']),
@@ -714,9 +715,46 @@ final class UsersController extends AdminBase
         redirect($back);
     }
 
+    /**
+     * Выдать роль там, где выбрали (v5.22): система, организация или портал.
+     *
+     * Человек должен быть виден выдающему (как его карточка), место — в его
+     * распоряжении, роль — уместна там и ниже его ступени (Grant::refusal).
+     */
+    private function grantWhere(string $id): never
+    {
+        $user = User::find((int)$id);
+        if (!$user) ErrorPage::render(404);
+        $this->assertUserScope((int)$user['id']);
+        $back = '/admin/users/' . (int)$user['id'] . '/roles';
+        $scope = \App\Core\Scope::parse((string)$_POST['where']);
+        $exists = match ($scope->type) {
+            \App\Core\Scope::ORG => Org::find((int)$scope->id) !== null,
+            \App\Core\Scope::CLIENT => Client::find((int)$scope->id) !== null,
+            default => true,
+        };
+        $role = Role::find((int)($_POST['role_id'] ?? 0));
+        if (!$exists || !$role) {
+            Flash::error(t('Выберите, где и какую роль выдать.'));
+            redirect($back);
+        }
+        if (($why = \App\Core\Grant::refusal($role, $scope)) !== null) {
+            Flash::error($why);
+            redirect($back);
+        }
+        $joined = \App\Core\Grant::give((int)$user['id'], $role, $scope);
+        Flash::success(t('Роль «:role» выдана.', ['role' => (string)$role['name']])
+            . ($joined ? ' ' . t('Человек добавлен в состав организации.') : ''));
+        redirect($back);
+    }
+
     /** Роли: назначить/снять (глобальные — только глобальный админ). */
     public function rolesAction(string $id): never
     {
+        /* v5.22: выдача «человек + ступень + где» — своя проверка прав по
+           области (Grant::mayManage), без общего users.write: владелец
+           организации выдаёт роли в ней, не будучи админом людей SSO. */
+        if (isset($_POST['where'])) $this->grantWhere($id);
         $this->requirePerm('users.write');
         $user = User::find((int)$id);
         if (!$user) ErrorPage::render(404);
