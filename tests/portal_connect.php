@@ -214,8 +214,17 @@ try {
     $dblJar = sys_get_temp_dir() . '/portal-connect-double.txt';
     @unlink($dblJar);
     $abs = static fn(string $u): string => str_starts_with($u, 'http') ? $u : SSO . $u;
+    $resumeRows = static fn(): int => (int)DB::val('SELECT COUNT(*) FROM {one_time_tokens} WHERE type = ?', ['authorize_resume']);
+    $rowsBefore = $resumeRows();
     [, , $toLogin] = http('GET', authorizeUrl($p['client_id'], $cb), [], [], $dblJar);
     $loginUrl = $abs((string)$toLogin);
+    /* v5.27: гость на /authorize базу не трогает. Краулер Meta ходил по этой
+       петле и оставлял строку на каждый хит — 6 000 в сутки. */
+    ok(str_contains($loginUrl, 'rt=') && $resumeRows() === $rowsBefore,
+       'гостевой /authorize выдаёт ключ возврата, не записав ничего в базу', "строк было $rowsBefore, стало " . $resumeRows());
+    [$rbSt, $robots] = http('GET', SSO . '/robots.txt', [], [], $dblJar);
+    ok($rbSt === 200 && preg_match('~^User-agent: \*\s*\R(?:#.*\R)*Disallow: /\s*$~m', $robots) === 1,
+       'robots.txt закрывает краулерам весь сервер входа', "$rbSt " . trim($robots));
     [, $lpage] = http('GET', $loginUrl, [], [], $dblJar);
     preg_match('~name="rt" value="([^"]+)"~', $lpage, $rtm);
     $loginForm = ['_csrf' => csrfOf($lpage), 'identity' => $loginMail, 'password' => 'correct-horse-battery',
@@ -231,7 +240,7 @@ try {
     /* Одноразовости у ключа больше нет — держит его срок. Проверяем без сессии,
        одним ключом: сначала ещё возвращает, после срока — нет. Контроль нужен,
        чтобы «нет» означало срок, а не то, что без сессии возврата не бывает. */
-    $keyOnly = static function () use ($loginForm): string {
+    $keyOnly = static function () use (&$loginForm): string {
         $jar = sys_get_temp_dir() . '/portal-connect-keyonly.txt';
         @unlink($jar);
         [, $page] = http('GET', SSO . '/login?rt=' . urlencode($loginForm['rt']), [], [], $jar);
@@ -241,10 +250,22 @@ try {
     };
     $keyAlive = $keyOnly();
     ok(str_contains($keyAlive, '/authorize'), 'без сессии, одним ключом — на портал (контроль)', $keyAlive);
-    DB::run('UPDATE {one_time_tokens} SET expires_at = ? WHERE token_hash = ?',
-        [now_plus(-60), App\Core\Crypto::hashToken($loginForm['rt'])]);
+    /* v5.27: ключ подписан и несёт срок в себе — тот же запрос, срок минуту
+       назад. Контроль выше шёл тем же запросом, значит «нет» — это срок. */
+    $liveQ = (array)App\Core\Resume::peek($loginForm['rt']);
+    $freshForm = $loginForm;
+    $loginForm['rt'] = App\Core\Resume::seal($liveQ, time() - 60);
     $keyLate = $keyOnly();
-    ok(!str_contains($keyLate, '/authorize'), 'но срок у ключа есть: истёк — возврата по нему нет', $keyLate);
+    ok($liveQ !== [] && !str_contains($keyLate, '/authorize'), 'но срок у ключа есть: истёк — возврата по нему нет', $keyLate);
+    $loginForm = $freshForm;
+    /* Подпись: тот же запрос с подменённым state и прежней подписью. Без
+       нового входа — пятый вход подряд упирается в лимит попыток. */
+    $sig = explode('.', $freshForm['rt'], 2)[1];
+    $forged = $liveQ;
+    $forged['state'] = 'forged';
+    $forgedRt = explode('.', App\Core\Resume::seal($forged, time() + 600), 2)[0] . '.' . $sig;
+    ok(App\Core\Resume::peek($forgedRt) === null && App\Core\Resume::peek($freshForm['rt']) !== null,
+       'ключ с чужой подписью не читается, свой — читается');
 
     echo "\n── Экран согласия ──\n";
     [, , $toConsent] = http('GET', $abs((string)$l2), [], [], $dblJar);

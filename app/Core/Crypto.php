@@ -39,6 +39,18 @@ final class Crypto
         return $key;
     }
 
+    /**
+     * Подпись данных ключом установки для одной цели (v5.27).
+     *
+     * Ключ цели выводится из APP_KEY, а не берётся сам APP_KEY: подпись,
+     * снятая для ключа возврата, не годится ни для чего другого. 16 байт —
+     * с запасом для подписи, которая живёт полчаса.
+     */
+    public static function mac(string $purpose, string $data): string
+    {
+        return substr(hash_hmac('sha256', $data, hash_hmac('sha256', $purpose, self::key(), true), true), 0, 16);
+    }
+
     /** Шифрование секретов at rest (TOTP и т.п.). Формат: v1|base64(nonce.cipher). */
     public static function encrypt(#[\SensitiveParameter] string $plain): string
     {

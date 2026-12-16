@@ -263,15 +263,33 @@ $mutations = [
         'check' => 'tests/portal_connect.php',
     ],
     [
-        /* Первое нажатие «Войти» гасило ключ возврата — второе уводило в
-           личный кабинет. Живой случай 10.09. */
-        'why'   => 'вход снова гасит ключ возврата — повторное нажатие уводит в кабинет',
-        'file'  => 'app/Core/LoginFlow.php',
-        'from'  => '            unset($req[\'prompt\'], $req[\'max_age\']);
-',
-        'to'    => '            unset($req[\'prompt\'], $req[\'max_age\']);
-            \\App\\Models\\OneTimeToken::consume(Resume::fromRequest(), Resume::TYPE);
-',
+        /* v5.27: строка в базе на каждый гостевой /authorize — 6 000 в сутки
+           от краулера Meta. Ключ возврата подписан и в базе не нужен. */
+        'why'   => 'гостевой /authorize снова пишет ключ возврата в базу',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "        if (\$q === null) return '';\n",
+        'to'    => "        if (\$q === null) return '';\n        OneTimeToken::issue(null, self::TYPE, ['q' => \$q]);\n",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'robots.txt снова пускает краулеров на вход и регистрацию',
+        'file'  => 'public/robots.txt',
+        'from'  => "Disallow: /\n",
+        'to'    => "Disallow:\n",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'ключ возврата снова живёт вечно',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "|| \$data['e'] <= time()) return null;",
+        'to'    => ") return null;",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'ключ возврата принимается с чужой подписью',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "            if (!hash_equals(Crypto::b64url(Crypto::mac(self::TYPE, \$body)), \$sig)) return null;\n",
+        'to'    => "",
         'check' => 'tests/portal_connect.php',
     ],
     [
@@ -284,14 +302,15 @@ $mutations = [
         'check' => 'tests/portal_connect.php',
     ],
     [
-        /* Ключ возврата больше не одноразовый (v4.60) — держит его только срок.
-           Уберём проверку срока, и ключ вернёт на портал хоть через сутки. */
-        'why'   => 'ключ возврата живёт вечно — срок не проверяется',
+        /* Уберём проверку срока — и ссылка из письма (сброс пароля, вход)
+           работает хоть через месяц. До 5.27 это ловил ключ возврата; он
+           ушёл из базы, срок ссылок проверяет small_bounds. */
+        'why'   => 'одноразовая ссылка живёт вечно — срок не проверяется',
         'file'  => 'app/Models/OneTimeToken.php',
         'from'  => '        if (strtotime($row[\'expires_at\'] . \' UTC\') <= time()) return null;
 ',
         'to'    => '',
-        'check' => 'tests/portal_connect.php',
+        'check' => 'tests/small_bounds.php',
     ],
     [
         /* С v4.61 «admin» портала — 70. Войди роль портала снова в общий
@@ -847,6 +866,20 @@ $mutations = [
         'file'  => 'app/Core/ActivityLog.php',
         'from'  => '        $keys = array_keys($q);',
         'to'    => "        \$keys = array_map(static fn(\$k, \$v) => \$k . '=' . (is_array(\$v) ? '' : \$v), array_keys(\$q), \$q);",
+        'check' => 'tests/guard.php',
+    ],
+    [
+        'why'   => 'краулеры снова забивают журнал активности',
+        'file'  => 'app/Core/ActivityLog.php',
+        'from'  => "            if (\$user === null && BotSignal::crawler((string)request_ua())) return;\n",
+        'to'    => "",
+        'check' => 'tests/guard.php',
+    ],
+    [
+        'why'   => 'телефон CUBOT снова принят за краулера',
+        'file'  => 'app/Core/BotSignal.php',
+        'from'  => "'~(?:bot|crawler|spider)(?:[/ ;)+,]|\$)|externalagent",
+        'to'    => "'~(?:bot|crawler|spider)|externalagent",
         'check' => 'tests/guard.php',
     ],
     [
