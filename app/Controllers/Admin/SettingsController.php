@@ -251,6 +251,7 @@ final class SettingsController extends AdminBase
             /* favicon растром — всегда png: webp-иконку понимают не все браузеры. */
             'favicon' => ['Favicon', 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::square($i, 192), false],
         ];
+        $this->handleGroupScript($dir);
         foreach ($parts as $key => [$label, $max, $fit, $webp]) {
             if (!empty($_POST[$key . '_delete'])) {
                 \App\Core\Image::remove($dir . '/' . $key);
@@ -266,6 +267,38 @@ final class SettingsController extends AdminBase
                 Flash::error(t($label) . ': ' . t($r['error']) . '.');
             }
         }
+    }
+
+    /**
+     * Скрипт группы проектов (v5.25): один .js до 256 КБ и метка «где мы»
+     * для него. Принимается только текст без нулевых байтов и без PHP-тега:
+     * файл отдаётся как есть, а в каталог с картинками не должно попасть то,
+     * что сервер мог бы однажды исполнить.
+     */
+    private function handleGroupScript(string $dir): void
+    {
+        $here = trim((string)($_POST['group_here'] ?? ''));
+        if (preg_match('~^[a-z0-9-]{0,40}$~', $here) === 1) {
+            $here === '' ? Setting::delete('branding.group_here') : Setting::set('branding.group_here', $here);
+        }
+        if (!empty($_POST['group_delete'])) {
+            @unlink($dir . '/group.js');
+            Setting::delete('branding.group_v');
+            return;
+        }
+        $f = $_FILES['group'] ?? null;
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return;
+        $body = ($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file((string)$f['tmp_name'])
+            ? (string)file_get_contents((string)$f['tmp_name']) : '';
+        $name = strtolower((string)($f['name'] ?? ''));
+        if ($body === '' || strlen($body) > 256 * 1024 || !str_ends_with($name, '.js')
+            || str_contains($body, "\0") || stripos($body, '<?php') !== false) {
+            Flash::error(t('Скрипт группы: нужен файл .js до 256 КБ.'));
+            return;
+        }
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        file_put_contents($dir . '/group.js', $body);
+        Setting::set('branding.group_v', (string)time());
     }
 
     /** AJAX «отправить тест» из вкладки SMTP. */

@@ -102,8 +102,41 @@ try {
     ok($st === 200 && str_contains($ctype, 'image/svg+xml'), 'логотип отдаётся');
     [$st] = http('GET', SSO . '/branding/..%2Fconfig.svg');
     ok($st === 404, 'чужое имя — 404');
+
+    echo "\n── Скрипт группы проектов (v5.25) ──\n";
+    $form = ['_csrf' => csrfOf($page), 'section' => 'branding', 'name' => (string)Setting::appName(),
+        'accent' => (string)Setting::get('branding.accent'), 'group_here' => 'my-site'];
+    [, $prof] = http('GET', SSO . '/profile');
+    ok(!str_contains($prof, 'data-group-slot'), 'без загрузки слотов нет — по умолчанию ничего не меняется');
+    file_put_contents($tmp . '/group.js', "document.documentElement.dataset.g = '1';");
+    [$st] = upload(SSO . '/admin/settings/save', $form, ['group' => [$tmp . '/group.js', 'text/javascript', 'group.js']]);
+    Setting::flush();
+    ok($st === 302 && is_file($brand . '/group.js'), 'скрипт группы принят', "st=$st");
+    [, $prof] = http('GET', SSO . '/profile');
+    ok(str_contains($prof, '/branding/group.js?v=') && str_contains($prof, 'data-here="my-site"'),
+        'скрипт стоит на странице с меткой сайта');
+    ok(str_contains($prof, 'data-group-slot="icon"') && str_contains($prof, 'data-group-slot="created"'),
+        'слоты в шапке и подвале');
+    [, $login] = http('GET', SSO . '/login', [], [], sys_get_temp_dir() . '/images-anon.txt');
+    ok(str_contains($login, 'data-group-slot="created"'), 'и в подвале экрана входа');
+    [$st, $body, , $ctype, $hdr] = http('GET', SSO . '/branding/group.js');
+    ok($st === 200 && str_contains($ctype, 'javascript') && str_contains($body, 'dataset.g')
+        && stripos($hdr, 'nosniff') !== false, 'отдаётся как javascript с nosniff', "st=$st $ctype");
+    file_put_contents($tmp . '/bad.js', "<?php echo 'x';");
+    upload(SSO . '/admin/settings/save', $form, ['group' => [$tmp . '/bad.js', 'text/javascript', 'bad.js']]);
+    ok(str_contains((string)file_get_contents($brand . '/group.js'), 'dataset.g'), 'файл с PHP-тегом отвергнут');
+    upload(SSO . '/admin/settings/save', $form + ['group_delete' => '1'], []);
+    Setting::flush();
+    [, $prof] = http('GET', SSO . '/profile');
+    [$st] = http('GET', SSO . '/branding/group.js');
+    clearstatcache(); // файл проверялся выше: без сброса PHP ответит из кеша stat
+    ok(!is_file($brand . '/group.js') && !str_contains($prof, 'data-group-slot') && $st === 404, 'убран — слотов и файла нет', 'file=' . (int)is_file($brand . '/group.js') . ' slot=' . (int)str_contains($prof, 'data-group-slot') . " st=$st");
 } finally {
     foreach ((array)glob($brand . '/logo.*') as $f) @unlink($f);
+    @unlink($brand . '/group.js');
+    Setting::delete('branding.group_v');
+    Setting::delete('branding.group_here');
+    @unlink(sys_get_temp_dir() . '/images-anon.txt');
     foreach ((array)glob($aside . '/*') as $f) rename($f, $brand . '/' . basename($f));
     if ($logoWas === null) Setting::delete('branding.logo_v'); else Setting::set('branding.logo_v', (string)$logoWas);
     Image::remove($iconBase);
