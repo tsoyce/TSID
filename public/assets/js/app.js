@@ -2164,10 +2164,14 @@
     document.querySelectorAll('[data-count]').forEach(function (el) {
       if (el._ssoCount) return;
       el._ssoCount = true;
-      var text = el.textContent, to = parseInt(text.replace(/\D/g, ''), 10);
+      /* v5.27: число бывает с хвостом — «75%». Раньше хвост принимался за
+         разделитель тысяч и пропадал, пока число досчитывало. */
+      var text = el.textContent, m = text.trim().match(/^(\D*)([\d\s\u00a0]+)(\D*)$/);
+      if (!m) return;
+      var to = parseInt(m[2].replace(/\D/g, ''), 10);
       if (!(to > 1)) return;
-      var t0 = performance.now(), sep = text.replace(/[\d]/g, '').charAt(0) || ' ';
-      var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
+      var t0 = performance.now(), sep = m[2].trim().replace(/\d/g, '').charAt(0) || ' ';
+      var fmt = function (n) { return m[1] + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) + m[3]; };
       (function step(t) {
         var k = Math.min(1, (t - t0) / 600);
         el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));

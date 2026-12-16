@@ -4,7 +4,7 @@
 <div class="bento">
   <div class="bento-card col-4">
     <div class="bc-title"><?= esc(t('Оценка защищённости')) ?></div>
-    <div class="kpi-value fs-28"><?= (int)$score['percent'] ?>%</div>
+    <div class="kpi-value fs-28" data-count><?= (int)$score['percent'] ?>%</div>
     <div class="score-bar mt-8"><i style="width:<?= (int)$score['percent'] ?>%"></i></div>
     <ul class="check-list">
       <?php foreach ($score['items'] as $item): ?>

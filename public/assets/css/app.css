@@ -912,14 +912,35 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
    абзаца свой нижний отступ, и он складывался с padding карточки. Соседние
    карточки в одном ряду получали разный низ — это и выглядело съехавшим. */
 .bento-card > *:last-child { margin-bottom: 0; }
+/* v5.27: карточки появляются, а не возникают. Экран собирается за долю
+   секунды снизу вверх, по очереди: глаз видит порядок, в котором читать.
+   Задержка — только первым восьми: девятая карточка уже ниже сгиба, и ждать
+   её незачем. `backwards`, а не `both`: после конца анимация отпускает
+   transform, и наведение на плитку сдвигает её как обычно.
+   «Меньше движения» — карточки стоят сразу. */
+@media (prefers-reduced-motion: no-preference) {
+  .bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }
+  .bento > :nth-child(2) { animation-delay: 40ms; }
+  .bento > :nth-child(3) { animation-delay: 80ms; }
+  .bento > :nth-child(4) { animation-delay: 120ms; }
+  .bento > :nth-child(5) { animation-delay: 160ms; }
+  .bento > :nth-child(6) { animation-delay: 200ms; }
+  .bento > :nth-child(7) { animation-delay: 240ms; }
+  .bento > :nth-child(n+8) { animation-delay: 280ms; }
+}
+@keyframes card-rise { from { opacity: 0; transform: translateY(8px); } }
 /* Плитка объекта в списке — порталы, организации (v4.70). Щёлкается целиком:
    ссылка названия растянута на всю плитку, и отдельное «Карточка →» внизу
    больше не нужно. Длинное название режется многоточием, а не переносит
    статус на вторую строку — так одна карточка в ряду вырастала выше соседей.
    Имя не `.tile`: оно занято в identity.css, а столкновение классов двух
    листов уже ломало шапку карточки (v4.69). */
-.list-card { position: relative; transition: border-color .15s, box-shadow .15s; }
-.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
+.list-card { position: relative; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+/* v5.27: плитка, которая щёлкается целиком, приподнимается под курсором —
+   так видно, что нажимается вся, а не только название. */
+.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.list-card:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .list-card:hover { transform: none; } }
 .list-card:has(.list-card-name a:focus-visible) { box-shadow: var(--focus); }
 .list-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .list-card-head > .badge { flex: none; margin-left: auto; }
@@ -1693,6 +1714,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
    читался как прогресс, а не растягивался во всю карточку. */
 .score-bar-fixed { width: 180px; }
 .score-bar > i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width var(--dur-slow) var(--ease-out); }
+/* v5.27: полоса наполняется при открытии экрана — проценты читаются как
+   движение к цели, а не как застывшая цифра. */
+@media (prefers-reduced-motion: no-preference) {
+  .score-bar > i { transform-origin: left; animation: bar-fill .8s var(--ease-out) .15s backwards; }
+}
+@keyframes bar-fill { from { transform: scaleX(0); } }
 .check-list { list-style: none; padding: 0; margin: 12px 0 0; }
 .check-list li { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: var(--fs-13); }
 .check-list .no { color: var(--text-3); }

@@ -480,9 +480,11 @@ html[data-frame-origin] { overflow-y: auto; }
   background:
     radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--ink) 12%, transparent), transparent 60%),
     var(--surface);
-  font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
-.pass-trigger:hover { border-color: var(--ink-border); box-shadow: var(--shadow-2); }
+.pass-trigger:hover { border-color: var(--ink-border); box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.pass-trigger:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .pass-trigger:hover { transform: none; } }
 .pass-trigger .tile-title { font-size: var(--fs-22); font-weight: var(--fw-heading, 600); letter-spacing: -.01em; line-height: 1.3; }
 .pass-trigger .tile-sub { margin-top: 4px; }
 /* v5.26.1: галочка сидела на 4–6 px ниже середины имени — у неё два сдвига

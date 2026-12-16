@@ -58,7 +58,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   <!-- Безопасность -->
   <div class="bento-card col-4">
     <div class="bc-title"><?= esc(t('Безопасность')) ?></div>
-    <div class="kpi-value fs-28"><?= (int)$score['percent'] ?>%</div>
+    <div class="kpi-value fs-28" data-count><?= (int)$score['percent'] ?>%</div>
     <div class="score-bar mt-8"><i style="width:<?= (int)$score['percent'] ?>%"></i></div>
     <ul class="check-list">
       <?php foreach ($score['items'] as $item): ?>

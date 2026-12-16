@@ -190,5 +190,23 @@ ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contain
 ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
     '«прислать ещё раз» и «другой адрес» — значками в ряд');
 
+echo "\n── Движение (v5.27) ──\n";
+$js = $src('public/assets/js/app.js');
+ok(str_contains($app, ".bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }")
+    && str_contains($app, '@keyframes card-rise { from { opacity: 0; transform: translateY(8px); } }')
+    && str_contains($app, '.bento > :nth-child(2) { animation-delay: 40ms; }'),
+    'карточки поднимаются по очереди, после анимации transform свободен (backwards)');
+ok(preg_match('/@media \(prefers-reduced-motion: no-preference\) \{\s*\.bento-card, \.pass-trigger \{ animation/', $app) === 1,
+    'появление карточек — только тем, кто не просил меньше движения');
+ok(str_contains($app, '.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px); }')
+    && str_contains($idcss, '.pass-trigger:hover { border-color: var(--ink-border); box-shadow: var(--shadow-2); transform: translateY(-2px); }'),
+    'плитка, нажимаемая целиком, приподнимается под курсором');
+ok(str_contains($app, '.score-bar > i { transform-origin: left; animation: bar-fill .8s var(--ease-out) .15s backwards; }'),
+    'полоса оценки наполняется при открытии');
+ok(str_contains($js, "return m[1] + String(n).replace(") && str_contains($js, "sep) + m[3]; };")
+    && str_contains($js, "match(/^(\\D*)([\\d\\s\\u00a0]+)(\\D*)$/)") && str_contains($src('templates/profile/index.php'), 'kpi-value fs-28" data-count>')
+    && str_contains($src('templates/profile/security.php'), 'kpi-value fs-28" data-count>'),
+    'проценты защищённости досчитывают, знак % не пропадает по дороге');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

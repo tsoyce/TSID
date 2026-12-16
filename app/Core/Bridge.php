@@ -784,8 +784,15 @@ final class Bridge
             'flat' => '.bento-card,.auth-card,.pcard{box-shadow:none}',
             /* Стекло: карточка полупрозрачна и размывает фон. Контраст текста
                проверен и на карточке, и на фоне, и между ними — стекло лежит там же. */
-            'glass' => '.bento-card,.auth-card{background:color-mix(in srgb,var(--surface) 72%,transparent);'
-                . '-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}',
+            /* v5.27: стеклом стала и плитка «кто вы» в кабинете — она одна
+               оставалась сплошной среди стеклянных карточек. Поэтому цвет —
+               background-color, а не background: у плитки свой блик
+               градиентом, и сокращённое свойство стирало его. Сверху у стекла
+               тонкий блик кромки: без него на тёмном фоне карточка читалась
+               как вырез, а не как пластина. */
+            'glass' => '.bento-card,.auth-card,.pass-trigger{background-color:color-mix(in srgb,var(--surface) 72%,transparent);'
+                . '-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);'
+                . 'border-top-color:color-mix(in srgb,var(--line) 40%,rgba(255,255,255,.35))}',
             default => '',
         };
         return [$light, $dark, $rules];
