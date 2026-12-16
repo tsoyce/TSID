@@ -150,7 +150,7 @@ final class SettingsController extends AdminBase
                     isset(\App\Core\Captcha::PROVIDERS[$capProvider]) ? $capProvider : 'own');
                 Setting::set('captcha.site_key', trim((string)($_POST['captcha_site_key'] ?? '')));
                 Setting::set('captcha.secret', trim((string)($_POST['captcha_secret'] ?? '')));
-                /* v5.28: мост со сторожем сервера. Неверный адрес или короткий
+                /* v5.28: мост со стражем сервера. Неверный адрес или короткий
                    токен не сохраняем и мост не включаем: включённый, он молча
                    не работал бы — хуже, чем выключенный. Пустое поле токена —
                    «оставить прежний»: в форму он не возвращается. */
@@ -158,19 +158,19 @@ final class SettingsController extends AdminBase
                 $aToken = trim((string)($_POST['aegis_secret'] ?? ''));
                 $aOn = !empty($_POST['aegis_enabled']);
                 if ($aUrl !== '' && !\App\Core\Aegis::validUrl($aUrl)) {
-                    Flash::error(t('Сторож сервера: адрес — http:// или https:// без пробелов.'));
+                    Flash::error(t('Страж сервера: адрес — http:// или https:// без пробелов.'));
                     $aOn = false;
                 } else {
                     Setting::set('aegis.url', $aUrl);
                 }
                 if ($aToken !== '' && !\App\Core\Aegis::tokenOk($aToken)) {
-                    Flash::error(t('Сторож сервера: токен — от :n символов без пробелов.', ['n' => \App\Core\Aegis::TOKEN_MIN]));
+                    Flash::error(t('Страж сервера: токен — от :n символов без пробелов.', ['n' => \App\Core\Aegis::TOKEN_MIN]));
                     $aOn = false;
                 } elseif ($aToken !== '') {
                     Setting::set('aegis.secret', $aToken);
                 }
                 if ($aOn && !\App\Core\Aegis::tokenOk(\App\Core\Aegis::token())) {
-                    Flash::error(t('Сторож сервера: без токена мост не включится.'));
+                    Flash::error(t('Страж сервера: без токена мост не включится.'));
                     $aOn = false;
                 }
                 Setting::set('aegis.enabled', $aOn ? '1' : '0');

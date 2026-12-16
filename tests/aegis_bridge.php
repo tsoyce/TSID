@@ -1,18 +1,18 @@
 <?php
 /**
- * Мост со сторожем сервера (v5.28).
+ * Мост со стражем сервера (v5.28).
  *
- * SSO видит свои двери, сторож — весь сервер. Здесь поддельный сторож
+ * SSO видит свои двери, страж — весь сервер. Здесь поддельный страж
  * (tests/aegis_fake.php) на :8712 записывает, что ему прислали, и отвечает
  * так, как велит проверка. Проверяется, что:
- *   · по умолчанию мост выключен и к сторожу не ходит никто;
+ *   · по умолчанию мост выключен и к стражу не ходит никто;
  *   · короткий токен или кривой адрес мост не включают;
  *   · неудачный вход и бот на регистрации уходят событием — с токеном, адресом
  *     и хешем логина, а самого логина в теле нет;
  *   · «подозрительно» включает капчу при выключенной капче, «бан» — капчу или
  *     мягкий отказ по выбору владельца, отказ — в аудите;
- *   · сторож молчит — вход не ждёт дольше 150 мс и пускает по своим правилам;
- *   · закрытый у нас адрес уходит сторожу событием blocked;
+ *   · страж молчит — вход не ждёт дольше 150 мс и пускает по своим правилам;
+ *   · закрытый у нас адрес уходит стражу событием blocked;
  *   · токен в форму настроек не возвращается.
  *
  * Запуск: php tests/aegis_bridge.php  (нужен dev-сервер на :8710)
@@ -73,7 +73,7 @@ $sent = static function () use ($log): array {
     return $out;
 };
 $clear = static fn() => @unlink($log);
-/* Своя банка на каждый случай и на каждый прогон: мнение сторожа держится в
+/* Своя банка на каждый случай и на каждый прогон: мнение стража держится в
    сессии 30 секунд, и банка прошлого прогона принесла бы прошлое мнение. */
 $stamp = bin2hex(random_bytes(3));
 $jars = [];
@@ -92,7 +92,7 @@ $set(['aegis.enabled' => '0', 'aegis.url' => 'http://127.0.0.1:' . FAKE_PORT, 'a
 $clear();
 $login('nobody-aegis@test.local', 'wrong-password-1', $jar('off'));
 $offReqs = $sent();
-ok($offReqs === [], 'мост выключен — к сторожу ни одного запроса', json_encode($offReqs));
+ok($offReqs === [], 'мост выключен — к стражу ни одного запроса', json_encode($offReqs));
 ok(!Aegis::enabled() && Aegis::advice() === 'allow', 'выключенный мост советует «пускать»');
 
 echo "\n── Адрес и токен ──\n";
@@ -118,14 +118,14 @@ $clear();
 $reqs = $sent();
 $checks = array_values(array_filter($reqs, static fn($r) => $r['path'] === '/v1/check'));
 $events = array_values(array_filter($reqs, static fn($r) => $r['path'] === '/v1/events'));
-ok($checks !== [], 'перед входом сторожа спросили', json_encode($reqs));
+ok($checks !== [], 'перед входом стража спросили', json_encode($reqs));
 ok(($checks[0]['auth'] ?? '') === 'Bearer ' . TOKEN, 'с токеном сайта', (string)($checks[0]['auth'] ?? ''));
 ok(count($checks) === 1, 'форма и её отправка — один вопрос: мнение держится в сессии', (string)count($checks));
 ok(!str_contains($body, 'name="captcha"'), '«пускать» — капчи нет');
 ok(count($events) === 1 && ($events[0]['body']['kind'] ?? '') === 'login_fail', 'неудачный вход ушёл событием login_fail',
     json_encode($events));
 ok(($events[0]['body']['user_hash'] ?? '') === Aegis::userHash('nobody-aegis@test.local'), 'с хешем логина');
-ok(!str_contains((string)json_encode($reqs), 'nobody-aegis'), 'самого логина сторож не получил');
+ok(!str_contains((string)json_encode($reqs), 'nobody-aegis'), 'самого логина страж не получил');
 ok(filter_var($events[0]['body']['ip'] ?? '', FILTER_VALIDATE_IP) !== false, 'с адресом посетителя');
 
 $clear();
@@ -135,13 +135,13 @@ DB::run("DELETE FROM {rate_limits} WHERE bucket LIKE 'register:%'");
 http('POST', SSO . '/register', ['_csrf' => csrfOf($rp), 'email' => 'bot-aegis@test.local'], ['User-Agent: ' . $old], $jar('bot'));
 $events = array_values(array_filter($sent(), static fn($r) => $r['path'] === '/v1/events'));
 ok(($events[0]['body']['kind'] ?? '') === 'signup_bot', 'бот на регистрации ушёл событием signup_bot', json_encode($events));
-ok(!str_contains((string)json_encode($events), 'bot-aegis'), 'почты бота сторож не получил');
+ok(!str_contains((string)json_encode($events), 'bot-aegis'), 'почты бота страж не получил');
 
-echo "\n── Мнение сторожа ──\n";
+echo "\n── Мнение стража ──\n";
 $mode(['advice' => 'step_up']);
 [, $body] = http('GET', SSO . '/login', [], [], $jar('step'));
 ok(str_contains($body, 'name="captcha"'), '«подозрительно» — капча при выключенной капче');
-ok(str_contains($body, 'подозрительное'), 'и объяснение — от сторожа, а не «после неудачных попыток»');
+ok(str_contains($body, 'подозрительное'), 'и объяснение — от стража, а не «после неудачных попыток»');
 [, $body] = http('GET', SSO . '/register', [], [], $jar('step-reg'));
 ok(str_contains($body, 'name="captcha"'), 'и на регистрации');
 
@@ -161,7 +161,7 @@ $mode(['advice' => 'allow', 'banned' => true]);
 ok(str_contains($body, 'Сейчас войти с этого адреса не получится'), 'бан на сервере сильнее совета «пускать»');
 $set(['aegis.on_deny' => 'captcha']);
 
-echo "\n── Сторож молчит ──\n";
+echo "\n── Страж молчит ──\n";
 $mode(['advice' => 'deny', 'banned' => true, 'sleep_ms' => 1500]);
 $t = microtime(true);
 [$st, $body] = http('GET', SSO . '/login', [], [], $jar('slow'));
@@ -171,7 +171,7 @@ ok($ms < 900, 'ждали не дольше таймаута', "$ms мс");
 usleep(1_600_000); // поддельный сервер однопоточный: дать ему досидеть
 $mode(['status' => 500, 'advice' => 'deny']);
 [, $body] = http('GET', SSO . '/login', [], [], $jar('err'));
-ok(!str_contains($body, 'name="captcha"'), 'ошибка сторожа — тоже «пускать»');
+ok(!str_contains($body, 'name="captcha"'), 'ошибка стража — тоже «пускать»');
 $mode(['advice' => 'allow']);
 
 echo "\n── Закрытый адрес ──\n";
@@ -189,7 +189,7 @@ DB::run('UPDATE {users} SET totp_secret = NULL, totp_enabled_at = NULL WHERE ema
 $set(['aegis.enabled' => '0']);
 [$st] = $login('admin@test.local', 'correct-horse-battery', $JAR);
 [$st, $page] = http('GET', SSO . '/admin/settings/section/signup');
-ok($st === 200 && str_contains($page, 'name="aegis_secret"') && str_contains($page, 'name="aegis_on_deny"'), 'карточка сторожа в «Регистрации»', (string)$st);
+ok($st === 200 && str_contains($page, 'name="aegis_secret"') && str_contains($page, 'name="aegis_on_deny"'), 'карточка стража в «Регистрации»', (string)$st);
 ok(!str_contains($page, TOKEN), 'токен в форму не возвращается');
 
 echo "\n══ Итог ══\nПройдено: $passed, провалено: $failed\n";

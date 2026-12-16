@@ -114,7 +114,7 @@ final class IpBlock
         $id = self::match(ip_bin());
         if ($id === null) return;
         DB::run('UPDATE {ip_blocks} SET hits = hits + 1, last_hit_at = ? WHERE id = ?', [now(), $id]);
-        /* v5.28: закрытый у нас адрес стучится снова — сторож сервера закроет
+        /* v5.28: закрытый у нас адрес стучится снова — страж сервера закроет
            его фаерволом на всём сервере, а не только на нашей двери. */
         Aegis::report('blocked');
         http_response_code(403);
