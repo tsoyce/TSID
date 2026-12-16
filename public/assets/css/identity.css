@@ -196,6 +196,10 @@
    кнопки, их не видно. Без картинки — ровная подложка. */
 .cover-yt > img, .cover-yt > .cover-veil { position: absolute; inset: 0; z-index: 1; transition: opacity .8s var(--ease-out); }
 .cover-veil { background: var(--surface-2); }
+/* v5.32: пока заставка грузится, под ней чёрный фрейм плеера — на боевой
+   панель 2–4 секунды стояла чёрной дырой рядом с формой. Подложка у самой
+   картинки закрывает фрейм с первого кадра, ещё до того, как файл пришёл. */
+.cover-yt > img { background: var(--surface-2); }
 .cover-yt.is-playing > img, .cover-yt.is-playing > .cover-veil { opacity: 0; }
 /* Кнопка звука — в углу кадра, стеклом: читается на любом видео. */
 .cover-sound {

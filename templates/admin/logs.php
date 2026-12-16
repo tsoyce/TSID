@@ -27,8 +27,10 @@
 </form>
 <?= filters_end() ?>
 
+<?php /* v5.32: на телефоне — карточками, как остальные списки. Таблица в семь
+         столбцов уезжала вбок, и «Кто» обрезалось на полуслове. */ ?>
 <div class="table-wrap">
-<table class="table">
+<table class="table table-cards">
   <thead><tr><th><?= esc(t('Когда')) ?></th><th><?= esc(t('Событие')) ?></th><th><?= esc(t('Кто')) ?></th><th><?= esc(t('Над кем')) ?></th><th><?= esc(t('Портал')) ?></th><th>IP</th><th><?= esc(t('Детали')) ?></th></tr></thead>
   <tbody>
   <?php foreach ($rows as $r):
@@ -45,14 +47,14 @@
     ]; ?>
   <tr class="row-clickable" data-drawer="<?= esc(t('Событие аудита #:id', ['id' => (int)$r['id']])) ?>"
       data-fields="<?= esc(json_encode($details, JSON_UNESCAPED_UNICODE)) ?>">
-    <td class="hint nowrap"><?= esc(fmt_dt($r['created_at'], 'd.m.Y H:i:s')) ?></td>
-    <td><?= event_label($r['event'], true) ?></td>
-    <td class="hint"><?= esc($r['actor_email'] ?? t('система')) ?></td>
-    <td class="hint"><?= esc($r['on_email'] ?? '') ?></td>
-    <td class="hint"><?= esc($r['client_name'] ?? '') ?></td>
-    <td class="hint mono"><?= ip_link($r['ip']) ?></td>
+    <td data-label="<?= esc(t('Когда')) ?>" class="hint nowrap"><?= esc(fmt_dt($r['created_at'], 'd.m.Y H:i:s')) ?></td>
+    <td class="cell-primary"><?= event_label($r['event'], true) ?></td>
+    <td data-label="<?= esc(t('Кто')) ?>" class="hint"><?= esc($r['actor_email'] ?? t('система')) ?></td>
+    <td data-label="<?= esc(t('Над кем')) ?>" class="hint"><?= esc($r['on_email'] ?? '') ?></td>
+    <td data-label="<?= esc(t('Портал')) ?>" class="hint"><?= esc($r['client_name'] ?? '') ?></td>
+    <td data-label="IP" class="hint mono"><?= ip_link($r['ip']) ?></td>
     <?php $metaText = App\Core\Audit::metaText($r['meta'] ?? null); ?>
-    <td class="hint cell-clip" title="<?= esc($metaText) ?>"><?= esc($metaText) ?></td>
+    <td data-label="<?= esc(t('Детали')) ?>" class="hint cell-clip" title="<?= esc($metaText) ?>"><?= esc($metaText) ?></td>
   </tr>
   <?php endforeach; ?>
   <?php if ($rows === []): ?><tr><td colspan="7"><?= empty_state('search', t('По этим фильтрам событий нет.')) ?></td></tr><?php endif; ?>

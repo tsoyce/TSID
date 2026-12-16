@@ -82,7 +82,10 @@ $chips = static function (array $list, bool $portal): string {
             . ($portal ? esc((string)$r['client_name']) . ': ' : '') . esc($r['name']) . '</a>'
             . ($n > 0 ? ' <span class="hint">· ' . $n . '</span>' : '');
     }
-    return implode('<br>', $out);
+    /* v5.32: одной обёрткой. На телефоне ячейка — строка «подпись · значение»
+       на flex, и каждая ссылка и <br> становились отдельным элементом ряда:
+       роли выстраивались в линию и уезжали за край («Суперадми…»). */
+    return '<div class="cell-stack">' . implode('<br>', $out) . '</div>';
 };
 ?>
 <div class="bento-card" data-ladder>

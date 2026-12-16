@@ -12,7 +12,7 @@
 <div class="bento-card">
   <div class="bc-title"><?= esc(t('События')) ?></div>
   <div class="table-wrap">
-  <table class="table">
+  <table class="table table-cards">
     <thead><tr>
       <th><?= esc(t('Когда')) ?></th><th><?= esc(t('Событие')) ?></th>
       <th><?= esc(t('Кто')) ?></th><th><?= esc(t('Сервис')) ?></th><th><?= esc(t('Детали')) ?></th>
@@ -20,11 +20,11 @@
     <tbody>
     <?php foreach ($rows as $r): ?>
     <tr>
-      <td class="hint nowrap"><?= esc(fmt_dt($r['created_at'], 'd.m.Y H:i:s')) ?></td>
-      <td><span class="badge <?= str_contains((string)$r['event'], 'fail') ? 'badge-danger' : 'badge-muted' ?> mono"><?= esc($r['event']) ?></span></td>
-      <td class="hint"><?= esc($r['actor_email'] ?? t('система')) ?></td>
-      <td class="hint"><?= esc($r['client_name'] ?? '—') ?></td>
-      <td class="hint cell-clip" title="<?= esc((string)($r['meta'] ?? '')) ?>"><?= esc((string)($r['meta'] ?? '')) ?></td>
+      <td data-label="<?= esc(t('Когда')) ?>" class="hint nowrap"><?= esc(fmt_dt($r['created_at'], 'd.m.Y H:i:s')) ?></td>
+      <td class="cell-primary"><span class="badge <?= str_contains((string)$r['event'], 'fail') ? 'badge-danger' : 'badge-muted' ?> mono"><?= esc($r['event']) ?></span></td>
+      <td data-label="<?= esc(t('Кто')) ?>" class="hint"><?= esc($r['actor_email'] ?? t('система')) ?></td>
+      <td data-label="<?= esc(t('Сервис')) ?>" class="hint"><?= esc($r['client_name'] ?? '—') ?></td>
+      <td data-label="<?= esc(t('Детали')) ?>" class="hint cell-clip" title="<?= esc((string)($r['meta'] ?? '')) ?>"><?= esc((string)($r['meta'] ?? '')) ?></td>
     </tr>
     <?php endforeach; ?>
     </tbody>
