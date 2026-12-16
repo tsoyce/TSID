@@ -1,17 +1,23 @@
 name: Выкладка
 
-# Тег vX.Y.Z → батарея → сборка → архив по SSH на сервер, где его выкладывает
-# sso-deploy (принудительная команда ключа, см. .github/deploy/README.md).
-# Вручную — Actions → «Выкладка» → Run workflow: поле тега пустое — последний
-# выпуск, или конкретный тег.
+# v5.27: выкладка без тегов. Каждое слияние в main, на котором CI зелёный
+# (батарея на PHP 8.2–8.4), само уезжает на сервер: сборка → архив по SSH →
+# sso-deploy (принудительная команда ключа, см. .github/deploy/README.md) —
+# копия, наложение, миграции, проверка живой установки.
+# Если версия на сервере уже такая же, как в коде (слились только тесты или
+# документы), выкладка пропускается. Вручную — Actions → «Выкладка» →
+# Run workflow: выкладывает текущий main, «force» — даже ту же версию.
 on:
-  push:
-    tags: ['v*.*.*']
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Тег выпуска, например v4.95.0; пусто — последний выпуск'
-        required: false
+      force:
+        description: 'Выложить, даже если на сервере та же версия'
+        type: boolean
+        default: false
 
 # Две выкладки сразу не идут: вторая ждёт первую, а не отменяет её посреди rsync.
 concurrency:
@@ -20,71 +26,52 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  tag:
-    name: Какой выпуск
+  pick:
+    name: Что выкладываем
     runs-on: ubuntu-latest
+    # Только зелёный CI по пушу в main этого же репозитория — не PR и не форк.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     outputs:
-      tag: ${{ steps.pick.outputs.tag }}
+      sha: ${{ steps.pick.outputs.sha }}
     steps:
       - id: pick
         env:
-          WANT: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          tag="$WANT"
-          if [ -z "$tag" ]; then
-            tag=$(git ls-remote --tags --refs "https://github.com/${{ github.repository }}" 'v*.*.*' | awk -F/ '{print $3}' | sort -V | tail -1)
+          if [ -n "$RUN_SHA" ]; then
+            sha="$RUN_SHA"
+          else
+            # Вручную — текущий main, но только если CI на нём зелёный.
+            sha=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+            ok=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&status=success&per_page=1" --jq '.total_count')
+            [ "${ok:-0}" -ge 1 ] || { echo "::error::На main ($sha) нет зелёного CI — сначала дождитесь батареи"; exit 1; }
           fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Тег должен быть вида v4.95.0, а не «$tag»"; exit 1; }
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "::notice title=Выкладываем::$tag"
-
-  battery:
-    name: Батарея перед выкладкой
-    needs: tag
-    runs-on: ubuntu-latest
-    env:
-      TAG: ${{ needs.tag.outputs.tag }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ env.TAG }}
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: pdo_sqlite, openssl, mbstring, curl, gd, sodium, zip
-          coverage: none
-
-      - name: Прогнать всю батарею
-        run: |
-          set -o pipefail
-          # Выпуски до 4.95 каталоги установки сами не создают — в свежей копии их нет.
-          mkdir -p config storage/keys
-          bash tests/run-all.sh 2>&1 | tee "$RUNNER_TEMP/battery.log"
-
-      - name: Что упало
-        if: failure()
-        run: |
-          log="$RUNNER_TEMP/battery.log"
-          [ -f "$log" ] || exit 0
-          awk '/^── .* ──$/ {step=$0} /✗|ПРОВАЛ:|не поднялся|Parse error|Fatal error/ {print step " " $0}' "$log" | head -40 > "$RUNNER_TEMP/fails.txt"
-          [ -s "$RUNNER_TEMP/fails.txt" ] || tail -40 "$log" > "$RUNNER_TEMP/fails.txt"
-          msg=$(sed 's/%/%25/g; s/\r//g' "$RUNNER_TEMP/fails.txt" | awk '{printf "%s%%0A", $0}')
-          echo "::error title=Батарея перед выкладкой $TAG::${msg}"
+          # Новее этого коммита в main уже что-то есть — выложит следующий прогон.
+          head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          [ "$head" = "$sha" ] || echo "::notice title=Не последний коммит::main уже ушёл дальше; выкладываю $sha, следующий прогон выложит новее"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Выкладка на сервер
-    needs: [tag, battery]
+    needs: pick
     runs-on: ubuntu-latest
     environment: production
     env:
-      TAG: ${{ needs.tag.outputs.tag }}
+      SHA: ${{ needs.pick.outputs.sha }}
+      FORCE: ${{ inputs.force && '1' || '' }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.SHA }}
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -92,11 +79,12 @@ jobs:
           extensions: openssl, mbstring, zip
           coverage: none
 
-      - name: Версия в коде совпадает с тегом
+      - name: Версия в коде
         run: |
           code=$(grep -oE "define\('SSO_VERSION', '[0-9]+\.[0-9]+\.[0-9]+'" app/bootstrap.php | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
-          [ "v$code" = "$TAG" ] || { echo "::error::В коде $code, а тег $TAG — поднимите SSO_VERSION в app/bootstrap.php"; exit 1; }
+          [ -n "$code" ] || { echo "::error::Не нашёл SSO_VERSION в app/bootstrap.php"; exit 1; }
           echo "VERSION=$code" >> "$GITHUB_ENV"
+          echo "TAG=v$code" >> "$GITHUB_ENV"
 
       - name: Сборка
         run: |
@@ -117,7 +105,23 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
 
+      - name: Что на сервере
+        id: server
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
+        run: |
+          out=$(ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+                -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+                -o ConnectTimeout=20 "$DEPLOY_TARGET" check 2>&1) || true
+          echo "$out"
+          was=$(printf '%s' "$out" | grep -oE "на сайте [0-9]+\.[0-9]+\.[0-9]+" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" || true)
+          if [ -n "$was" ] && [ "$was" = "$VERSION" ] && [ -z "$FORCE" ]; then
+            echo "::notice title=Уже выложено::На сервере уже $VERSION — выкладывать нечего"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Выкладка
+        if: steps.server.outputs.skip != '1'
         env:
           DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
         run: |
@@ -138,7 +142,7 @@ jobs:
           exit $rc
 
       - name: Итог — аннотацией
-        if: always()
+        if: always() && steps.server.outputs.skip != '1'
         run: |
           log="$RUNNER_TEMP/deploy.log"
           [ -s "$log" ] || exit 0
