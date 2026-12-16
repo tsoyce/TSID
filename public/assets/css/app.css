@@ -1315,6 +1315,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
   /* Без аватара главное поле — первая ячейка, и места слева ему не нужно
      (v4.92): иначе название роли или устройства стояло с пустым отступом. */
   .table-cards .cell-primary:first-child { grid-column: 1 / -1; }
+  /* v5.32: и тогда, когда главное поле не первое (аудит: «Когда» стоит
+     раньше события) — слева у него нет ни аватара, ни галочки. */
+  .table-cards tr:not(:has(> .cell-avatar, > .cell-check)) > .cell-primary { grid-column: 1 / -1; }
+  /* Длинные детали в карточке переносятся: обрезка многоточием на flex-строке
+     не работает, и текст уезжал за край. */
+  .table-cards td.cell-clip { max-width: none; white-space: normal; overflow-wrap: anywhere; }
   .table-cards td[data-label]:not(.cell-primary) {
     display: flex; gap: 12px; justify-content: space-between; align-items: baseline;
     padding: 3px 0; min-width: 0; text-align: right;

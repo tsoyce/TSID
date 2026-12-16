@@ -214,6 +214,21 @@ ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contain
 ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
     '«прислать ещё раз» и «другой адрес» — значками в ряд');
 
+echo "\n── Журналы и лестница на телефоне (v5.32) ──\n";
+$logsT = $src('templates/admin/logs.php');
+ok(str_contains($logsT, '<table class="table table-cards">') && str_contains($logsT, '<td class="cell-primary"><?= event_label($r[\'event\'], true) ?></td>')
+    && substr_count($logsT, '<td data-label=') === 6, 'аудит на телефоне — карточками: событие шапкой, остальное строками');
+$mailT = $src('templates/admin/logs_mail.php');
+ok(str_contains($mailT, '<table class="table table-cards">') && substr_count($mailT, '<td data-label=') === 5, 'почтовая очередь на телефоне — карточками');
+$orgLogs = $src('templates/admin/org/logs.php');
+ok(str_contains($orgLogs, '<table class="table table-cards">') && substr_count($orgLogs, '<td data-label=') === 4, 'журнал организации на телефоне — карточками');
+ok(str_contains($src('templates/admin/roles.php'), "return '<div class=\"cell-stack\">' . implode('<br>', \$out) . '</div>';"),
+    'роли ступени — одной обёрткой: на телефоне не выстраиваются в линию за край');
+ok(str_contains($app, '.table-cards tr:not(:has(> .cell-avatar, > .cell-check)) > .cell-primary { grid-column: 1 / -1; }')
+    && str_contains($app, '.table-cards td.cell-clip { max-width: none; white-space: normal; overflow-wrap: anywhere; }'),
+    'главное поле не первым — без пустого отступа слева; длинные детали переносятся');
+ok(str_contains($idcss, '.cover-yt > img { background: var(--surface-2); }'), 'под заставкой YouTube нет чёрного фрейма, пока картинка грузится');
+
 echo "\n── Кнопки сервисов цветом сервиса (v5.31) ──\n";
 ok(str_contains($idcss, '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }')
     && str_contains($idcss, '.auth-alt-btn[data-social="telegram"] { --brand-bg: #2AABEE; }')
