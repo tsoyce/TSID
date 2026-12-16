@@ -70,6 +70,10 @@ $repDark = Palette::report($accentRaw !== '' ? $accentRaw : '#60A5FA', true);
         <?= field_text('group_here', t('Метка этого сайта в группе'), (string)Setting::get('branding.group_here', ''), [
               'max' => 40, 'placeholder' => 'my-service',
               'hint' => t('Латиница, цифры и дефис; скрипт отметит этот сайт как текущий')]) ?>
+        <?php /* v5.26: общий список проектов на одном из сайтов группы — правка видна везде */ ?>
+        <?= field_text('group_config', t('Адрес настройки группы'), (string)Setting::get('branding.group_config', ''), [
+              'max' => 255, 'placeholder' => 'https://example.com/group/config.json',
+              'hint' => t('Необязательно. Откуда скрипт берёт общий список проектов; только https')]) ?>
       </div>
 
       <?php /* Панель на экране входа переехала в «Оформление сайта»: она
