@@ -1483,8 +1483,8 @@ $mutations = [
     [
         'why'   => 'список порталов снова рисует букву, когда логотип есть (v5.19)',
         'file'  => 'app/helpers.php',
-        'from'  => "    if (\$logo !== '' && is_file(SSO_ROOT . '/storage/avatars/' . \$logo)) {\n        return '<img src=\"' . esc(base_url('/brand/'",
-        'to'    => "    if (false) {\n        return '<img src=\"' . esc(base_url('/brand/'",
+        'from'  => "    if ((\$logo = portal_logo_url(\$client)) !== null) {",
+        'to'    => "    if (false) {",
         'check' => 'tests/ui_fixes.php',
     ],
     [
@@ -1737,8 +1737,8 @@ $mutations = [
     [
         'why'   => 'стеклянные карточки снова не встают',
         'file'  => 'app/Core/Bridge.php',
-        'from'  => "            'glass' => '.bento-card,.auth-card{background:color-mix(in srgb,var(--surface) 72%,transparent);'",
-        'to'    => "            'glas' => '.bento-card,.auth-card{background:color-mix(in srgb,var(--surface) 72%,transparent);'",
+        'from'  => "            'glass' => '.bento-card,.auth-card,.pass-trigger{background-color:",
+        'to'    => "            'glas' => '.bento-card,.auth-card,.pass-trigger{background-color:",
         'check' => 'tests/look_builder.php',
     ],
     [
