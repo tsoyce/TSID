@@ -150,6 +150,32 @@ final class SettingsController extends AdminBase
                     isset(\App\Core\Captcha::PROVIDERS[$capProvider]) ? $capProvider : 'own');
                 Setting::set('captcha.site_key', trim((string)($_POST['captcha_site_key'] ?? '')));
                 Setting::set('captcha.secret', trim((string)($_POST['captcha_secret'] ?? '')));
+                /* v5.27: мост со сторожем сервера. Неверный адрес или короткий
+                   токен не сохраняем и мост не включаем: включённый, он молча
+                   не работал бы — хуже, чем выключенный. Пустое поле токена —
+                   «оставить прежний»: в форму он не возвращается. */
+                $aUrl = rtrim(trim((string)($_POST['aegis_url'] ?? '')), '/');
+                $aToken = trim((string)($_POST['aegis_secret'] ?? ''));
+                $aOn = !empty($_POST['aegis_enabled']);
+                if ($aUrl !== '' && !\App\Core\Aegis::validUrl($aUrl)) {
+                    Flash::error(t('Сторож сервера: адрес — http:// или https:// без пробелов.'));
+                    $aOn = false;
+                } else {
+                    Setting::set('aegis.url', $aUrl);
+                }
+                if ($aToken !== '' && !\App\Core\Aegis::tokenOk($aToken)) {
+                    Flash::error(t('Сторож сервера: токен — от :n символов без пробелов.', ['n' => \App\Core\Aegis::TOKEN_MIN]));
+                    $aOn = false;
+                } elseif ($aToken !== '') {
+                    Setting::set('aegis.secret', $aToken);
+                }
+                if ($aOn && !\App\Core\Aegis::tokenOk(\App\Core\Aegis::token())) {
+                    Flash::error(t('Сторож сервера: без токена мост не включится.'));
+                    $aOn = false;
+                }
+                Setting::set('aegis.enabled', $aOn ? '1' : '0');
+                $aDeny = (string)($_POST['aegis_on_deny'] ?? 'captcha');
+                Setting::set('aegis.on_deny', isset(\App\Core\Aegis::ON_DENY[$aDeny]) ? $aDeny : 'captcha');
                 break;
 
             /* Сроки. Просили укоротить — значит, нижние границы низкие, а не

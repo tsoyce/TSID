@@ -112,6 +112,12 @@ final class AuthController
                 'captcha' => \App\Core\Captcha::requiredForLogin(),
             ], 'layouts/auth');
         };
+        /* v5.27: сторож сервера банит адрес, а владелец выбрал мягкий отказ.
+           Причину не называем — как и с закрытым адресом. */
+        if (\App\Core\Aegis::refuses()) {
+            Audit::log('login.guard', ['actor' => null]);
+            $fail(t('Сейчас войти с этого адреса не получится. Попробуйте позже или из другой сети.'));
+        }
         /* Капча проверяется до пароля: смысл в том, чтобы отсечь автомат
            до обращения к базе, а не после. */
         if (\App\Core\Captcha::requiredForLogin()
@@ -128,6 +134,7 @@ final class AuthController
         if (!\App\Models\User::canSignIn($user) || empty($user['password_hash'])) {
             password_verify($password, User::DUMMY_HASH);
             Audit::log('login.fail', ['actor' => null, 'on' => $user['id'] ?? null, 'meta' => ['reason' => 'identity']]);
+            \App\Core\Aegis::report('login_fail', $identity);
             \App\Core\Captcha::noteFailure();
             $fail();
         }
@@ -138,6 +145,7 @@ final class AuthController
         if (!password_verify($password, (string)$user['password_hash'])) {
             User::registerFailedLogin($user);
             Audit::log('login.fail', ['actor' => null, 'on' => (int)$user['id'], 'meta' => ['reason' => 'password']]);
+            \App\Core\Aegis::report('login_fail', $identity);
             \App\Core\Captcha::noteFailure();
             $fail();
         }

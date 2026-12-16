@@ -105,8 +105,15 @@ final class RegistrationController
         $outdated = \App\Core\BotSignal::refuseOutdated() ? \App\Core\BotSignal::outdated(request_ua()) : null;
         if ($outdated !== null) {
             Audit::log('register.refused', ['actor' => null, 'meta' => ['why' => $outdated]]);
+            \App\Core\Aegis::report('signup_bot', $email);
             self::render('email', ['old' => ['email' => $email],
                 'errors' => ['form' => t('Ваш браузер устарел (:b) — с него зарегистрироваться не получится. Обновите браузер или откройте эту страницу в другом.', ['b' => $outdated])]]);
+        }
+        /* v5.27: сторож сервера банит адрес, а владелец выбрал мягкий отказ. */
+        if (\App\Core\Aegis::refuses()) {
+            Audit::log('register.guard', ['actor' => null]);
+            self::render('email', ['old' => ['email' => $email],
+                'errors' => ['form' => t('Сейчас зарегистрироваться с этого адреса не получится. Попробуйте позже или из другой сети.')]]);
         }
         /* v4.96: переключатель «Требовать при регистрации» был в настройках с
            v4.0, а регистрация его не спрашивала — включённый, он не делал ничего. */

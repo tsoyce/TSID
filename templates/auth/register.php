@@ -35,7 +35,7 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
         /* Ошибка заменяет подсказку: две строки под полем — одна лишняя. */
         'hint' => isset($errors['email']) ? '' : (App\Core\EmailGate::active()
             ? t('Пришлём код — убедиться, что почта ваша. Имя и пароль — следующим шагом.') : t('Имя и пароль — следующим шагом.'))]) ?>
-  <?php if (!empty($captcha)): ?><?= captcha_field('captcha-reg', t('Проверка от ботов: так владелец сервиса настроил регистрацию.')) ?><?php endif; ?>
+  <?php if (!empty($captcha)): ?><?= captcha_field('captcha-reg', \App\Core\Aegis::wantsCaptcha() ? null : t('Проверка от ботов: так владелец сервиса настроил регистрацию.')) ?><?php endif; ?>
   <?php /* v5.21: без mt-16 — отступ даёт поле, как на «Не помню»; кнопка не прыгает между вкладками. */ ?>
   <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Продолжить')) ?></button>
 </form>
