@@ -156,6 +156,30 @@ ok(str_contains($noLogo, '>П</span>'), 'файла логотипа нет — 
 ok(str_contains($profile, '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'') && str_contains($src('templates/profile/services.php'), '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'')
     && str_contains($src('app/Models/Access.php'), 'c.icon_path, c.brand_logo,'), 'кабинет передаёт логотип в знак портала');
 
+echo "\n── Свежие картинки (v5.28) ──\n";
+$sub = '00000000-0000-4000-8000-0000000ui528';
+@mkdir(SSO_ROOT . '/storage/avatars/' . $sub, 0750, true);
+$av = SSO_ROOT . '/storage/avatars/' . $sub . '/512.webp';
+file_put_contents($av, 'x'); touch($av, 1700000000); clearstatcache();
+$u1 = avatar_url(['avatar_path' => $sub . '/512.webp', 'public_id' => $sub], 512);
+touch($av, 1700000600); clearstatcache();
+$u2 = avatar_url(['avatar_path' => $sub . '/512.webp', 'public_id' => $sub], 512);
+@unlink($av); @rmdir(dirname($av));
+ok($u1 !== $u2 && str_contains((string)$u2, '/avatar/' . $sub . '/512.webp?v='),
+    'новый аватар по тому же пути — новый адрес: порталы и браузер не держат старый');
+file_put_contents(SSO_ROOT . '/storage/avatars/' . $probe, 'x');
+$both = ['id' => 7, 'icon_path' => 'clients/7.webp#1', 'brand_logo' => $probe, 'name' => 'Проба', 'slug' => 'p'];
+$conn = portal_connector($both);
+$logoUrl = portal_logo_url($both);
+@unlink(SSO_ROOT . '/storage/avatars/' . $probe);
+ok(str_contains($conn, '/client-icon/7?v=') && !str_contains($conn, '/brand/7.webp'),
+    'знак на входе — тот же, что в списках: иконка админа главнее логотипа из манифеста');
+ok(str_contains((string)$logoUrl, '/brand/7.webp?v='), 'логотип портала — с меткой версии');
+$pwa = $src('app/Controllers/PwaController.php');
+ok(substr_count($pwa, ".png' . \$v,") === 4 && str_contains($pwa, "\$v = '?v=' . self::iconVersion();")
+    && str_contains(pwa_head(), 'apple-touch-icon" href="/pwa/icon-192.png?v=' . \App\Controllers\PwaController::iconVersion() . '"'),
+    'иконки приложения — с версией в адресе: сменился знак — домашний экран берёт новый');
+
 echo "\n── Без скачков: фильтры на телефоне (v5.20) ──\n";
 $_GET = ['q' => 'ivan', 'page' => '3', 'status' => ''];
 $fb = filters_begin();

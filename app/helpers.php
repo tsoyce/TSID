@@ -567,11 +567,28 @@ function avatar_gradient(string $sub): string
     return "linear-gradient(135deg, hsl($hue1 45% 32%), hsl($hue2 50% 26%))";
 }
 
+/**
+ * Метка версии файла для адреса картинки (v5.28): время изменения, коротко.
+ *
+ * Картинки отдаются с кэшем на сутки, а их адреса не менялись при замене
+ * файла: аватар всегда лежит в `{sub}/512.webp`, логотип портала — в
+ * `brand-{id}.webp`. Метка из пути была одной и той же, и браузер, приложение
+ * на домашнем экране и порталы, копирующие аватар по адресу из `picture`,
+ * держали старую картинку. Метка из времени файла меняется ровно тогда, когда
+ * меняется сам файл, — один механизм для всех картинок.
+ */
+function file_stamp(string $path): string
+{
+    $t = is_file($path) ? filemtime($path) : false;
+    return $t !== false ? base_convert((string)$t, 10, 36) : '0';
+}
+
 /** Абсолютный URL аватара (или null → рисуем инициалы). */
 function avatar_url(array $u, int $size = 128): ?string
 {
     if (empty($u['avatar_path'])) return null;
-    return base_url('/avatar/' . $u['public_id'] . '/' . $size . '.webp?v=' . substr(md5($u['avatar_path']), 0, 6));
+    return base_url('/avatar/' . $u['public_id'] . '/' . $size . '.webp?v='
+        . file_stamp(SSO_ROOT . '/storage/avatars/' . $u['avatar_path']));
 }
 
 /**
@@ -865,7 +882,7 @@ function pwa_short_name(string $name): string
 function pwa_head(): string
 {
     return '<link rel="manifest" href="/manifest.webmanifest">'
-        . '<link rel="apple-touch-icon" href="/pwa/icon-192.png">'
+        . '<link rel="apple-touch-icon" href="/pwa/icon-192.png?v=' . esc(\App\Controllers\PwaController::iconVersion()) . '">'
         . '<meta name="mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
@@ -893,6 +910,17 @@ function branding_footer(): string
     $custom = trim((string)setting('branding.footer', ''));
     return $custom !== '' ? $custom
         : App\Core\Setting::appName() . ' · ' . t('common.footer_tagline');
+}
+
+/**
+ * Логотип портала из его манифеста — наша копия, с меткой версии (v5.28).
+ * Один адрес на все места: знак в списках, в кабинете и на экране входа.
+ */
+function portal_logo_url(array $client): ?string
+{
+    $logo = (string)($client['brand_logo'] ?? '');
+    if ($logo === '' || !is_file($path = SSO_ROOT . '/storage/avatars/' . $logo)) return null;
+    return base_url('/brand/' . (int)($client['id'] ?? 0) . '.webp?v=' . file_stamp($path));
 }
 
 /** Иконка портала: загруженная картинка или буква на градиенте от слага. */
@@ -927,9 +955,8 @@ function client_icon_html(array $client, int $size = 24): string
        стоит на экране входа. Владелец: «не поймёшь, подтягиваются логотипы
        или нет» — в списке порталов была буква, а на входе логотип. Логотип
        бывает не квадратным, поэтому contain на подложке, а не cover. */
-    $logo = (string)($client['brand_logo'] ?? '');
-    if ($logo !== '' && is_file(SSO_ROOT . '/storage/avatars/' . $logo)) {
-        return '<img src="' . esc(base_url('/brand/' . (int)$client['id'] . '.webp')) . '" alt="" style="' . $style
+    if (($logo = portal_logo_url($client)) !== null) {
+        return '<img src="' . esc($logo) . '" alt="" style="' . $style
             . ';object-fit:contain;background:var(--surface-2)" loading="lazy">';
     }
     /* Буква — картинка, а не текст (v4.47). У варианта со снимком стоит
@@ -1577,10 +1604,10 @@ function auth_portal_head(array $client, string $lead): string
  */
 function portal_connector(array $client, bool $done = false): string
 {
-    $bridge = \App\Core\Bridge::brandingOf($client);
-    $logo = $bridge && $bridge['logo']
-        ? '<img class="bridge-logo" src="' . esc($bridge['logo']) . '" alt="" width="34" height="34">'
-        : client_icon_html($client, 34);
+    /* v5.28: знак — тот же, что в списках и в кабинете. Раньше вход брал
+       логотип из манифеста раньше иконки, загруженной админом, а списки —
+       наоборот: один портал выглядел двумя разными. */
+    $logo = client_icon_html($client, 34);
     $dot = $done
         ? '<span class="connector-dot is-done">' . icon('check', 13) . '</span>'
         : '<span class="connector-dot"></span>';

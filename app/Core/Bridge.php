@@ -171,8 +171,7 @@ final class Bridge
         return [
             'name' => (string)$client['name'],
             /* Отдаём наш собственный адрес файла, а не то, что прислал портал */
-            'logo' => $logo !== '' && is_file(SSO_ROOT . '/storage/avatars/' . $logo)
-                ? base_url('/brand/' . (int)$client['id'] . '.webp') : null,
+            'logo' => portal_logo_url($client),
             /* Ещё раз проверяем формат цвета на выводе: колонка могла быть
                заполнена из бэкапа, миграции или чужой рукой в базе. */
             'accent' => preg_match('~^#[0-9A-Fa-f]{6}$~', $accent) ? $accent : null,

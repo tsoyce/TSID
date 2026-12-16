@@ -1052,7 +1052,6 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
    style: так видно, что переменная существует и чем она становится, если
    портал цвета не прислал. */
 :root { --bridge: var(--ink); }
-.bridge-logo { flex: none; width: 32px; height: 32px; object-fit: contain; border-radius: var(--radius-s); }
 /* .bridge-text удалён в v4.4.6: подпись мостика теперь .connector-caption. */
 
 .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: var(--fs-12); margin: 16px 0; }
