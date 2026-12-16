@@ -43,18 +43,19 @@
 </div>
 <?php endif; ?>
 
+<?php /* v5.32: на телефоне — карточками, как аудит. */ ?>
 <div class="table-wrap">
-<table class="table">
+<table class="table table-cards">
   <thead><tr><th><?= esc(t('Кому')) ?></th><th><?= esc(t('Тема')) ?></th><th><?= esc(t('Статус')) ?></th><th><?= esc(t('Попыток')) ?></th><th><?= esc(t('Создано')) ?></th><th><?= esc(t('Ошибка')) ?></th><th></th></tr></thead>
   <tbody>
   <?php foreach ($rows as $m): ?>
   <tr>
-    <td class="cell-main"><?= esc($m['to_email']) ?></td>
-    <td><a href="/admin/logs/mail?view=<?= (int)$m['id'] ?><?= $status ? '&status=' . esc($status) : '' ?>"><?= esc($m['subject']) ?></a></td>
-    <td><?= mail_status_badge((string)$m['status']) ?></td>
-    <td class="hint"><?= (int)$m['attempts'] ?></td>
-    <td class="hint nowrap"><?= esc(fmt_dt($m['created_at'], 'd.m H:i')) ?></td>
-    <td class="hint cell-clip"><?= esc($m['last_error'] ?? '') ?></td>
+    <td class="cell-primary"><span class="cell-main"><?= esc($m['to_email']) ?></span></td>
+    <td data-label="<?= esc(t('Тема')) ?>"><a href="/admin/logs/mail?view=<?= (int)$m['id'] ?><?= $status ? '&status=' . esc($status) : '' ?>"><?= esc($m['subject']) ?></a></td>
+    <td data-label="<?= esc(t('Статус')) ?>"><?= mail_status_badge((string)$m['status']) ?></td>
+    <td data-label="<?= esc(t('Попыток')) ?>" class="hint"><?= (int)$m['attempts'] ?></td>
+    <td data-label="<?= esc(t('Создано')) ?>" class="hint nowrap"><?= esc(fmt_dt($m['created_at'], 'd.m H:i')) ?></td>
+    <td data-label="<?= esc(t('Ошибка')) ?>" class="hint cell-clip"><?= esc($m['last_error'] ?? '') ?></td>
     <td>
       <?php if ($m['status'] !== 'sent'): ?>
       <form method="post" action="/admin/logs/mail/<?= (int)$m['id'] ?>/retry">
