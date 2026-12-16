@@ -1390,6 +1390,13 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => 'галочка у имени снова сидит ниже строки (v5.26.1)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }',
+        'to'    => '.pass-trigger .tile-title .verified-badge .icon { vertical-align: -.15em; }',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => '«Последние входы» снова стоят одни под тремя карточками (v5.19)',
         'file'  => 'templates/profile/index.php',
         'from'  => "  <!-- Последние входы -->\n  <div class=\"bento-card col-6\">",

@@ -135,6 +135,9 @@ ok(str_contains($profile, "avatar_html(\$user, 64)") && in_array(64, AVATAR_SIZE
     'карточка «кто вы» — аватар 64, и такой размер есть в списке и в стилях');
 ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'bento-card col-6') === 2 && substr_count($profile, 'bento-card col-4') === 1,
     'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
+ok(str_contains($idcss, '.pass-trigger .tile-title .verified-badge { vertical-align: 0; }')
+    && str_contains($idcss, '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }'),
+    'галочка у имени в кабинете — по середине прописных, от шрифта имени (v5.26.1)');
 ok(str_contains($idcss, '.pass-trigger .tile-end .hint { display: none; }'), 'на телефоне имя не уступает место подписи «Удостоверение»');
 ok(str_contains($profile, "aria-label=\"<?= esc(t('Редактировать')) ?>\" title=\"<?= esc(t('Редактировать')) ?>\"><?= icon('edit', 18) ?></a>")
     && str_contains($profile, "<?= icon('qr', 18) ?></a>") && str_contains($src('public/assets/icons.svg'), 'id="i-qr"'),
