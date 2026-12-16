@@ -218,7 +218,7 @@ try {
     $rowsBefore = $resumeRows();
     [, , $toLogin] = http('GET', authorizeUrl($p['client_id'], $cb), [], [], $dblJar);
     $loginUrl = $abs((string)$toLogin);
-    /* v5.25: гость на /authorize базу не трогает. Краулер Meta ходил по этой
+    /* v5.27: гость на /authorize базу не трогает. Краулер Meta ходил по этой
        петле и оставлял строку на каждый хит — 6 000 в сутки. */
     ok(str_contains($loginUrl, 'rt=') && $resumeRows() === $rowsBefore,
        'гостевой /authorize выдаёт ключ возврата, не записав ничего в базу', "строк было $rowsBefore, стало " . $resumeRows());
@@ -250,7 +250,7 @@ try {
     };
     $keyAlive = $keyOnly();
     ok(str_contains($keyAlive, '/authorize'), 'без сессии, одним ключом — на портал (контроль)', $keyAlive);
-    /* v5.25: ключ подписан и несёт срок в себе — тот же запрос, срок минуту
+    /* v5.27: ключ подписан и несёт срок в себе — тот же запрос, срок минуту
        назад. Контроль выше шёл тем же запросом, значит «нет» — это срок. */
     $liveQ = (array)App\Core\Resume::peek($loginForm['rt']);
     $freshForm = $loginForm;

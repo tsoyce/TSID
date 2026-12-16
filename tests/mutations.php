@@ -263,7 +263,7 @@ $mutations = [
         'check' => 'tests/portal_connect.php',
     ],
     [
-        /* v5.25: строка в базе на каждый гостевой /authorize — 6 000 в сутки
+        /* v5.27: строка в базе на каждый гостевой /authorize — 6 000 в сутки
            от краулера Meta. Ключ возврата подписан и в базе не нужен. */
         'why'   => 'гостевой /authorize снова пишет ключ возврата в базу',
         'file'  => 'app/Core/Resume.php',
@@ -303,7 +303,7 @@ $mutations = [
     ],
     [
         /* Уберём проверку срока — и ссылка из письма (сброс пароля, вход)
-           работает хоть через месяц. До 5.25 это ловил ключ возврата; он
+           работает хоть через месяц. До 5.27 это ловил ключ возврата; он
            ушёл из базы, срок ссылок проверяет small_bounds. */
         'why'   => 'одноразовая ссылка живёт вечно — срок не проверяется',
         'file'  => 'app/Models/OneTimeToken.php',
@@ -1448,6 +1448,34 @@ $mutations = [
         'file'  => 'app/Core/Image.php',
         'from'  => "            \$bad = str_starts_with(\$name, 'on')\n                || ",
         'to'    => "            \$bad = ",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'скрипт группы снова принимает PHP-тег (v5.25)',
+        'file'  => 'app/Controllers/Admin/SettingsController.php',
+        'from'  => "|| str_contains(\$body, \"\\0\") || stripos(\$body, '<?php') !== false) {",
+        'to'    => "|| str_contains(\$body, \"\\0\")) {",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'адрес настройки группы снова принимается без https (v5.26)',
+        'file'  => 'app/Controllers/Admin/SettingsController.php',
+        'from'  => "preg_match('~^https://[^\\s\"\\'<>]+\$~', \$config)",
+        'to'    => "preg_match('~^https?://[^\\s\"\\'<>]+\$~', \$config)",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'адрес настройки группы не открыт в connect-src (v5.26)',
+        'file'  => 'public/index.php',
+        'from'  => "        \$connectSrc .= ' ' . \\App\\Core\\Csp::origin(\$groupConfig);",
+        'to'    => "        // connect-src не трогаем",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'слоты группы снова видны без загруженного скрипта (v5.25)',
+        'file'  => 'app/helpers.php',
+        'from'  => "    if (branding_group_src() === null) return '';\n    return '<span data-group-slot=",
+        'to'    => "    return '<span data-group-slot=",
         'check' => 'tests/images.php',
     ],
     [

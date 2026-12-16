@@ -66,6 +66,11 @@ try {
            он загрузился бы и молча не заработал. */
         $connectSrc .= ' ' . $host;
     }
+    /* Скрипт группы читает общий список проектов (v5.26) — открываем ровно
+       origin адреса из «Брендинга» и только для чтения (connect-src). */
+    if (Config::installed() && ($groupConfig = branding_group_config()) !== '') {
+        $connectSrc .= ' ' . \App\Core\Csp::origin($groupConfig);
+    }
 } catch (\App\Core\DbUnavailable) {
     // молчим: разбор ниже
 }

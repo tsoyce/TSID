@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Audit;
+use App\Core\Csp;
 use App\Core\Flash;
 use App\Core\Keys;
 use App\Core\Mailer;
@@ -251,6 +252,7 @@ final class SettingsController extends AdminBase
             /* favicon растром — всегда png: webp-иконку понимают не все браузеры. */
             'favicon' => ['Favicon', 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::square($i, 192), false],
         ];
+        $this->handleGroupScript($dir);
         foreach ($parts as $key => [$label, $max, $fit, $webp]) {
             if (!empty($_POST[$key . '_delete'])) {
                 \App\Core\Image::remove($dir . '/' . $key);
@@ -266,6 +268,49 @@ final class SettingsController extends AdminBase
                 Flash::error(t($label) . ': ' . t($r['error']) . '.');
             }
         }
+    }
+
+    /**
+     * Скрипт группы проектов (v5.25): один .js до 256 КБ и метка «где мы»
+     * для него. Принимается только текст без нулевых байтов и без PHP-тега:
+     * файл отдаётся как есть, а в каталог с картинками не должно попасть то,
+     * что сервер мог бы однажды исполнить.
+     */
+    private function handleGroupScript(string $dir): void
+    {
+        $here = trim((string)($_POST['group_here'] ?? ''));
+        if (preg_match('~^[a-z0-9-]{0,40}$~', $here) === 1) {
+            $here === '' ? Setting::delete('branding.group_here') : Setting::set('branding.group_here', $here);
+        }
+        /* v5.26: адрес общей настройки группы — только https, без пробелов и кавычек:
+           его origin уходит в заголовок CSP. */
+        $config = trim((string)($_POST['group_config'] ?? ''));
+        if ($config === '') {
+            Setting::delete('branding.group_config');
+        } elseif (strlen($config) <= 255 && preg_match('~^https://[^\s"\'<>]+$~', $config) === 1
+            && Csp::origin($config) !== null) {
+            Setting::set('branding.group_config', $config);
+        } else {
+            Flash::error(t('Адрес настройки группы: нужен адрес https://.'));
+        }
+        if (!empty($_POST['group_delete'])) {
+            @unlink($dir . '/group.js');
+            Setting::delete('branding.group_v');
+            return;
+        }
+        $f = $_FILES['group'] ?? null;
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return;
+        $body = ($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file((string)$f['tmp_name'])
+            ? (string)file_get_contents((string)$f['tmp_name']) : '';
+        $name = strtolower((string)($f['name'] ?? ''));
+        if ($body === '' || strlen($body) > 256 * 1024 || !str_ends_with($name, '.js')
+            || str_contains($body, "\0") || stripos($body, '<?php') !== false) {
+            Flash::error(t('Скрипт группы: нужен файл .js до 256 КБ.'));
+            return;
+        }
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        file_put_contents($dir . '/group.js', $body);
+        Setting::set('branding.group_v', (string)time());
     }
 
     /** AJAX «отправить тест» из вкладки SMTP. */

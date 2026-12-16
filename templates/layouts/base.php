@@ -192,6 +192,7 @@ $navHome = $user ? ($isAdminArea ? '/admin' : '/profile') : '/login';
       </div>
     </div>
     <?php endif; ?>
+    <?= branding_group_slot('icon', strtok(user_name($user), ' ') ?: '') ?>
     <span class="isle-sep" aria-hidden="true"></span>
     <div class="menu">
       <?php /* Внутри только аватар с пустым alt — без aria-label скринридер
@@ -244,6 +245,7 @@ $navHome = $user ? ($isAdminArea ? '/admin' : '/profile') : '/login';
   <?php /* Копирайт ведёт на «О сервисе»: версия и история релизов там,
            а не в интерфейсе, где они мешали бы каждый день. */ ?>
   <a class="footer-about" href="/about"><?= esc(branding_footer()) ?></a>
+  <?= branding_group_slot('created') ?>
   <?php /* Документы — одной ссылкой на «О сервисе», где они и лежат списком.
            Разворачивать их в подвале значило занимать строку под то, что
            открывают раз в жизни. Ссылка остаётся: до политики должно быть
@@ -283,6 +285,7 @@ $navHome = $user ? ($isAdminArea ? '/admin' : '/profile') : '/login';
 </div>
 
 <script src="<?= esc(asset('assets/js/app.js')) ?>" defer></script>
+<?= branding_group_script() ?>
 <?php if ($user): ?><script src="<?= esc(asset('assets/js/palette.js')) ?>" defer></script><?php endif; ?>
 </body>
 </html>

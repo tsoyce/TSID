@@ -253,7 +253,7 @@ http('GET', SSO . '/authorize?client_id=cli_nope&state=S3CRET-STATE&code_challen
 http('GET', SSO . '/assets/css/nope-probe.css');
 http('GET', SSO . '/nope-probe-page');
 http('GET', SSO . '/admin/users');
-/* v5.25: гость-краулер не пишется, гость с браузером — пишется (контроль). */
+/* v5.27: гость-краулер не пишется, гость с браузером — пишется (контроль). */
 $guestJar = __DIR__ . '/tmp/guard-guest.txt';
 @unlink($guestJar);
 http('GET', SSO . '/nope-crawl', [], ['User-Agent: meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)'], $guestJar);

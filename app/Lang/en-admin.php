@@ -521,6 +521,16 @@ return [
     '(квадрат, до 2 МБ — покажется на экране входа)'
         => '(square, up to 2 MB — shown on the sign-in screen)',
     'Убрать favicon (вернётся дефолтный)' => 'Remove the favicon (back to the default)',
+    'Скрипт группы проектов' => 'Project group script',
+    '(.js, до 256 КБ)' => '(.js, up to 256 KB)',
+    'Убрать скрипт группы' => 'Remove the group script',
+    'Общая кнопка «все проекты» и подпись в подвале для нескольких сайтов одного владельца' => 'A shared “all projects” button and footer credit for several sites of one owner',
+    'Метка этого сайта в группе' => 'This site’s label in the group',
+    'Адрес настройки группы' => 'Group settings URL',
+    'Необязательно. Откуда скрипт берёт общий список проектов; только https' => 'Optional. Where the script reads the shared list of projects; https only',
+    'Адрес настройки группы: нужен адрес https://.' => 'Group settings URL: an https:// address is required.',
+    'Латиница, цифры и дефис; скрипт отметит этот сайт как текущий' => 'Latin letters, digits and hyphens; the script marks this site as current',
+    'Скрипт группы: нужен файл .js до 256 КБ.' => 'Group script: a .js file up to 256 KB is required.',
     'Текст в подвале' => 'Footer text',
     'Цвет пишется в CSS-переменную --ink — весь интерфейс перекрашивается одной строкой (§10.3).'
         => 'The colour goes into the --ink CSS variable — the whole interface is recoloured by one line (§10.3).',
