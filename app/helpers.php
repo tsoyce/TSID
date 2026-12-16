@@ -782,13 +782,27 @@ function branding_group_src(): ?string
     return base_url('/branding/group.js?v=' . $v);
 }
 
+/**
+ * Адрес общей настройки группы (v5.26): список проектов владелец правит на
+ * одном сайте, а скрипт группы читает его оттуда. Только https и только при
+ * загруженном скрипте — иначе политика не открывает ни одного адреса.
+ */
+function branding_group_config(): string
+{
+    if (branding_group_src() === null) return '';
+    $url = (string)setting('branding.group_config', '');
+    return \App\Core\Csp::origin($url) !== null && str_starts_with($url, 'https://') ? $url : '';
+}
+
 /** Тег скрипта группы — пусто, если скрипт не загружен. */
 function branding_group_script(): string
 {
     $src = branding_group_src();
     if ($src === null) return '';
     $here = (string)setting('branding.group_here', '');
-    return '<script src="' . esc($src) . '"' . ($here !== '' ? ' data-here="' . esc($here) . '"' : '') . ' defer></script>';
+    $config = branding_group_config();
+    return '<script src="' . esc($src) . '"' . ($here !== '' ? ' data-here="' . esc($here) . '"' : '')
+        . ($config !== '' ? ' data-config="' . esc($config) . '"' : '') . ' defer></script>';
 }
 
 /** Пустой слот, в который скрипт группы положит кнопку или подпись. */

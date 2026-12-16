@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Audit;
+use App\Core\Csp;
 use App\Core\Flash;
 use App\Core\Keys;
 use App\Core\Mailer;
@@ -280,6 +281,17 @@ final class SettingsController extends AdminBase
         $here = trim((string)($_POST['group_here'] ?? ''));
         if (preg_match('~^[a-z0-9-]{0,40}$~', $here) === 1) {
             $here === '' ? Setting::delete('branding.group_here') : Setting::set('branding.group_here', $here);
+        }
+        /* v5.26: адрес общей настройки группы — только https, без пробелов и кавычек:
+           его origin уходит в заголовок CSP. */
+        $config = trim((string)($_POST['group_config'] ?? ''));
+        if ($config === '') {
+            Setting::delete('branding.group_config');
+        } elseif (strlen($config) <= 255 && preg_match('~^https://[^\s"\'<>]+$~', $config) === 1
+            && Csp::origin($config) !== null) {
+            Setting::set('branding.group_config', $config);
+        } else {
+            Flash::error(t('Адрес настройки группы: нужен адрес https://.'));
         }
         if (!empty($_POST['group_delete'])) {
             @unlink($dir . '/group.js');

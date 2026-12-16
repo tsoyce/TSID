@@ -1425,6 +1425,20 @@ $mutations = [
         'check' => 'tests/images.php',
     ],
     [
+        'why'   => 'адрес настройки группы снова принимается без https (v5.26)',
+        'file'  => 'app/Controllers/Admin/SettingsController.php',
+        'from'  => "preg_match('~^https://[^\\s\"\\'<>]+\$~', \$config)",
+        'to'    => "preg_match('~^https?://[^\\s\"\\'<>]+\$~', \$config)",
+        'check' => 'tests/images.php',
+    ],
+    [
+        'why'   => 'адрес настройки группы не открыт в connect-src (v5.26)',
+        'file'  => 'public/index.php',
+        'from'  => "        \$connectSrc .= ' ' . \\App\\Core\\Csp::origin(\$groupConfig);",
+        'to'    => "        // connect-src не трогаем",
+        'check' => 'tests/images.php',
+    ],
+    [
         'why'   => 'слоты группы снова видны без загруженного скрипта (v5.25)',
         'file'  => 'app/helpers.php',
         'from'  => "    if (branding_group_src() === null) return '';\n    return '<span data-group-slot=",

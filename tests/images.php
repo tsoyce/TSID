@@ -119,6 +119,18 @@ try {
         'слоты в шапке и подвале');
     [, $login] = http('GET', SSO . '/login', [], [], sys_get_temp_dir() . '/images-anon.txt');
     ok(str_contains($login, 'data-group-slot="created"'), 'и в подвале экрана входа');
+
+    /* v5.26: адрес общей настройки группы — в data-config и в connect-src, только https */
+    [, , , , $hdr] = http('GET', SSO . '/profile');
+    ok(stripos($hdr, 'group.example') === false, 'без адреса настройки политика не открыта');
+    upload(SSO . '/admin/settings/save', $form + ['group_config' => 'https://group.example/group/config.json'], []);
+    Setting::flush();
+    [, $prof, , , $hdr] = http('GET', SSO . '/profile');
+    ok(str_contains($prof, 'data-config="https://group.example/group/config.json"'), 'адрес настройки — у скрипта группы');
+    ok(preg_match('~connect-src[^;]*https://group\.example~i', $hdr) === 1, 'и открыт в connect-src', substr($hdr, 0, 300));
+    upload(SSO . '/admin/settings/save', $form + ['group_config' => 'http://group.example/x'], []);
+    Setting::flush();
+    ok(Setting::get('branding.group_config') === 'https://group.example/group/config.json', 'адрес без https не принят');
     [$st, $body, , $ctype, $hdr] = http('GET', SSO . '/branding/group.js');
     ok($st === 200 && str_contains($ctype, 'javascript') && str_contains($body, 'dataset.g')
         && stripos($hdr, 'nosniff') !== false, 'отдаётся как javascript с nosniff', "st=$st $ctype");
@@ -136,6 +148,7 @@ try {
     @unlink($brand . '/group.js');
     Setting::delete('branding.group_v');
     Setting::delete('branding.group_here');
+    Setting::delete('branding.group_config');
     @unlink(sys_get_temp_dir() . '/images-anon.txt');
     foreach ((array)glob($aside . '/*') as $f) rename($f, $brand . '/' . basename($f));
     if ($logoWas === null) Setting::delete('branding.logo_v'); else Setting::set('branding.logo_v', (string)$logoWas);
