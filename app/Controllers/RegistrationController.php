@@ -109,7 +109,7 @@ final class RegistrationController
             self::render('email', ['old' => ['email' => $email],
                 'errors' => ['form' => t('Ваш браузер устарел (:b) — с него зарегистрироваться не получится. Обновите браузер или откройте эту страницу в другом.', ['b' => $outdated])]]);
         }
-        /* v5.28: сторож сервера банит адрес, а владелец выбрал мягкий отказ. */
+        /* v5.28: страж сервера банит адрес, а владелец выбрал мягкий отказ. */
         if (\App\Core\Aegis::refuses()) {
             Audit::log('register.guard', ['actor' => null]);
             self::render('email', ['old' => ['email' => $email],

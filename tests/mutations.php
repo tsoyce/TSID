@@ -4172,21 +4172,21 @@ $mutations = [
         'check' => 'tests/ladder.php',
     ],
     [
-        'why'   => 'молчание сторожа сервера снова запирает вход (v5.28, fail-open)',
+        'why'   => 'молчание стража сервера снова запирает вход (v5.28, fail-open)',
         'file'  => 'app/Core/Aegis.php',
         'from'  => "\$advice = is_array(\$r) ? (string)(\$r['advice'] ?? 'allow') : 'allow';",
         'to'    => "\$advice = is_array(\$r) ? (string)(\$r['advice'] ?? 'allow') : 'deny';",
         'check' => 'tests/aegis_bridge.php',
     ],
     [
-        'why'   => 'логин снова уходит сторожу открытым текстом (v5.28)',
+        'why'   => 'логин снова уходит стражу открытым текстом (v5.28)',
         'file'  => 'app/Core/Aegis.php',
         'from'  => "if (\$hash !== '') \$body['user_hash'] = \$hash;",
         'to'    => "if (\$hash !== '') \$body['user_hash'] = \$login;",
         'check' => 'tests/aegis_bridge.php',
     ],
     [
-        'why'   => 'вход снова ждёт сторожа дольше 150 мс (v5.28)',
+        'why'   => 'вход снова ждёт стража дольше 150 мс (v5.28)',
         'file'  => 'app/Core/Aegis.php',
         'from'  => "public const CHECK_TIMEOUT_MS = 150;",
         'to'    => "public const CHECK_TIMEOUT_MS = 3000;",
@@ -4200,7 +4200,7 @@ $mutations = [
         'check' => 'tests/aegis_bridge.php',
     ],
     [
-        'why'   => '«бан» сторожа снова не даёт мягкого отказа (v5.28)',
+        'why'   => '«бан» стража снова не даёт мягкого отказа (v5.28)',
         'file'  => 'app/Controllers/AuthController.php',
         'from'  => "        if (\\App\\Core\\Aegis::refuses()) {\n            Audit::log('login.guard'",
         'to'    => "        if (false) {\n            Audit::log('login.guard'",

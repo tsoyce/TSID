@@ -112,7 +112,7 @@ final class AuthController
                 'captcha' => \App\Core\Captcha::requiredForLogin(),
             ], 'layouts/auth');
         };
-        /* v5.28: сторож сервера банит адрес, а владелец выбрал мягкий отказ.
+        /* v5.28: страж сервера банит адрес, а владелец выбрал мягкий отказ.
            Причину не называем — как и с закрытым адресом. */
         if (\App\Core\Aegis::refuses()) {
             Audit::log('login.guard', ['actor' => null]);
