@@ -310,6 +310,20 @@ html[data-frame-origin] { overflow-y: auto; }
 .auth-alt-btn .icon { flex: none; width: 20px; height: 20px; }
 /* Значки своих способов — цветом акцента, сервисов — своими цветами. */
 .auth-alt-btn:not(.is-brand) .icon { color: var(--ink-text); }
+/* v5.29: кнопка сервиса — целиком его цветом, белый знак. Владелец: «у
+   телеграмма весь кирпич в цвет тг». Круг знака того же цвета, что и
+   кнопка, и сливается с ней — остаётся белый символ. Свои способы (ключ, QR,
+   письмо) остаются в теме: так сервисы отличаются от своего с одного взгляда. */
+.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }
+.auth-alt-btn.is-brand:hover { background: color-mix(in srgb, var(--brand-bg) 88%, #000); }
+.auth-alt-btn[data-social="telegram"] { --brand-bg: #2AABEE; }
+.auth-alt-btn[data-social="yandex"] { --brand-bg: #FC3F1D; }
+.auth-alt-btn[data-social="vk"] { --brand-bg: #0077FF; }
+.auth-alt-btn[data-social="github"] { --brand-bg: #24292F; border-color: rgba(255, 255, 255, .14); }
+/* Символ в знаке — половина круга: на цветной кнопке его увеличиваем, чтобы
+   белый символ был того же роста, что значки своих способов рядом. */
+.auth-alt-btn.is-brand .icon { width: 32px; height: 32px; }
+.auth-alt-btn[data-social="github"] .icon { width: 22px; height: 22px; }
 .auth-alt-panel[hidden] { display: none; }
 
 /* ---- Табы входа -----------------------------------------------------------

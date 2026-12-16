@@ -1467,6 +1467,13 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => 'кнопка сервиса снова в теме, цветной только кружок (v5.29)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }',
+        'to'    => '.auth-alt-btn.is-brand { }',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => '«Последние входы» снова стоят одни под тремя карточками (v5.19)',
         'file'  => 'templates/profile/index.php',
         'from'  => "  <!-- Последние входы -->\n  <div class=\"bento-card col-6\">",

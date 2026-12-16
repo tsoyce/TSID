@@ -214,6 +214,12 @@ ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contain
 ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
     '«прислать ещё раз» и «другой адрес» — значками в ряд');
 
+echo "\n── Кнопки сервисов цветом сервиса (v5.29) ──\n";
+ok(str_contains($idcss, '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }')
+    && str_contains($idcss, '.auth-alt-btn[data-social="telegram"] { --brand-bg: #2AABEE; }')
+    && str_contains($idcss, '.auth-alt-btn[data-social="yandex"] { --brand-bg: #FC3F1D; }'),
+    'кнопка Telegram и Яндекса — целиком цветом сервиса, белый знак');
+
 echo "\n── Движение (v5.27) ──\n";
 $js = $src('public/assets/js/app.js');
 ok(str_contains($app, ".bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }")
