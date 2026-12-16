@@ -310,7 +310,7 @@ html[data-frame-origin] { overflow-y: auto; }
 .auth-alt-btn .icon { flex: none; width: 20px; height: 20px; }
 /* Значки своих способов — цветом акцента, сервисов — своими цветами. */
 .auth-alt-btn:not(.is-brand) .icon { color: var(--ink-text); }
-/* v5.29: кнопка сервиса — целиком его цветом, белый знак. Владелец: «у
+/* v5.31: кнопка сервиса — целиком его цветом, белый знак. Владелец: «у
    телеграмма весь кирпич в цвет тг». Круг знака того же цвета, что и
    кнопка, и сливается с ней — остаётся белый символ. Свои способы (ключ, QR,
    письмо) остаются в теме: так сервисы отличаются от своего с одного взгляда. */
@@ -501,7 +501,7 @@ html[data-frame-origin] { overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) { .pass-trigger:hover { transform: none; } }
 .pass-trigger .tile-title { font-size: var(--fs-22); font-weight: var(--fw-heading, 600); letter-spacing: -.01em; line-height: 1.3; }
 .pass-trigger .tile-sub { margin-top: 4px; }
-/* v5.26.1: галочка сидела на 4–6 px ниже середины имени — у неё два сдвига
+/* v5.28.1: галочка сидела на 4–6 px ниже середины имени — у неё два сдвига
    вниз (.verified-badge -2px и .icon -.15em) при росте 15 px против букв
    22 px. Здесь она меряется от шрифта имени, и центр приходится на середину
    прописных: (.8em / 2) - .05em ≈ .35em над базовой линией. */

@@ -263,15 +263,33 @@ $mutations = [
         'check' => 'tests/portal_connect.php',
     ],
     [
-        /* Первое нажатие «Войти» гасило ключ возврата — второе уводило в
-           личный кабинет. Живой случай 10.09. */
-        'why'   => 'вход снова гасит ключ возврата — повторное нажатие уводит в кабинет',
-        'file'  => 'app/Core/LoginFlow.php',
-        'from'  => '            unset($req[\'prompt\'], $req[\'max_age\']);
-',
-        'to'    => '            unset($req[\'prompt\'], $req[\'max_age\']);
-            \\App\\Models\\OneTimeToken::consume(Resume::fromRequest(), Resume::TYPE);
-',
+        /* v5.27: строка в базе на каждый гостевой /authorize — 6 000 в сутки
+           от краулера Meta. Ключ возврата подписан и в базе не нужен. */
+        'why'   => 'гостевой /authorize снова пишет ключ возврата в базу',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "        if (\$q === null) return '';\n",
+        'to'    => "        if (\$q === null) return '';\n        OneTimeToken::issue(null, self::TYPE, ['q' => \$q]);\n",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'robots.txt снова пускает краулеров на вход и регистрацию',
+        'file'  => 'public/robots.txt',
+        'from'  => "Disallow: /\n",
+        'to'    => "Disallow:\n",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'ключ возврата снова живёт вечно',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "|| \$data['e'] <= time()) return null;",
+        'to'    => ") return null;",
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'ключ возврата принимается с чужой подписью',
+        'file'  => 'app/Core/Resume.php',
+        'from'  => "            if (!hash_equals(Crypto::b64url(Crypto::mac(self::TYPE, \$body)), \$sig)) return null;\n",
+        'to'    => "",
         'check' => 'tests/portal_connect.php',
     ],
     [
@@ -284,14 +302,15 @@ $mutations = [
         'check' => 'tests/portal_connect.php',
     ],
     [
-        /* Ключ возврата больше не одноразовый (v4.60) — держит его только срок.
-           Уберём проверку срока, и ключ вернёт на портал хоть через сутки. */
-        'why'   => 'ключ возврата живёт вечно — срок не проверяется',
+        /* Уберём проверку срока — и ссылка из письма (сброс пароля, вход)
+           работает хоть через месяц. До 5.27 это ловил ключ возврата; он
+           ушёл из базы, срок ссылок проверяет small_bounds. */
+        'why'   => 'одноразовая ссылка живёт вечно — срок не проверяется',
         'file'  => 'app/Models/OneTimeToken.php',
         'from'  => '        if (strtotime($row[\'expires_at\'] . \' UTC\') <= time()) return null;
 ',
         'to'    => '',
-        'check' => 'tests/portal_connect.php',
+        'check' => 'tests/small_bounds.php',
     ],
     [
         /* С v4.61 «admin» портала — 70. Войди роль портала снова в общий
@@ -850,6 +869,20 @@ $mutations = [
         'check' => 'tests/guard.php',
     ],
     [
+        'why'   => 'краулеры снова забивают журнал активности',
+        'file'  => 'app/Core/ActivityLog.php',
+        'from'  => "            if (\$user === null && BotSignal::crawler((string)request_ua())) return;\n",
+        'to'    => "",
+        'check' => 'tests/guard.php',
+    ],
+    [
+        'why'   => 'телефон CUBOT снова принят за краулера',
+        'file'  => 'app/Core/BotSignal.php',
+        'from'  => "'~(?:bot|crawler|spider)(?:[/ ;)+,]|\$)|externalagent",
+        'to'    => "'~(?:bot|crawler|spider)|externalagent",
+        'check' => 'tests/guard.php',
+    ],
+    [
         'why'   => 'статика снова забивает журнал активности',
         'file'  => 'app/Core/ActivityLog.php',
         'from'  => "'~^/(assets|brand|",
@@ -1390,84 +1423,84 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'галочка у имени снова сидит ниже строки (v5.26.1)',
+        'why'   => 'галочка у имени снова сидит ниже строки (v5.28.1)',
         'file'  => 'public/assets/css/identity.css',
         'from'  => '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }',
         'to'    => '.pass-trigger .tile-title .verified-badge .icon { vertical-align: -.15em; }',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'карточки снова возникают разом, без появления (v5.27)',
+        'why'   => 'карточки снова возникают разом, без появления (v5.29)',
         'file'  => 'public/assets/css/app.css',
         'from'  => '.bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }',
         'to'    => '.bento-card, .pass-trigger { }',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'появление держит transform после конца — наведение не сдвигает плитку (v5.27)',
+        'why'   => 'появление держит transform после конца — наведение не сдвигает плитку (v5.29)',
         'file'  => 'public/assets/css/app.css',
         'from'  => '.bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }',
         'to'    => '.bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) both; }',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'плитка списка снова не откликается сдвигом (v5.27)',
+        'why'   => 'плитка списка снова не откликается сдвигом (v5.29)',
         'file'  => 'public/assets/css/app.css',
         'from'  => '.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px); }',
         'to'    => '.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'полоса оценки снова стоит неподвижно (v5.27)',
+        'why'   => 'полоса оценки снова стоит неподвижно (v5.29)',
         'file'  => 'public/assets/css/app.css',
         'from'  => '.score-bar > i { transform-origin: left; animation: bar-fill .8s var(--ease-out) .15s backwards; }',
         'to'    => '.score-bar > i { transform-origin: left; }',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'счётчик снова теряет «%» по дороге (v5.27)',
+        'why'   => 'счётчик снова теряет «%» по дороге (v5.29)',
         'file'  => 'public/assets/js/app.js',
         'from'  => "return m[1] + String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, sep) + m[3]; };",
         'to'    => "return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, sep); };",
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'плитка «кто вы» снова сплошная среди стеклянных карточек (v5.27)',
+        'why'   => 'плитка «кто вы» снова сплошная среди стеклянных карточек (v5.29)',
         'file'  => 'app/Core/Bridge.php',
         'from'  => "'glass' => '.bento-card,.auth-card,.pass-trigger{background-color:",
         'to'    => "'glass' => '.bento-card,.auth-card{background-color:",
         'check' => 'tests/look_builder.php',
     ],
     [
-        'why'   => 'аватар снова с меткой из пути: новый файл — старый адрес (v5.28)',
+        'why'   => 'аватар снова с меткой из пути: новый файл — старый адрес (v5.30)',
         'file'  => 'app/helpers.php',
         'from'  => ". file_stamp(SSO_ROOT . '/storage/avatars/' . \$u['avatar_path']));",
         'to'    => ". substr(md5(\$u['avatar_path']), 0, 6));",
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'вход снова берёт логотип из манифеста раньше иконки (v5.28)',
+        'why'   => 'вход снова берёт логотип из манифеста раньше иконки (v5.30)',
         'file'  => 'app/helpers.php',
         'from'  => "    \$logo = client_icon_html(\$client, 34);",
         'to'    => "    \$logo = portal_logo_url(\$client) !== null ? '<img src=\"' . esc(portal_logo_url(\$client)) . '\">' : client_icon_html(\$client, 34);",
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'логотип портала снова без версии (v5.28)',
+        'why'   => 'логотип портала снова без версии (v5.30)',
         'file'  => 'app/helpers.php',
         'from'  => "'.webp?v=' . file_stamp(\$path));",
         'to'    => "'.webp');",
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'иконки приложения снова по постоянному адресу (v5.28)',
+        'why'   => 'иконки приложения снова по постоянному адресу (v5.30)',
         'file'  => 'app/Controllers/PwaController.php',
         'from'  => "        \$v = '?v=' . self::iconVersion();",
         'to'    => "        \$v = '';",
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'кнопка сервиса снова в теме, цветной только кружок (v5.29)',
+        'why'   => 'кнопка сервиса снова в теме, цветной только кружок (v5.31)',
         'file'  => 'public/assets/css/identity.css',
         'from'  => '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }',
         'to'    => '.auth-alt-btn.is-brand { }',
@@ -4137,6 +4170,41 @@ $mutations = [
         'from'  => "        Role::revokeAllIn(\$userId, \\App\\Core\\Scope::client(\$clientDbId));\n",
         'to'    => "",
         'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'молчание сторожа сервера снова запирает вход (v5.28, fail-open)',
+        'file'  => 'app/Core/Aegis.php',
+        'from'  => "\$advice = is_array(\$r) ? (string)(\$r['advice'] ?? 'allow') : 'allow';",
+        'to'    => "\$advice = is_array(\$r) ? (string)(\$r['advice'] ?? 'allow') : 'deny';",
+        'check' => 'tests/aegis_bridge.php',
+    ],
+    [
+        'why'   => 'логин снова уходит сторожу открытым текстом (v5.28)',
+        'file'  => 'app/Core/Aegis.php',
+        'from'  => "if (\$hash !== '') \$body['user_hash'] = \$hash;",
+        'to'    => "if (\$hash !== '') \$body['user_hash'] = \$login;",
+        'check' => 'tests/aegis_bridge.php',
+    ],
+    [
+        'why'   => 'вход снова ждёт сторожа дольше 150 мс (v5.28)',
+        'file'  => 'app/Core/Aegis.php',
+        'from'  => "public const CHECK_TIMEOUT_MS = 150;",
+        'to'    => "public const CHECK_TIMEOUT_MS = 3000;",
+        'check' => 'tests/aegis_bridge.php',
+    ],
+    [
+        'why'   => 'короткий токен снова включает мост (v5.28)',
+        'file'  => 'app/Core/Aegis.php',
+        'from'  => "return strlen(\$token) >= self::TOKEN_MIN && ",
+        'to'    => "return strlen(\$token) >= 8 && ",
+        'check' => 'tests/aegis_bridge.php',
+    ],
+    [
+        'why'   => '«бан» сторожа снова не даёт мягкого отказа (v5.28)',
+        'file'  => 'app/Controllers/AuthController.php',
+        'from'  => "        if (\\App\\Core\\Aegis::refuses()) {\n            Audit::log('login.guard'",
+        'to'    => "        if (false) {\n            Audit::log('login.guard'",
+        'check' => 'tests/aegis_bridge.php',
     ],
 ];
 

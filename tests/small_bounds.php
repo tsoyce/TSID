@@ -242,5 +242,17 @@ try {
     DB::run('DELETE FROM {rate_limits}');
 }
 
+echo "\n── Срок одноразовой ссылки ──\n";
+/* v5.27: срок ссылок держал portal_connect через ключ возврата. Ключ ушёл из
+   базы — проверяем срок самой ссылки: сброс пароля, вход по ссылке и прочие. */
+$tok = \App\Models\OneTimeToken::issue(null, 'password_reset', ['probe' => 1]);
+try {
+    ok(\App\Models\OneTimeToken::peek($tok, 'password_reset') !== null, 'живая ссылка читается (контроль)');
+    DB::run('UPDATE {one_time_tokens} SET expires_at = ? WHERE token_hash = ?', [now_plus(-60), Crypto::hashToken($tok)]);
+    ok(\App\Models\OneTimeToken::peek($tok, 'password_reset') === null, 'истёкшая ссылка не читается');
+} finally {
+    DB::run('DELETE FROM {one_time_tokens} WHERE token_hash = ?', [Crypto::hashToken($tok)]);
+}
+
 echo "\n══ Итог ══\nПройдено: $passed, провалено: $failed\n";
 exit($failed > 0 ? 1 : 0);

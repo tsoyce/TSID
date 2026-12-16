@@ -135,7 +135,7 @@ ok(str_contains($css, '--pattern:repeating-linear-gradient(-45deg,var(--pat)') &
     && str_contains($css, 'background-color:color-mix(in srgb,var(--surface) 72%,transparent)'), 'линии и стекло');
 ok(str_contains($css, '.bento-card,.auth-card,.pass-trigger{background-color:')
     && str_contains($css, 'border-top-color:color-mix(in srgb,var(--line) 40%,rgba(255,255,255,.35))'),
-    'стекло — и у плитки «кто вы» в кабинете, цветом, а не сокращённым свойством; блик кромки сверху (v5.27)');
+    'стекло — и у плитки «кто вы» в кабинете, цветом, а не сокращённым свойством; блик кромки сверху (v5.29)');
 Setting::set('look.theme', (string)json_encode(['accent' => '#A53718']));
 Setting::flush();
 $css = Bridge::themeStyle(null);

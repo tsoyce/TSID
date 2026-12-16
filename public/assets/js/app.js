@@ -2164,7 +2164,7 @@
     document.querySelectorAll('[data-count]').forEach(function (el) {
       if (el._ssoCount) return;
       el._ssoCount = true;
-      /* v5.27: число бывает с хвостом — «75%». Раньше хвост принимался за
+      /* v5.29: число бывает с хвостом — «75%». Раньше хвост принимался за
          разделитель тысяч и пропадал, пока число досчитывало. */
       var text = el.textContent, m = text.trim().match(/^(\D*)([\d\s\u00a0]+)(\D*)$/);
       if (!m) return;

@@ -137,7 +137,7 @@ ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'b
     'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
 ok(str_contains($idcss, '.pass-trigger .tile-title .verified-badge { vertical-align: 0; }')
     && str_contains($idcss, '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }'),
-    'галочка у имени в кабинете — по середине прописных, от шрифта имени (v5.26.1)');
+    'галочка у имени в кабинете — по середине прописных, от шрифта имени (v5.28.1)');
 ok(str_contains($idcss, '.pass-trigger .tile-end .hint { display: none; }'), 'на телефоне имя не уступает место подписи «Удостоверение»');
 ok(str_contains($profile, "aria-label=\"<?= esc(t('Редактировать')) ?>\" title=\"<?= esc(t('Редактировать')) ?>\"><?= icon('edit', 18) ?></a>")
     && str_contains($profile, "<?= icon('qr', 18) ?></a>") && str_contains($src('public/assets/icons.svg'), 'id="i-qr"'),
@@ -156,7 +156,7 @@ ok(str_contains($noLogo, '>П</span>'), 'файла логотипа нет — 
 ok(str_contains($profile, '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'') && str_contains($src('templates/profile/services.php'), '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'')
     && str_contains($src('app/Models/Access.php'), 'c.icon_path, c.brand_logo,'), 'кабинет передаёт логотип в знак портала');
 
-echo "\n── Свежие картинки (v5.28) ──\n";
+echo "\n── Свежие картинки (v5.30) ──\n";
 $sub = '00000000-0000-4000-8000-0000000ui528';
 @mkdir(SSO_ROOT . '/storage/avatars/' . $sub, 0750, true);
 $av = SSO_ROOT . '/storage/avatars/' . $sub . '/512.webp';
@@ -214,13 +214,13 @@ ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contain
 ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
     '«прислать ещё раз» и «другой адрес» — значками в ряд');
 
-echo "\n── Кнопки сервисов цветом сервиса (v5.29) ──\n";
+echo "\n── Кнопки сервисов цветом сервиса (v5.31) ──\n";
 ok(str_contains($idcss, '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }')
     && str_contains($idcss, '.auth-alt-btn[data-social="telegram"] { --brand-bg: #2AABEE; }')
     && str_contains($idcss, '.auth-alt-btn[data-social="yandex"] { --brand-bg: #FC3F1D; }'),
     'кнопка Telegram и Яндекса — целиком цветом сервиса, белый знак');
 
-echo "\n── Движение (v5.27) ──\n";
+echo "\n── Движение (v5.29) ──\n";
 $js = $src('public/assets/js/app.js');
 ok(str_contains($app, ".bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }")
     && str_contains($app, '@keyframes card-rise { from { opacity: 0; transform: translateY(8px); } }')
