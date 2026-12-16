@@ -1128,6 +1128,11 @@ function auth_media_pane(?array $client = null): string
  */
 function captcha_field(string $id = 'captcha', ?string $why = null): string
 {
+    /* v5.28: капчу мог попросить сторож сервера — тогда «после неудачных
+       попыток» неправда: человек мог не ошибиться ни разу. */
+    $why ??= \App\Core\Aegis::wantsCaptcha()
+        ? t('С вашей сети на сервер недавно приходило подозрительное. Проверка — чтобы убедиться, что вы человек.')
+        : null;
     $why = '<div class="captcha-why">' . icon('info', 15, 'icon-muted')
         . '<div>' . esc($why ?? t('Проверка появилась после нескольких неудачных попыток и снимется после успешного входа.'))
         . '</div></div>';

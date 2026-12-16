@@ -115,12 +115,17 @@ final class Captcha
     /** Нужна ли капча прямо сейчас на форме входа. */
     public static function requiredForLogin(): bool
     {
+        /* v5.28: сторож сервера знает адрес по другим дверям (SSH, соседние
+           сайты) — его «подозрительно» включает капчу и при выключенной капче:
+           своя картинка работает без настройки. Мост выключен — вопроса нет. */
+        if (Aegis::wantsCaptcha()) return true;
         if (!self::enabled()) return false;
         return self::failures() >= self::afterAttempts();
     }
 
     public static function requiredForRegister(): bool
     {
+        if (Aegis::wantsCaptcha()) return true;
         return self::enabled() && Setting::get('captcha.on_register') === '1';
     }
 
