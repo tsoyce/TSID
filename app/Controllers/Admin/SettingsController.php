@@ -150,7 +150,7 @@ final class SettingsController extends AdminBase
                     isset(\App\Core\Captcha::PROVIDERS[$capProvider]) ? $capProvider : 'own');
                 Setting::set('captcha.site_key', trim((string)($_POST['captcha_site_key'] ?? '')));
                 Setting::set('captcha.secret', trim((string)($_POST['captcha_secret'] ?? '')));
-                /* v5.27: мост со сторожем сервера. Неверный адрес или короткий
+                /* v5.28: мост со сторожем сервера. Неверный адрес или короткий
                    токен не сохраняем и мост не включаем: включённый, он молча
                    не работал бы — хуже, чем выключенный. Пустое поле токена —
                    «оставить прежний»: в форму он не возвращается. */

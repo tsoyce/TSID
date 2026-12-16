@@ -3861,7 +3861,7 @@ return [
     'Роль на организацию действует во всех её порталах. В списке только роли ниже вашей ступени.' => 'A role on an organization applies to all of its portals. Only roles below your rank are listed.',
     'Суперадмина выдаёт только суперадмин.' => 'Only a superadmin grants superadmin.',
     'Эта роль здесь не действует.' => 'This role does not apply here.',
-    /* v5.27: мост со сторожем сервера */
+    /* v5.28: мост со сторожем сервера */
     'Сейчас войти с этого адреса не получится. Попробуйте позже или из другой сети.' => 'Signing in from this address is not possible right now. Try again later or from another network.',
     'Сейчас зарегистрироваться с этого адреса не получится. Попробуйте позже или из другой сети.' => 'Signing up from this address is not possible right now. Try again later or from another network.',
     'С вашей сети на сервер недавно приходило подозрительное. Проверка — чтобы убедиться, что вы человек.' => 'Suspicious traffic recently reached the server from your network. This check makes sure you are a person.',
