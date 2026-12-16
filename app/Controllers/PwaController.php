@@ -25,12 +25,27 @@ final class PwaController
     /** Версия кэша: меняется вместе с релизом, старые кэши подчищаются сами. */
     private const CACHE_VERSION = SSO_VERSION;
 
+    /**
+     * Версия иконок (v5.30): акцент, исходник, название, релиз. Стоит и в
+     * имени файла кэша на диске, и в адресах иконок. Адреса были постоянными
+     * при кэше на неделю, и приложение на домашнем экране не видело новый
+     * знак: браузер сверяет иконки манифеста по адресу и брал старую копию.
+     */
+    public static function iconVersion(): string
+    {
+        $accent = Palette::normalize(branding_accent() ?: '#1D4ED8');
+        $srcFile = branding_favicon_file();
+        $srcStamp = $srcFile !== null ? (string)filemtime($srcFile) : 'none';
+        return substr(sha1($accent . '|' . $srcStamp . '|' . Setting::appName() . '|' . self::CACHE_VERSION), 0, 12);
+    }
+
     /** GET /manifest.webmanifest */
     public function manifest(): never
     {
         $name = Setting::appName();
         $accent = branding_accent() ?: '#1D4ED8';
         $derived = Palette::derive($accent);
+        $v = '?v=' . self::iconVersion();
 
         header('Content-Type: application/manifest+json; charset=utf-8');
         /* Короткий кэш: сменил владелец акцент — иконка на домашнем экране
@@ -54,14 +69,14 @@ final class PwaController
                 /* v5.20: векторный favicon — ещё и иконкой «любого размера»:
                    там, где PNG собран без Imagick точкой, браузер возьмёт знак. */
                 ($fav = branding_favicon_file()) !== null && str_ends_with($fav, '.svg')
-                    ? [['src' => '/branding/favicon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any']]
+                    ? [['src' => '/branding/favicon.svg?v=' . (string)setting('branding.favicon_v', ''), 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any']]
                     : [], [
-                ['src' => '/pwa/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/pwa/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => '/pwa/icon-192.png' . $v, 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => '/pwa/icon-512.png' . $v, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
                 /* maskable — отдельные файлы: у них поля по 20% с каждой стороны,
                    иначе Android обрежет логотип по краям своей маской. */
-                ['src' => '/pwa/maskable-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
-                ['src' => '/pwa/maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+                ['src' => '/pwa/maskable-192.png' . $v, 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
+                ['src' => '/pwa/maskable-512.png' . $v, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ]),
             'shortcuts' => [
                 ['name' => t('Безопасность'), 'url' => '/profile/security'],
@@ -93,9 +108,8 @@ final class PwaController
 
         $accent = Palette::normalize(branding_accent() ?: '#1D4ED8');
         $srcFile = branding_favicon_file();
-        $srcStamp = $srcFile !== null ? (string)filemtime($srcFile) : 'none';
         /* Ключ кэша включает акцент и исходник: сменилось любое — картинка новая */
-        $key = substr(sha1($accent . '|' . $srcStamp . '|' . Setting::appName() . '|' . self::CACHE_VERSION), 0, 12);
+        $key = self::iconVersion();
         $cache = SSO_ROOT . '/storage/cache/pwa-' . $m[1] . '-' . $size . '-' . $key . '.png';
 
         if (!is_file($cache)) {

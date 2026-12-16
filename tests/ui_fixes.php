@@ -135,6 +135,9 @@ ok(str_contains($profile, "avatar_html(\$user, 64)") && in_array(64, AVATAR_SIZE
     'карточка «кто вы» — аватар 64, и такой размер есть в списке и в стилях');
 ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'bento-card col-6') === 2 && substr_count($profile, 'bento-card col-4') === 1,
     'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
+ok(str_contains($idcss, '.pass-trigger .tile-title .verified-badge { vertical-align: 0; }')
+    && str_contains($idcss, '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }'),
+    'галочка у имени в кабинете — по середине прописных, от шрифта имени (v5.28.1)');
 ok(str_contains($idcss, '.pass-trigger .tile-end .hint { display: none; }'), 'на телефоне имя не уступает место подписи «Удостоверение»');
 ok(str_contains($profile, "aria-label=\"<?= esc(t('Редактировать')) ?>\" title=\"<?= esc(t('Редактировать')) ?>\"><?= icon('edit', 18) ?></a>")
     && str_contains($profile, "<?= icon('qr', 18) ?></a>") && str_contains($src('public/assets/icons.svg'), 'id="i-qr"'),
@@ -152,6 +155,30 @@ ok(str_contains($withLogo, '/brand/7.webp') && str_contains($withLogo, 'object-f
 ok(str_contains($noLogo, '>П</span>'), 'файла логотипа нет — буква, а не битая картинка');
 ok(str_contains($profile, '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'') && str_contains($src('templates/profile/services.php'), '\'brand_logo\' => $s[\'brand_logo\'] ?? \'\'')
     && str_contains($src('app/Models/Access.php'), 'c.icon_path, c.brand_logo,'), 'кабинет передаёт логотип в знак портала');
+
+echo "\n── Свежие картинки (v5.30) ──\n";
+$sub = '00000000-0000-4000-8000-0000000ui528';
+@mkdir(SSO_ROOT . '/storage/avatars/' . $sub, 0750, true);
+$av = SSO_ROOT . '/storage/avatars/' . $sub . '/512.webp';
+file_put_contents($av, 'x'); touch($av, 1700000000); clearstatcache();
+$u1 = avatar_url(['avatar_path' => $sub . '/512.webp', 'public_id' => $sub], 512);
+touch($av, 1700000600); clearstatcache();
+$u2 = avatar_url(['avatar_path' => $sub . '/512.webp', 'public_id' => $sub], 512);
+@unlink($av); @rmdir(dirname($av));
+ok($u1 !== $u2 && str_contains((string)$u2, '/avatar/' . $sub . '/512.webp?v='),
+    'новый аватар по тому же пути — новый адрес: порталы и браузер не держат старый');
+file_put_contents(SSO_ROOT . '/storage/avatars/' . $probe, 'x');
+$both = ['id' => 7, 'icon_path' => 'clients/7.webp#1', 'brand_logo' => $probe, 'name' => 'Проба', 'slug' => 'p'];
+$conn = portal_connector($both);
+$logoUrl = portal_logo_url($both);
+@unlink(SSO_ROOT . '/storage/avatars/' . $probe);
+ok(str_contains($conn, '/client-icon/7?v=') && !str_contains($conn, '/brand/7.webp'),
+    'знак на входе — тот же, что в списках: иконка админа главнее логотипа из манифеста');
+ok(str_contains((string)$logoUrl, '/brand/7.webp?v='), 'логотип портала — с меткой версии');
+$pwa = $src('app/Controllers/PwaController.php');
+ok(substr_count($pwa, ".png' . \$v,") === 4 && str_contains($pwa, "\$v = '?v=' . self::iconVersion();")
+    && str_contains(pwa_head(), 'apple-touch-icon" href="/pwa/icon-192.png?v=' . \App\Controllers\PwaController::iconVersion() . '"'),
+    'иконки приложения — с версией в адресе: сменился знак — домашний экран берёт новый');
 
 echo "\n── Без скачков: фильтры на телефоне (v5.20) ──\n";
 $_GET = ['q' => 'ivan', 'page' => '3', 'status' => ''];
@@ -186,6 +213,30 @@ ok(str_contains($reg, 'class="signup-steps" role="progressbar"') && !str_contain
     'шаги регистрации — полоской с progressbar, а не строкой');
 ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contains($reg, 'btn btn-secondary btn-block'),
     '«прислать ещё раз» и «другой адрес» — значками в ряд');
+
+echo "\n── Кнопки сервисов цветом сервиса (v5.31) ──\n";
+ok(str_contains($idcss, '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }')
+    && str_contains($idcss, '.auth-alt-btn[data-social="telegram"] { --brand-bg: #2AABEE; }')
+    && str_contains($idcss, '.auth-alt-btn[data-social="yandex"] { --brand-bg: #FC3F1D; }'),
+    'кнопка Telegram и Яндекса — целиком цветом сервиса, белый знак');
+
+echo "\n── Движение (v5.29) ──\n";
+$js = $src('public/assets/js/app.js');
+ok(str_contains($app, ".bento-card, .pass-trigger { animation: card-rise var(--dur-slow) var(--ease-out) backwards; }")
+    && str_contains($app, '@keyframes card-rise { from { opacity: 0; transform: translateY(8px); } }')
+    && str_contains($app, '.bento > :nth-child(2) { animation-delay: 40ms; }'),
+    'карточки поднимаются по очереди, после анимации transform свободен (backwards)');
+ok(preg_match('/@media \(prefers-reduced-motion: no-preference\) \{\s*\.bento-card, \.pass-trigger \{ animation/', $app) === 1,
+    'появление карточек — только тем, кто не просил меньше движения');
+ok(str_contains($app, '.list-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px); }')
+    && str_contains($idcss, '.pass-trigger:hover { border-color: var(--ink-border); box-shadow: var(--shadow-2); transform: translateY(-2px); }'),
+    'плитка, нажимаемая целиком, приподнимается под курсором');
+ok(str_contains($app, '.score-bar > i { transform-origin: left; animation: bar-fill .8s var(--ease-out) .15s backwards; }'),
+    'полоса оценки наполняется при открытии');
+ok(str_contains($js, "return m[1] + String(n).replace(") && str_contains($js, "sep) + m[3]; };")
+    && str_contains($js, "match(/^(\\D*)([\\d\\s\\u00a0]+)(\\D*)$/)") && str_contains($src('templates/profile/index.php'), 'kpi-value fs-28" data-count>')
+    && str_contains($src('templates/profile/security.php'), 'kpi-value fs-28" data-count>'),
+    'проценты защищённости досчитывают, знак % не пропадает по дороге');
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);
