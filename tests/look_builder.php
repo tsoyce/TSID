@@ -284,7 +284,7 @@ ok(str_contains($app, '.choices-seg .choices { display: flex; flex-wrap: wrap; g
     && substr_count($site, 'field-group choices-seg') === 7,
     'короткие варианты — рядом пилюль, подпись целиком: «Обычная», а не «Обычна/я»');
 $appear = (string)file_get_contents(SSO_ROOT . '/templates/admin/appearance.php');
-ok((bool)preg_match('~<div class="font-add-row">\s*<input class="input" id="f-family"[^>]*>\s*<button class="btn btn-primary" type="submit">~', $appear)
+ok((bool)preg_match('~<div class="font-add-row">\s*<input class="input" id="f-family"[^>]*form="font-add">\s*<button class="btn btn-secondary" type="submit" form="font-add">~', $appear)
     && str_contains($app, '.font-add-row { display: flex; gap: 8px; align-items: center; }'),
     'поле шрифта и кнопка «Установить» — одной строкой, подсказка под обоими');
 ok(str_contains($app, '.look-schemes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; align-items: start; }'),
@@ -292,8 +292,9 @@ ok(str_contains($app, '.look-schemes { display: grid; grid-template-columns: rep
 ok(str_contains($app, '.page-head + .page-lede { margin-top: -12px; }')
     && str_contains((string)file_get_contents(SSO_ROOT . '/templates/admin/settings_shell.php'), '<p class="muted mb-16 page-lede">'),
     'пояснение раздела — под заголовком, а не абзацем в 40px от него');
-ok(!str_contains($appear, "t('К брендингу →')") && str_contains((string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/AppearanceController.php'), "esc(t('К брендингу →'))"),
-    'ссылка на брендинг — кнопкой в шапке, второго пояснения под первым нет');
+/* v5.34: бренд — вкладкой «Оформления», ссылки «К брендингу» больше нет нигде. */
+ok(!str_contains($appear, 'К брендингу') && !str_contains((string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/AppearanceController.php'), 'К брендингу'),
+    'бренд — вкладка оформления, а не второй раздел со ссылкой туда-обратно');
 ok(str_contains($app, '.checkbox .hint.mono { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'),
     'адрес портала в списке не рвётся на дефисе');
 ok(str_contains($app, '.choices-rows .choice-body { gap: 2px; padding: 8px 12px; }') && !preg_match('~\.choices-rows \.choice-body \{[^}]*flex-direction: row~', $app),
@@ -303,6 +304,57 @@ echo "\n── Предпросмотр не закрывает настройк
 ok(str_contains($app, '.look-preview { position: static; min-width: 0; order: -1; }')
     && str_contains($app, '.look-preview { order: 0; position: sticky; top: calc(var(--isle-h, 56px) + 24px); }'),
     'прилипает только рядом с настройками, а в одну колонку стоит на месте');
+
+echo "\n── Оформление вкладками и один акцент (v5.34) ──\n";
+$tabsEd = View::fetch('admin/_look_editor', ['scope' => 'site', 'theme' => [], 'previewUrl' => '/admin/appearance/preview',
+    'paneExtra' => '', 'panes' => [['brand', '<p>бренд</p>']],
+    'tabs' => ['brand' => 'Бренд', 'schemes' => 'Схемы', 'colors' => 'Цвета']]);
+ok(substr_count($tabsEd, 'data-tab-go="') === 3 && str_contains($tabsEd, '<div class="look-pane" data-tab="brand"><p>бренд</p></div>')
+    && str_contains($tabsEd, 'data-tab="colors"') && str_contains($tabsEd, 'data-tab="panel"'),
+    'вкладки — из списка, свои части и встроенные карточки помечены вкладкой');
+ok(strpos($tabsEd, 'data-tab="backdrop"') < strpos($tabsEd, 'class="look-pane"'),
+    'свои части — после встроенных: сначала выбор шрифта, потом установка; узор, потом картинка');
+$portalTabs = View::fetch('admin/_look_editor', ['scope' => 'portal', 'theme' => [], 'previewUrl' => '/x', 'before' => '<i>источник</i>', 'paneExtra' => '']);
+ok(substr_count($portalTabs, 'data-tab-go="') === 6 && str_contains($portalTabs, '<div class="look-wide"><i>источник</i></div>'),
+    'у портала шесть своих вкладок, выбор источника — над обеими колонками');
+
+$keepAccent = Setting::get('branding.accent');
+\App\Core\Branding::setAccent('#0b6e99');
+ok(Setting::get('branding.accent') === '#0B6E99', 'акцент бренда пишется одним путём');
+\App\Core\Branding::setAccent('red');
+ok(Setting::get('branding.accent') === '#0B6E99', 'чужое значение акцента не пишется');
+$siteEd = View::fetch('admin/_look_editor', ['scope' => 'site', 'theme' => [], 'previewUrl' => '/x', 'paneExtra' => '']);
+ok(str_contains($siteEd, 'name="look[accent]" value="#0B6E99"'),
+    'поле «Акцент» у сайта — цвет бренда, даже если в оформлении его нет');
+$portalEd2 = View::fetch('admin/_look_editor', ['scope' => 'portal', 'theme' => [], 'previewUrl' => '/x', 'paneExtra' => '']);
+ok(!str_contains($portalEd2, 'name="look[accent]" value="#0B6E99"'), 'у портала акцент свой: пустое поле — пустое');
+\App\Core\Branding::setAccent('');
+ok(Setting::get('branding.accent') === null || Setting::get('branding.accent') === '', 'пусто — родной синий');
+if ($keepAccent) Setting::set('branding.accent', (string)$keepAccent);
+
+$apCtrl = (string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/AppearanceController.php');
+ok(str_contains($apCtrl, "if (isset(\$_POST['look']['accent'])) \\App\\Core\\Branding::setAccent((string)\$_POST['look']['accent']);"),
+    'сохранение оформления пишет акцент бренда — письма и иконка того же цвета');
+ok(str_contains($apCtrl, "if (isset(\$_POST['brand']) && Auth::isSuperadmin() && !Auth::impersonating())"),
+    'бренд из вкладки меняет только владелец настроек, как раньше');
+$setCtrl = (string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/SettingsController.php');
+ok(str_contains($setCtrl, "if (\$section === 'branding') (new AppearanceController())->index();")
+    && !is_file(SSO_ROOT . '/templates/admin/settings/branding.php'),
+    'второй страницы бренда нет: старый адрес открывает «Оформление»');
+$keys = array_column(\App\Core\SettingsMap::sections(), 'key');
+ok(!in_array('branding', $keys, true) && in_array('appearance', $keys, true), 'в колонке настроек один раздел «Оформление»');
+
+$appJs = (string)file_get_contents(SSO_ROOT . '/public/assets/js/app.js');
+ok(str_contains($appJs, "el.classList.toggle('is-off-tab', el.getAttribute('data-tab') !== key);")
+    && str_contains($app, '.is-off-tab { display: none !important; }'),
+    'вкладка прячет классом: hidden у карточек занят выбором «своё / как у портала»');
+ok(str_contains($appJs, "!b.hasAttribute('data-tab-go')) touched();")
+    && str_contains($appJs, "var edit = function (e) { if (!(e.target.name && e.target.name.charAt(0) === '_')) touched(); };"),
+    'вкладки и переключатели предпросмотра не считаются правкой — полоса «Сохранить» не всплывает');
+ok(str_contains($appJs, "if (pane && pane.classList.contains('is-off-tab')) show(pane.getAttribute('data-tab'));"),
+    'поле с ошибкой в скрытой вкладке открывает её');
+ok(str_contains($appear, 'form="font-remove" name="remove"') && str_contains($appear, '<form method="post" action="/admin/appearance/fonts" id="font-add" hidden>'),
+    'установка шрифта — своей формой снаружи главной, без вложенных форм');
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

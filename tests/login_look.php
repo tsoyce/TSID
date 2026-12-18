@@ -227,6 +227,25 @@ try {
     Setting::flush();
     ok($on === '1' && Setting::get('appearance.social_first') === '0', 'включается и выключается формой', "было $on");
 
+    /* v5.34: акцент один — поле «Акцент» в «Цветах» и есть цвет бренда. */
+    $keepAccent = (string)Setting::get('branding.accent', '');
+    [, $ap] = http('GET', SSO . '/admin/appearance');
+    $apPost['_csrf'] = csrfOf($ap);
+    $withAccent = $apPost;
+    $withAccent['look']['accent'] = '#0b6e4f';
+    http('POST', SSO . '/admin/appearance/save', $withAccent);
+    Setting::flush();
+    ok(Setting::get('branding.accent') === '#0B6E4F', 'акцент из «Цветов» — он же цвет бренда (письма, иконка, строка браузера)');
+    [$st] = http('POST', SSO . '/admin/appearance/save', $apPost + ['brand' => '1', 'name' => 'Проба бренда', 'footer' => '']);
+    Setting::flush();
+    ok($st === 302 && Setting::appName() === 'Проба бренда', 'бренд сохраняется той же кнопкой, что и оформление');
+    [, $settingsPage] = http('GET', SSO . '/admin/settings');
+    ok(str_contains($settingsPage, 'data-tab-go="brand"') && str_contains($settingsPage, 'name="name"'),
+        'старый адрес раздела открывает «Оформление» со вкладкой «Бренд»');
+    Setting::set('branding.name', 'SSO (dev)');
+    $keepAccent === '' ? Setting::delete('branding.accent') : Setting::set('branding.accent', $keepAccent);
+    Setting::flush();
+
     echo "\n── Палитра из одного цвета ──\n";
     [$st, $pj] = http('GET', SSO . '/admin/look/palette?accent=A53718');
     $pal = json_decode($pj, true) ?: [];

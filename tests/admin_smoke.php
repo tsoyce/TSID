@@ -1084,7 +1084,10 @@ ok(str_contains($enPage2, '<html lang="en">'), 'атрибут lang следуе
    (градиент аватара от sub, ширина шкалы в процентах, превью акцента);
    им место именно в атрибуте, классом такое не выразить. */
 $inline = 0;
-foreach (['/admin', '/admin/users', '/admin/clients', '/admin/settings', '/admin/logs', '/profile'] as $p) {
+/* v5.34: «/admin/settings» теперь открывает «Оформление», где плитки схем
+   красятся своими цветами атрибутом (вычисляемые значения), — вместо него
+   берём обычный раздел настроек. */
+foreach (['/admin', '/admin/users', '/admin/clients', '/admin/settings/section/policies', '/admin/logs', '/profile'] as $p) {
     [, $html] = http('GET', SSO . $p);
     $inline += substr_count($html, 'style="');
 }

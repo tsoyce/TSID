@@ -353,14 +353,17 @@
              раскладку, а кадра в фоновой вкладке можно и не дождаться. */
           mark(stuckNow());
         };
-        form.addEventListener('input', touched);
-        form.addEventListener('change', touched);
+        /* v5.34: переключатели предпросмотра (_scheme, _device) и вкладки
+           формы не меняют — правкой они не считаются. */
+        var edit = function (e) { if (!(e.target.name && e.target.name.charAt(0) === '_')) touched(); };
+        form.addEventListener('input', edit);
+        form.addEventListener('change', edit);
         /* Кнопки, которые заполняют форму сами (столбец прав целиком, палитра,
            готовая схема), событий полей не порождают — правкой считается и
            нажатие такой кнопки. */
         form.addEventListener('click', function (e) {
           var b = e.target.closest('button');
-          if (b && b.type !== 'submit' && !bar.contains(b)) touched();
+          if (b && b.type !== 'submit' && !bar.contains(b) && !b.hasAttribute('data-tab-go')) touched();
         });
       }
       /* Первое состояние — сразу, без перехода: пилюля не должна мигнуть на
@@ -761,6 +764,58 @@
     /* requestSubmit, а не submit(): отправка с событием — её подхватывает
        подмена страницы (v5.0), и список меняется без перезагрузки. */
     submitForm(form);
+  });
+
+  /* ---------- Вкладки оформления (v5.34) ----------
+     Одна вкладка за раз вместо ленты в семь экранов. Без скрипта видно всё.
+     Прячем классом, а не hidden: hidden у карточек уже занят выбором
+     «своё / как у портала», и два хозяина одного атрибута спорили бы.
+     Вкладка помнится в адресе (#look-…, без элемента с таким id — иначе браузер прокручивал к нему) и в sessionStorage — после
+     сохранения страница открывается там же. */
+  document.querySelectorAll('[data-look-tabs]').forEach(function (bar) {
+    var root = bar.closest('[data-look-editor]') || document;
+    var form = bar.closest('form');
+    var keys = Array.prototype.map.call(bar.querySelectorAll('[data-tab-go]'), function (b) { return b.getAttribute('data-tab-go'); });
+    if (!keys.length) return;
+    var store = 'look-tab:' + location.pathname;
+    function show(key, focus) {
+      if (keys.indexOf(key) < 0) key = keys[0];
+      bar.querySelectorAll('[data-tab-go]').forEach(function (b) {
+        var on = b.getAttribute('data-tab-go') === key;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+        /* Прокручиваем только ленту: scrollIntoView двигал и всю страницу. */
+        if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+      });
+      root.querySelectorAll('[data-tab]').forEach(function (el) {
+        el.classList.toggle('is-off-tab', el.getAttribute('data-tab') !== key);
+      });
+      try { sessionStorage.setItem(store, key); } catch (e) { /* пусто */ }
+      if (history.replaceState) history.replaceState(null, '', '#look-' + key);
+      if (form) form.action = form.action.split('#')[0] + '#look-' + key;
+    }
+    bar.classList.add('is-live');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab-go]');
+      if (b) show(b.getAttribute('data-tab-go'));
+    });
+    bar.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var sel = bar.querySelector('[aria-selected="true"]');
+      var cur = keys.indexOf(sel ? sel.getAttribute('data-tab-go') : keys[0]);
+      var next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length;
+      e.preventDefault();
+      show(keys[next], true);
+    });
+    /* Поле с ошибкой в скрытой вкладке браузер показать не может — открываем её. */
+    if (form) form.addEventListener('invalid', function (e) {
+      var pane = e.target.closest && e.target.closest('[data-tab]');
+      if (pane && pane.classList.contains('is-off-tab')) show(pane.getAttribute('data-tab'));
+    }, true);
+    var want = (location.hash.match(/^#look-([a-z]+)$/) || [])[1];
+    if (!want) { try { want = sessionStorage.getItem(store); } catch (e) { want = null; } }
+    show(want || keys[0]);
   });
 
   /* ---------- Редактор экрана входа (v4.71) ----------

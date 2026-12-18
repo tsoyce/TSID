@@ -12,12 +12,21 @@
  * $before     HTML над настройками (у портала — выбор источника)
  * $paneExtra  HTML в конце карточки «Панель» (у установки — её обложка и подпись)
  * $after      HTML под настройками (у портала — способы входа и манифест)
+ * $tabs       вкладки по порядку: ключ → название (v5.34); по умолчанию — шесть своих
+ * $panes      свои части вкладок: список [ключ вкладки, HTML] (у установки — бренд, вход, главная)
  */
 use App\Core\Bridge;
 use App\Core\FontLibrary;
 use App\Core\Setting;
 
 $v = static fn(string $k): string => isset($theme[$k]) ? (string)$theme[$k] : '';
+/* v5.34: вкладки вместо ленты в семь экранов. Без скрипта видно всё подряд,
+   как раньше; со скриптом — одна вкладка, и предпросмотр всегда рядом. */
+$tabs ??= [
+    'schemes' => t('Схемы'), 'colors' => t('Цвета'), 'fonts' => t('Шрифты'),
+    'shape' => t('Форма'), 'backdrop' => t('Фон'), 'panel' => t('Панель'),
+];
+$panes ??= [];
 $hasDark = false;
 foreach (Bridge::COLORS as $name) if (isset($theme[$name . '_dark'])) $hasDark = true;
 $siteAccent = (string)Setting::get('branding.accent', '') ?: '#2C68F9';
@@ -30,11 +39,13 @@ $colorLabels = [
 /* У портала пустое поле — цвет сайта (v4.82: оформление портала ложится
    поверх оформления сайта), и подсказка показывает именно его. */
 $siteLook = $scope === 'portal' ? Bridge::siteLook() : [];
-$colorField = static function (string $key, bool $dark) use ($v, $colorLabels, $siteAccent, $siteLook): string {
+$colorField = static function (string $key, bool $dark) use ($v, $colorLabels, $siteAccent, $siteLook, $scope): string {
     $name = $key . ($dark ? '_dark' : '');
     [$label, $note] = $colorLabels[$key];
     $native = $siteLook[$name] ?? ($key === 'accent' ? ($dark ? '#6E9BFF' : $siteAccent) : Bridge::NATIVE[$name]);
     $value = $v($name);
+    /* v5.34: у установки акцент один — он же цвет бренда (branding.accent). */
+    if ($scope === 'site' && $name === 'accent' && $value === '') $value = (string)Setting::get('branding.accent', '');
     return field_color('look[' . $name . ']', $label, $value, $value !== '' ? $value : $native, [
         'id' => 'look-' . $name, 'placeholder' => $native, 'note' => $note]);
 };
@@ -48,8 +59,16 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
 ?>
 <?php if ($googleFonts !== []): ?><style><?= FontLibrary::faces(array_map([FontLibrary::class, 'key'], array_keys($googleFonts))) ?></style><?php endif; ?>
 <div class="look-editor" data-look-editor data-preview="<?= esc($previewUrl) ?>">
+<?php /* v5.34: выбор источника и вкладки — над обеими колонками: в узкой
+         колонке настроек девять вкладок не помещались. */ ?>
+<?php if (($before ?? '') !== ''): ?><div class="look-wide"><?= $before ?></div><?php endif; ?>
+  <nav class="look-tabs look-wide" role="tablist" aria-label="<?= esc(t('Разделы оформления')) ?>"<?= $scope === 'portal' ? ' data-look-custom' : '' ?> data-look-tabs>
+    <?php foreach ($tabs as $tk => $tt): ?>
+    <button class="look-tab" type="button" role="tab" data-tab-go="<?= esc($tk) ?>" aria-selected="false"><?= esc($tt) ?></button>
+    <?php endforeach; ?>
+  </nav>
+
 <div class="look-controls">
-  <?= $before ?? '' ?>
 
   <?php /* Схемы — первой карточкой (v4.80): это самый короткий путь к виду.
            Свои — наверху, дальше базовые (установка, чёрно-белая,
@@ -60,7 +79,7 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
         $presetTile = static fn(string $key, string $name, array $pal): string => App\Core\View::fetch('admin/_look_scheme_tile', [
             'scheme' => ['id' => 'preset-' . $key, 'name' => t($name), 'theme' => $pal],
             'payload' => App\Core\LookSchemes::paletteValues($pal), 'canDrop' => false]); ?>
-  <div class="bento-card look-card" data-look-custom>
+  <div class="bento-card look-card" data-look-custom data-tab="schemes">
     <div class="bc-title"><?= esc(t('Схемы')) ?></div>
     <div class="look-mine-box" data-look-mine-box>
       <div class="look-sub-title"><?= esc(t('Мои схемы')) ?></div>
@@ -85,7 +104,7 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
     </div>
   </div>
 
-  <div class="bento-card look-card" data-look-custom>
+  <div class="bento-card look-card" data-look-custom data-tab="colors">
     <div class="bc-title"><?= esc(t('Цвета')) ?></div>
     <?php /* Сборка из одного цвета — главный путь: цвет бренда знают все, а
              фон, карточку и текст двух тем с гарантией контраста не подберёт
@@ -138,19 +157,17 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
   foreach (array_keys(Bridge::FONTS) as $f) $displayFonts[$f] = ['title' => $fontTitles[$f], 'sample' => $fontSample($f)];
   foreach ($googleFonts as $slug => $gf) $displayFonts[FontLibrary::key($slug)] = ['title' => $gf['family'], 'sample' => $googleSample($slug)];
   ?>
-  <div class="bento-card look-card" data-look-custom>
+  <div class="bento-card look-card" data-look-custom data-tab="fonts">
     <div class="bc-title"><?= esc(t('Шрифты')) ?></div>
-    <?= field_choices('look[font]', t('Шрифт интерфейса'), $uiFonts, $v('font'), ['cols' => 3,
+    <?= field_choices('look[font]', t('Шрифт интерфейса'), $uiFonts, $v('font'), ['cols' => 3, 'class' => 'choices-fonts',
           'hint' => t('Подписи, поля, кнопки. Только рубленые: антиква в 13px не читается.')]) ?>
-    <?= field_choices('look[font_display]', t('Шрифт заголовков и цитаты'), $displayFonts, $v('font_display'), ['cols' => 3]) ?>
+    <?= field_choices('look[font_display]', t('Шрифт заголовков и цитаты'), $displayFonts, $v('font_display'), ['cols' => 3, 'class' => 'choices-fonts']) ?>
     <?= field_choices('look[weight_heading]', t('Толщина заголовков'), $opts($weights, t('Как у сайта')), $v('weight_heading'), $seg) ?>
     <?= field_choices('look[weight_button]', t('Толщина кнопок и подписей'), $opts($weights, t('Как у сайта')), $v('weight_button'), $seg) ?>
-    <p class="hint mb-0"><?= $scope === 'site'
-        ? esc(t('Больше шрифтов — любой из Google Fonts с кириллицей: раздел «Шрифты» ниже на этой странице.'))
-        : esc(t('Больше шрифтов ставится в оформлении сайта — и сразу появляется здесь.')) ?></p>
+    <?php if ($scope !== 'site'): ?><p class="hint mb-0"><?= esc(t('Больше шрифтов ставится в оформлении сайта — и сразу появляется здесь.')) ?></p><?php endif; ?>
   </div>
 
-  <div class="bento-card look-card" data-look-custom>
+  <div class="bento-card look-card" data-look-custom data-tab="shape">
     <div class="bc-title"><?= esc(t('Форма')) ?></div>
     <?php
     $radii = [0, 4, 8, 12, 16];
@@ -173,8 +190,8 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
           'hint' => t('Стекло — полупрозрачные карточки, сквозь которые размыто виден фон.')]) ?>
   </div>
 
-  <div class="bento-card look-card" data-look-custom>
-    <div class="bc-title"><?= esc(t('Фон и тема')) ?></div>
+  <div class="bento-card look-card" data-look-custom data-tab="backdrop">
+    <div class="bc-title"><?= esc(t('Узор и тема')) ?></div>
     <?= field_choices('look[theme_default]', t('Тема для новых посетителей'), $opts(['light' => t('Светлая'), 'dark' => t('Тёмная')], t('Как у устройства')), $v('theme_default'), $seg + [
           'hint' => t('Пока человек сам не переключил тему кнопкой внизу. Выбор человека главнее.')]) ?>
     <?php $patternSample = static fn(string $p): string => '<span class="pattern-sample ps-' . $p . '"></span>'; ?>
@@ -186,7 +203,7 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
           t('Лёгкие пятна акцентного цвета на фоне страницы. Выключено — фон ровный.'), ['id' => 'look-wash']) ?>
   </div>
 
-  <div class="bento-card look-card" data-look-custom>
+  <div class="bento-card look-card" data-look-custom data-tab="panel">
     <div class="bc-title"><?= esc(t('Панель рядом с формой')) ?></div>
     <?php
     $layoutSample = static fn(string $l): string => '<span class="layout-sample is-' . $l . '"><i></i><b></b></span>';
@@ -208,6 +225,11 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
     <?= $paneExtra ?? '' ?>
   </div>
 
+  <?php /* Свои части вкладок — после встроенных: в «Шрифтах» сначала выбор,
+           потом установка, в «Фоне» — узор, потом картинка. */ ?>
+  <?php foreach ($panes as [$pk, $phtml]): ?>
+  <div class="look-pane" data-tab="<?= esc($pk) ?>"><?= $phtml ?></div>
+  <?php endforeach; ?>
   <?= $after ?? '' ?>
 </div>
 
