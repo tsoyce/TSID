@@ -136,7 +136,7 @@ $js = $src('public/assets/js/app.js');
 ok(str_contains($css, '.form-actions.is-clean { position: static; }')
     && str_contains($js, "if (form && others.length === 0) {\n        bar.classList.add('is-clean');"),
     'нетронутая форма: полоса стоит в конце и не плывёт поверх содержимого');
-ok(str_contains($js, "form.addEventListener('input', touched);") && str_contains($js, "if (b && b.type !== 'submit' && !bar.contains(b)) touched();"),
+ok(str_contains($js, "form.addEventListener('input', edit);") && str_contains($js, "if (b && b.type !== 'submit' && !bar.contains(b) && !b.hasAttribute('data-tab-go')) touched();"),
     'первая правка — поле или кнопка, заполняющая форму, — и полоса прилипает');
 ok(str_contains($js, "bar.classList.toggle('is-rest', !stuck || bar.classList.contains('is-clean'));"),
     'на месте полоса без подложки');
