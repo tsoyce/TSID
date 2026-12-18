@@ -263,5 +263,36 @@ ok(str_contains($js, "return m[1] + String(n).replace(") && str_contains($js, "s
     && str_contains($src('templates/profile/security.php'), 'kpi-value fs-28" data-count>'),
     'проценты защищённости досчитывают, знак % не пропадает по дороге');
 
+echo "\n── v5.35: реквизиты разделами, подключение по шагам ──\n";
+/* Реквизиты были двумя неравными колонками: «кто он» вперемешку с адресами
+   и узкие «Политики» с доступом, доверием, витриной и кнопкой сохранения. */
+$req = $src('templates/admin/client/req.php');
+ok(substr_count($req, '<section class="bento-card sect-card">') === 6 && !str_contains($req, 'col-8') && !str_contains($req, 'col-4'),
+    'реквизиты — шесть разделов одной колонкой, без двух колонок');
+$order = array_map(static fn(string $t) => strpos($req, "esc(t('$t'))"), ['Портал', 'Адреса', 'Кто входит', 'Доверие и токены', 'Витрина', 'Для разработчика']);
+ok(!in_array(false, $order, true) && $order === array_values(array_unique($order)) && array_values($order) === (static function ($a) { sort($a); return $a; })($order),
+    'разделы идут по порядку: портал, адреса, кто входит, доверие, витрина, для разработчика');
+ok(substr_count($req, 'form_actions()') === 1 && strpos($req, 'form_actions()') > strrpos($req, '</section>'),
+    'сохранение одно — полосой после всех разделов, а не в узкой колонке');
+ok(str_contains($req, "], (string)\$c['access_policy'], ['cols' => 3]) ?>"),
+    '«Кого пускать» — три карточки в ряд');
+ok(strpos($req, "field_toggle('is_trusted'") > strpos($req, "esc(t('Доверие и токены'))") && strpos($req, "field_image('card_cover'") > strpos($req, "esc(t('Витрина'))"),
+    'доверие — в своём разделе, обложка — в витрине');
+ok(str_contains($app, '.sect-card { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 32px; }')
+    && preg_match('~@media \(max-width: 760px\) \{\s*\.sect-card \{ grid-template-columns: minmax\(0, 1fr\); gap: 12px; \}~', $app) === 1,
+    'раздел: заголовок слева, поля справа; на телефоне заголовок над полями');
+$art = $src('templates/admin/client/artifacts.php');
+ok(substr_count($art, '<li class="step">') === 3 && str_contains($art, '<ol class="steps">'),
+    'подключение — три шага по порядку');
+$s1 = strpos($art, "esc(t('Возьмите набор'))"); $s2 = strpos($art, "esc(t('Поставьте по ссылке'))"); $s3 = strpos($art, "esc(t('Проверьте связь'))");
+ok($s1 !== false && $s1 < $s2 && $s2 < strpos($art, 'value="install_link"') && strpos($art, 'value="install_link"') < $s3 && $s3 < strpos($art, "esc(t('Спросить у портала'))"),
+    'ссылка установки — во втором шаге, проверка связи — в третьем');
+ok(substr_count(substr($art, $s1, $s2 - $s1), 'btn btn-primary') === 1,
+    'в шаге набора одна главная кнопка — PHP-kit');
+ok(!str_contains(substr($art, strpos($art, "esc(t('Ключи'))")), 'install_link'),
+    'среди ключей ссылки установки больше нет — она в шагах');
+ok(str_contains($app, '.step::before {') && str_contains($app, 'content: counter(step);') && str_contains($app, '.step:not(:last-child)::after {'),
+    'у шага номер в кружке и линия к следующему');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

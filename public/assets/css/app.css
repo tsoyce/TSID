@@ -2501,3 +2501,34 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 }
 .doc-place:hover { border-color: var(--ink); }
 .legal-ticks .hint a { color: inherit; text-decoration: underline; }
+/* v5.35: разделы длинной формы (реквизиты портала) — одной колонкой,
+   заголовок с пояснением слева, поля справа. Узкая колонка «Политик» резала
+   подсказки, а кнопка сохранения пряталась в её конце. На телефоне заголовок
+   встаёт над полями. */
+.sect-list { display: grid; gap: 16px; max-width: 1040px; }
+.sect-card { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 32px; }
+.sect-head .hint { margin: 0; }
+.sect-body > :last-child { margin-bottom: 0; }
+.sect-list > .form-actions { margin-top: 0; }
+@media (max-width: 760px) {
+  .sect-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* v5.35: шаги подключения — номер в кружке и линия к следующему, чтобы
+   порядок читался без слов «сначала», «потом». */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.step { position: relative; padding: 0 0 24px 44px; counter-increment: step; }
+.step:last-child { padding-bottom: 0; }
+.step::before {
+  content: counter(step); position: absolute; left: 0; top: -2px;
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-size: var(--fs-13); font-weight: 600;
+  background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink);
+}
+.step:not(:last-child)::after {
+  content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px;
+  width: 2px; border-radius: 1px; background: var(--line);
+}
+.step-title { font-weight: 600; margin-bottom: 4px; }
+.step > .hint { margin: 0 0 12px; }
+.step > .hint:last-child { margin-bottom: 0; }

@@ -78,10 +78,13 @@ try {
         'плюс подбор паролей с той же подсети — галочка', json_encode([$s['signals'] ?? null, $s['score'] ?? null]));
 
     echo "\n── Образец ──\n";
-    $regAt = now_plus(-300);
+    /* v5.35: оба времени — от одной точки. Два вызова now_plus() попадали
+       на разные секунды, и «40 секунд» изредка выходили 39 (CI, PHP 8.2). */
+    $t0 = time();
+    $regAt = gmdate('Y-m-d H:i:s', $t0 - 300);
     $y = $reg('sample', '203.0.113.40', FRESH, $regAt);
     $ipY = inet_pton('203.0.113.40');
-    $activity[] = DB::insert('activity_log', ['created_at' => now_plus(-340), 'user_id' => null, 'ip' => $ipY,
+    $activity[] = DB::insert('activity_log', ['created_at' => gmdate('Y-m-d H:i:s', $t0 - 340), 'user_id' => null, 'ip' => $ipY,
         'method' => 'GET', 'path' => '/register', 'status' => 200, 'ms' => 5, 'user_agent' => FRESH]);
     foreach (['/profile', '/admin/users/17', '/admin/users/42'] as $i => $p) {
         $activity[] = DB::insert('activity_log', ['created_at' => now_plus(-200 + $i * 10), 'user_id' => $y, 'ip' => $ipY,
