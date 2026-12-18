@@ -44,13 +44,10 @@ final class SettingsMap
     public static function sections(): array
     {
         return [
-            ['key' => 'branding', 'group' => 'look', 'icon' => 'settings',
-             'title' => 'Брендинг', 'route' => '/admin/settings',
-             'desc' => 'Имя установки, акцентный цвет, логотип, favicon',
-             'perm' => 'settings.read', 'owner' => false],
-            ['key' => 'appearance', 'group' => 'look', 'icon' => 'eye',
-             'title' => 'Оформление сайта', 'route' => '/admin/appearance',
-             'desc' => 'Главная, экран входа и вид всего сайта: схемы, цвета, шрифты, форма',
+            /* v5.34: «Брендинг» и «Оформление сайта» — один раздел с вкладками. */
+            ['key' => 'appearance', 'group' => 'look', 'icon' => 'palette',
+             'title' => 'Оформление', 'route' => '/admin/appearance',
+             'desc' => 'Бренд, цвета, шрифты, экран входа и главная',
              'perm' => 'settings.read', 'owner' => false],
 
             ['key' => 'policies', 'group' => 'auth', 'icon' => 'shield',

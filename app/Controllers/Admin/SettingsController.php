@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Audit;
-use App\Core\Csp;
 use App\Core\Flash;
 use App\Core\Keys;
 use App\Core\Mailer;
@@ -47,6 +46,9 @@ final class SettingsController extends AdminBase
         $this->requirePerm('settings.read');
         $this->requireSuperadmin();
         if (!in_array($section, self::SECTIONS, true)) $section = 'branding';
+        /* v5.34: бренд — вкладка «Оформления»; первый раздел настроек и есть
+           «Оформление», без второй страницы с тем же содержимым. */
+        if ($section === 'branding') (new AppearanceController())->index();
 
         settings_page($section, 'admin/settings/' . $section, [
             'pageTitle' => t(\App\Core\SettingsMap::find($section)['title'] ?? 'Настройки'),
@@ -63,16 +65,9 @@ final class SettingsController extends AdminBase
         $section = (string)($_POST['section'] ?? '');
         switch ($section) {
             case 'branding':
-                Setting::set('branding.name', trim((string)($_POST['name'] ?? '')) ?: 'SSO');
-                $accent = trim((string)($_POST['accent'] ?? ''));
-                if ($accent === '' || preg_match('~^#[0-9a-fA-F]{6}$~', $accent)) {
-                    $accent === '' ? Setting::delete('branding.accent') : Setting::set('branding.accent', $accent);
-                }
-                Setting::set('branding.footer', mb_substr(trim((string)($_POST['footer'] ?? '')), 0, 200));
-                /* Подпись панели входа. Длины ограничены здесь, а не только
-                   атрибутом maxlength: он живёт в браузере, а форму присылают
-                   и мимо него. */
-                $this->handleBrandingUploads();
+                /* v5.34: бренд сохраняет App\Core\Branding — тот же код, что у
+                   вкладки «Бренд» в «Оформлении». */
+                foreach (\App\Core\Branding::save($_POST, $_FILES) as $why) Flash::error($why);
                 break;
             case 'smtp':
                 foreach (['host', 'user', 'from_email', 'from_name'] as $k) {
@@ -262,81 +257,7 @@ final class SettingsController extends AdminBase
            `tab-docs`, `tab-keys`, и по `#docs` скрипт совпадения не находил:
            человек сохранял документы, а возвращался на брендинг. */
         /* Возврат на адрес раздела: якорей больше нет, у каждого свой путь. */
-        redirect($section === 'branding' ? '/admin/settings' : '/admin/settings/section/' . $section);
-    }
-
-    /**
-     * Логотип и favicon. v5.20: SVG — как есть, после чистки; растр — в webp,
-     * а без webp в GD — в png. Один путь через Image::acceptUpload.
-     */
-    private function handleBrandingUploads(): void
-    {
-        $dir = SSO_ROOT . '/storage/avatars/branding';
-        $parts = [
-            /* Логотип — по высоте 96: в шапке он 26 px, и на экране с плотностью 3 растр не мылится. */
-            'logo' => ['Логотип', 2 * 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::fitHeight($i, 96, 600), true],
-            /* favicon растром — всегда png: webp-иконку понимают не все браузеры. */
-            'favicon' => ['Favicon', 1024 * 1024, fn(\GdImage $i) => \App\Core\Image::square($i, 192), false],
-        ];
-        $this->handleGroupScript($dir);
-        foreach ($parts as $key => [$label, $max, $fit, $webp]) {
-            if (!empty($_POST[$key . '_delete'])) {
-                \App\Core\Image::remove($dir . '/' . $key);
-                Setting::delete('branding.' . $key . '_v');
-                continue;
-            }
-            $f = $_FILES[$key] ?? null;
-            if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
-            $r = \App\Core\Image::acceptUpload($f, $dir . '/' . $key, $max, $fit, $webp);
-            if ($r['ok']) {
-                Setting::set('branding.' . $key . '_v', (string)time());
-            } else {
-                Flash::error(t($label) . ': ' . t($r['error']) . '.');
-            }
-        }
-    }
-
-    /**
-     * Скрипт группы проектов (v5.25): один .js до 256 КБ и метка «где мы»
-     * для него. Принимается только текст без нулевых байтов и без PHP-тега:
-     * файл отдаётся как есть, а в каталог с картинками не должно попасть то,
-     * что сервер мог бы однажды исполнить.
-     */
-    private function handleGroupScript(string $dir): void
-    {
-        $here = trim((string)($_POST['group_here'] ?? ''));
-        if (preg_match('~^[a-z0-9-]{0,40}$~', $here) === 1) {
-            $here === '' ? Setting::delete('branding.group_here') : Setting::set('branding.group_here', $here);
-        }
-        /* v5.26: адрес общей настройки группы — только https, без пробелов и кавычек:
-           его origin уходит в заголовок CSP. */
-        $config = trim((string)($_POST['group_config'] ?? ''));
-        if ($config === '') {
-            Setting::delete('branding.group_config');
-        } elseif (strlen($config) <= 255 && preg_match('~^https://[^\s"\'<>]+$~', $config) === 1
-            && Csp::origin($config) !== null) {
-            Setting::set('branding.group_config', $config);
-        } else {
-            Flash::error(t('Адрес настройки группы: нужен адрес https://.'));
-        }
-        if (!empty($_POST['group_delete'])) {
-            @unlink($dir . '/group.js');
-            Setting::delete('branding.group_v');
-            return;
-        }
-        $f = $_FILES['group'] ?? null;
-        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return;
-        $body = ($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file((string)$f['tmp_name'])
-            ? (string)file_get_contents((string)$f['tmp_name']) : '';
-        $name = strtolower((string)($f['name'] ?? ''));
-        if ($body === '' || strlen($body) > 256 * 1024 || !str_ends_with($name, '.js')
-            || str_contains($body, "\0") || stripos($body, '<?php') !== false) {
-            Flash::error(t('Скрипт группы: нужен файл .js до 256 КБ.'));
-            return;
-        }
-        if (!is_dir($dir)) @mkdir($dir, 0755, true);
-        file_put_contents($dir . '/group.js', $body);
-        Setting::set('branding.group_v', (string)time());
+        redirect($section === 'branding' ? '/admin/appearance' : '/admin/settings/section/' . $section);
     }
 
     /** AJAX «отправить тест» из вкладки SMTP. */

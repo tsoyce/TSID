@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Appearance;
 use App\Core\Audit;
+use App\Core\Auth;
 use App\Core\Flash;
 use App\Core\Setting;
 use App\Core\View;
@@ -34,11 +35,12 @@ final class AppearanceController extends AdminBase
         /* Предпросмотр экрана входа — во фрейме со своего адреса (v4.71). */
         \App\Core\Csp::allow('frame-src', "'self'");
         settings_page('appearance', 'admin/appearance', [
-            'pageTitle' => t('Оформление сайта'),
+            'pageTitle' => t('Оформление'),
+            'canBrand' => Auth::isSuperadmin(),
             'portals' => Client::all(),
             'social' => \App\Social\Provider::enabled(),
             'siteTheme' => \App\Core\Bridge::sanitize(json_decode((string)Setting::get('look.theme', ''), true), 'site'),
-        ], '<a class="btn btn-secondary" href="/admin/settings">' . esc(t('К брендингу →')) . '</a>');
+        ]);
     }
 
     /** POST /admin/appearance/fonts — установить шрифт из Google Fonts или убрать установленный (v4.78). */
@@ -53,7 +55,8 @@ final class AppearanceController extends AdminBase
         $res['ok'] ? Flash::success($res['detail']) : Flash::error($res['detail']);
         if ($res['ok']) Audit::log($remove !== '' ? 'settings.font.removed' : 'settings.font.installed',
             ['meta' => ['font' => $remove !== '' ? $remove : (string)($_POST['family'] ?? '')]]);
-        redirect('/admin/appearance#fonts');
+        /* v5.34: вкладку «Шрифты» откроет память вкладки (sessionStorage). */
+        redirect('/admin/appearance');
     }
 
     /** Страница для фрейма предпросмотра: экран входа установки с черновиком. */
@@ -170,6 +173,15 @@ final class AppearanceController extends AdminBase
                у порталов. Что из палитры не применится, говорим сразу. */
             if (isset($_POST['look'])) {
                 foreach (\App\Core\LoginLook::saveForSite($_POST) as $why) Flash::info($why);
+                /* v5.34: акцент один. Поле «Акцент» во вкладке «Цвета» — это и
+                   цвет бренда: письма, иконка приложения и строка браузера
+                   берут его отсюда же. */
+                if (isset($_POST['look']['accent'])) \App\Core\Branding::setAccent((string)$_POST['look']['accent']);
+            }
+            /* v5.34: вкладка «Бренд» — только владельцу настроек, как было в
+               разделе «Брендинг». */
+            if (isset($_POST['brand']) && Auth::isSuperadmin() && !Auth::impersonating()) {
+                foreach (\App\Core\Branding::save($_POST, $_FILES) as $why) Flash::error($why);
             }
         }
 
