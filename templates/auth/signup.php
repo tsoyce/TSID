@@ -36,15 +36,7 @@
 
 <form method="post" action="/social/signup" class="mt-16">
   <?= csrf_field() ?>
-  <?php /* Галочки не предустановлены: согласие, проставленное за человека, —
-           не согласие. Без каждой из них форма не отправляется. */ ?>
-  <?php foreach ($docs as $docKey => $doc): ?>
-  <label class="checkbox mb-8">
-    <input type="checkbox" name="accept[]" value="<?= esc($docKey) ?>" required>
-    <span><?= esc(t('Принимаю')) ?>
-      <a href="/legal/<?= esc($docKey) ?>" target="_blank" rel="noopener"><?= esc($doc['acc']) ?></a></span>
-  </label>
-  <?php endforeach; ?>
+  <?= legal_ticks($docs) ?>
 
   <button class="btn <?= empty($dup) ? 'btn-primary' : 'btn-secondary' ?> btn-block mt-16" type="submit"><?= esc(empty($dup) ? t('Создать аккаунт') : t('Нет, создать новый аккаунт')) ?></button>
 </form>

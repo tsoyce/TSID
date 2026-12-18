@@ -228,12 +228,9 @@ final class SocialController
         /* Галочки не предустановлены и не подразумеваются: без явного согласия
            с каждым включённым документом аккаунт не создаётся. */
         $docs = \App\Core\Legal::requiringConsent();
-        $accepted = (array)($_POST['accept'] ?? []);
-        foreach (array_keys($docs) as $key) {
-            if (!in_array($key, $accepted, true)) {
-                Flash::error(t('Чтобы создать аккаунт, нужно принять все документы.'));
-                redirect('/social/signup');
-            }
+        if (!\App\Core\Legal::allTicked($docs, $_POST['accept'] ?? null)) {
+            Flash::error(t('Чтобы создать аккаунт, нужно принять все документы.'));
+            redirect('/social/signup');
         }
 
         $email = $profile['email'] ? mb_strtolower((string)$profile['email']) : null;

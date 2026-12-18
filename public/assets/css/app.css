@@ -472,8 +472,6 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
 .checkbox .hint.mono { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 /* Документы согласия — каждый своей строкой: через запятую в одну строку они
    читались как один документ с длинным названием. */
-.consent-docs { display: block; margin-top: 4px; }
-.consent-docs a { display: block; line-height: 1.5; }
 .input-wrap { position: relative; }
 .input-wrap .input { padding-right: 48px; }
 /* v5.21: глаз вместо слова; квадрат 36 — палец попадает, поле не теряет места. */
@@ -2490,3 +2488,17 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 @media (max-width: 420px) {
   .choices-fonts .choices-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Документы (v5.36) ----------
+   Точка у вкладки — документ показывается. Подстановки — кнопками: щелчок
+   вставляет `{{ … }}` в текст, набирать скобки руками больше не нужно. */
+.doc-on { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--success); vertical-align: middle; }
+.look-tab[aria-selected="true"] .doc-on { background: currentColor; }
+.doc-places { display: flex; flex-wrap: wrap; gap: 4px; }
+.doc-place {
+  padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  background: var(--surface-2); color: var(--text); font-size: var(--fs-13);
+}
+.doc-place:hover { border-color: var(--ink); }
+.doc-place code { font-size: inherit; background: none; padding: 0; }
+.legal-ticks .hint a { color: inherit; text-decoration: underline; }

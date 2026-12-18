@@ -2001,8 +2001,11 @@ ok((int)\App\Core\DB::val('SELECT COUNT(*) FROM {users}') === $usersBefore,
 
 /* Разметка экрана: галочки обязательны и не предустановлены */
 $signupTpl = (string)file_get_contents(SSO_ROOT . '/templates/auth/signup.php');
-ok(str_contains($signupTpl, 'required'), 'без галочек форма не отправляется');
-ok(!str_contains($signupTpl, 'checked'),
+/* v5.36: галочки рисует общий помощник legal_ticks(). */
+$ticksSrc = (string)file_get_contents(SSO_ROOT . '/app/helpers.php');
+$ticksSrc = substr($ticksSrc, (int)strpos($ticksSrc, 'function legal_ticks('), 1500);
+ok(str_contains($signupTpl, 'legal_ticks(') && str_contains($ticksSrc, '" required>'), 'без галочек форма не отправляется');
+ok(!str_contains($signupTpl, 'checked') && !str_contains($ticksSrc, 'checked'),
     'галочки не предустановлены — согласие за человека не является согласием');
 
 echo "\n── Галерея фотографий (v3.8) ──\n";

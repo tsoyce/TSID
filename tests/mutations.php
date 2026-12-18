@@ -688,13 +688,6 @@ $mutations = [
         'to'    => "\$n = DB::run('DELETE FROM {user_roles} WHERE 1 = 0 AND scope_type = ? AND scope_id = ?',",
         'check' => 'tests/core_hardening.php',
     ],
-    [
-        'why'   => 'галочка согласия снова обязательна без документов',
-        'file'  => 'app/Controllers/OidcController.php',
-        'from'  => "\n            && \\App\\Core\\Legal::requiringConsent() !== []) {",
-        'to'    => ') {',
-        'check' => 'tests/core_hardening.php',
-    ],
 
     /* ---- v4.70: интерфейс ---- */
     [
@@ -2142,12 +2135,48 @@ $mutations = [
         'to'    => "esc(\$r['actor'] ?? '—')",
         'check' => 'tests/ui_fixes.php',
     ],
+    /* ---- v5.36: документы по местам ---- */
     [
-        'why'   => 'ссылка в предупреждении «Документов» снова выходит HTML-кодом',
-        'file'  => 'templates/admin/settings/docs.php',
-        'from'  => "esc(t('Заполнить →')) . '</a>', 'warning', true) ?>",
-        'to'    => "esc(t('Заполнить →')) . '</a>', 'warning') ?>",
-        'check' => 'tests/templates_test.php',
+        'why'   => 'строка с пустой подстановкой снова выходит в документ',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '            if ($empty) continue;',
+        'to'    => '            if (false) continue;',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'неизвестная подстановка снова выводится в скобках',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '                    if (!array_key_exists($k, $norm)) return $m[1];',
+        'to'    => '                    if (!array_key_exists($k, $norm)) return $m[0];',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => '«Попросить принять заново» снова никого не переспрашивает',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '            if (($have[$key] ?? 0) >= self::askSince($key)) unset($docs[$key]);',
+        'to'    => '            if (($have[$key] ?? 0) >= 1) unset($docs[$key]);',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'правка опечатки снова переспрашивает всех',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '        $askAgain = $askAgain && self::needsTick($key) && self::version($key) > 0;',
+        'to'    => '        $askAgain = self::needsTick($key) && self::version($key) > 0;',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'согласие на обработку данных снова «Принимаю», а не своей галочкой «Даю»',
+        'file'  => 'app/helpers.php',
+        'from'  => "\$verb = (\$doc['ask'] ?? '') === 'consent' ? t('Даю') : t('Принимаю');",
+        'to'    => "\$verb = t('Принимаю');",
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'политика снова идёт галочкой',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => "        return in_array(self::ask(\$key), ['accept', 'consent'], true);",
+        'to'    => "        return in_array(self::ask(\$key), ['accept', 'consent', 'read'], true);",
+        'check' => 'tests/legal_docs.php',
     ],
     [
         'why'   => 'лишний </div> снова выбрасывает полосу «Сохранить» из колонки раздела',

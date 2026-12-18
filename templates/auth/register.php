@@ -89,16 +89,8 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
         'new' => true, 'meter' => 'reg-meter',
         'note' => '(' . \App\Core\PasswordPolicy::hint() . ')',
         'error' => $errors['password'] ?? '']) ?>
-  <?php /* Те же галочки, что на экране соцвхода: согласие, проставленное за
-           человека, — не согласие. Если документы выключены — блока нет. */ ?>
-  <?php foreach (\App\Core\Legal::requiringConsent() as $docKey => $doc): ?>
-  <label class="checkbox mb-8">
-    <input type="checkbox" name="accept[]" value="<?= esc($docKey) ?>" required>
-    <span><?= esc(t('Принимаю')) ?>
-      <a href="/legal/<?= esc($docKey) ?>" target="_blank" rel="noopener"><?= esc($doc['acc']) ?></a></span>
-  </label>
-  <?php endforeach; ?>
-  <?php if (isset($errors['accept'])): ?><div class="field-error"><?= esc($errors['accept']) ?></div><?php endif; ?>
+  <?php /* Галочки документов — общим помощником (v5.36), как на экране соцвхода. */ ?>
+  <?= legal_ticks(\App\Core\Legal::requiringConsent(), (string)($errors['accept'] ?? '')) ?>
   <button class="btn btn-primary btn-block mt-16" type="submit"><?= esc(t('Создать аккаунт')) ?></button>
 </form>
 <?php endif; ?>

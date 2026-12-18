@@ -818,6 +818,24 @@
     show(want || keys[0]);
   });
 
+  /* ---------- Подстановки в документах (v5.36) ----------
+     Кнопка с data-insert вставляет свой текст в поле формы вкладки — туда, где
+     стоит курсор. Без скрипта кнопки просто подсказывают имена. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-insert]');
+    if (!b) return;
+    var pane = b.closest('[data-tab]') || document;
+    var ta = pane.querySelector('[data-insert-target]');
+    if (!ta) return;
+    var text = b.getAttribute('data-insert');
+    var at = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+    var end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : at;
+    ta.value = ta.value.slice(0, at) + text + ta.value.slice(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = at + text.length;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
   /* ---------- Редактор экрана входа (v4.71) ----------
      Фрейм показывает настоящий экран входа с тем, что сейчас в форме: поля
      уходят GET-запросом на страницу предпросмотра, а разбирает их тот же код,

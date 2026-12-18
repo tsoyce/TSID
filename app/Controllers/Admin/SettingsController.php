@@ -207,18 +207,18 @@ final class SettingsController extends AdminBase
                 break;
 
             case 'docs':
-                /* Владелец и контакт переехали в «Реквизиты»: два места для
-                   одних данных расходятся при первой же правке. Здесь их
-                   больше не пишем, а старые значения не трогаем — на них ещё
-                   могут стоять подстановки в чужих текстах. */
+                /* v5.36: у каждого документа своя вкладка и своя форма —
+                   сохраняем только присланные. Прежняя общая форма слала все
+                   тексты разом, и пропавшее поле стёрло бы документ. */
                 foreach (array_keys(\App\Core\Legal::DOCS) as $key) {
-                    /* Кнопка «взять шаблон» приходит тем же POST: подставляем
-                       заготовку вместо присланного текста, чтобы не заставлять
-                       человека копировать её руками. */
+                    if ($key === 'requisites' || !array_key_exists('body_' . $key, $_POST)) continue;
+                    /* Кнопка «Взять шаблон» приходит тем же POST: подставляем
+                       заготовку вместо присланного текста. */
                     $body = ($_POST['template'] ?? '') === $key
                         ? \App\Core\Legal::template($key)
-                        : (string)($_POST['body_' . $key] ?? '');
-                    \App\Core\Legal::save($key, $body, !empty($_POST['enabled_' . $key]));
+                        : (string)$_POST['body_' . $key];
+                    \App\Core\Legal::save($key, $body, !empty($_POST['enabled_' . $key]),
+                        !empty($_POST['ask_again_' . $key]));
                 }
                 break;
             /* Тексты писем. Пустое поле — не «стереть», а «как в поставке»:
@@ -290,32 +290,22 @@ final class SettingsController extends AdminBase
     }
 
     /** Ротация ключей подписи (§3.4): новый активен, старый в JWKS 48 ч. */
-    /**
-     * Реквизиты владельца — отдельным экраном, а не девятой вкладкой.
-     *
-     * Их дюжина, они длинные, и правят их редко и целиком: вкладка среди
-     * восьми других превратила бы «заполнить реквизиты» в поиск по вкладкам.
-     */
     public function requisites(): never
     {
-        $this->requirePerm('settings.read');
-        $this->requireGlobalAdmin();
-        settings_page('requisites', 'admin/requisites', [
-            'pageTitle' => t('Реквизиты'),
-            'fields' => \App\Core\Requisites::fields(),
-            'filled' => \App\Core\Requisites::filled(),
-        ], '<a class="btn btn-secondary" href="/admin/settings/section/docs">' . esc(t('К документам →')) . '</a>');
+        /* v5.36: реквизиты — вкладка «Документов». */
+        redirect('/admin/settings/section/docs#look-requisites');
     }
 
     public function saveRequisites(): never
     {
         $this->requirePerm('settings.write');
-        $this->requireGlobalAdmin();
+        $this->requireSuperadmin();
         \App\Core\Requisites::saveFromPost($_POST);
+        \App\Core\Legal::save('requisites', '', !empty($_POST['enabled_requisites']));
         Setting::flush();
         Audit::log('admin.settings.update', ['meta' => ['section' => 'requisites']]);
         Flash::success(t('Реквизиты сохранены.'));
-        redirect('/admin/settings/requisites');
+        redirect('/admin/settings/section/docs#look-requisites');
     }
 
     public function rotateKeys(): never
