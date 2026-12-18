@@ -28,7 +28,6 @@ $reqMissing = Requisites::missing();
            «укажите ИНН» внутри: два места для одних данных. */ ?>
   <section class="bento" data-tab="requisites">
     <div class="bento-card col-8">
-      <div class="bc-title"><?= esc(t('Реквизиты')) ?></div>
       <form method="post" action="/admin/settings/requisites">
         <?= csrf_field() ?>
         <?= field_toggle('enabled_requisites', t('Показывать страницу реквизитов'),
@@ -103,13 +102,13 @@ $reqMissing = Requisites::missing();
     <div class="bento-card col-4">
       <div class="bc-title"><?= esc(t('Как принимают')) ?></div>
       <p class="mb-8"><?= esc($askText[$docDef['ask']] ?? '') ?></p>
-      <div class="stack hint">
+      <div class="hint">
         <?php if ($ver > 0): ?>
-        <span><?= esc(t('Редакция :n', ['n' => $ver])) ?><?php if ($upd !== null): ?> · <?= esc(fmt_dt($upd, 'd.m.Y')) ?><?php endif; ?></span>
+        <div><?= esc(t('Редакция :n', ['n' => $ver])) ?><?php if ($upd !== null): ?> · <?= esc(fmt_dt($upd, 'd.m.Y')) ?><?php endif; ?></div>
         <?php endif; ?>
         <?php if ($tick && $ver > 0): ?>
-        <span><?= esc(t('Приняли: :n', ['n' => Legal::acceptedCount($docKey)])) ?>
-          <?php if (Legal::askSince($docKey) > 1): ?>· <?= esc(t('считаются с редакции :n', ['n' => Legal::askSince($docKey)])) ?><?php endif; ?></span>
+        <div><?= esc(t('Приняли: :n', ['n' => Legal::acceptedCount($docKey)])) ?>
+          <?php if (Legal::askSince($docKey) > 1): ?>· <?= esc(t('считаются с редакции :n', ['n' => Legal::askSince($docKey)])) ?><?php endif; ?></div>
         <?php endif; ?>
       </div>
 
@@ -121,7 +120,7 @@ $reqMissing = Requisites::missing();
         <?php foreach ($places as $ph => $val): ?>
         <button class="doc-place" type="button" data-insert="<?= esc($ph) ?>"
                 title="<?= esc($val !== '' ? $val : t('пусто: строка не выведется')) ?>">
-          <code><?= esc(trim($ph, '{} ')) ?></code><?php if ($val === ''): ?> <span class="text-warning">·</span><?php endif; ?></button>
+          <?= esc(trim($ph, '{} ')) ?><?php if ($val === ''): ?> <span class="text-warning">·</span><?php endif; ?></button>
         <?php endforeach; ?>
       </div>
       <p class="hint mt-8"><?= esc(t('Щелчок вставляет подстановку в текст.')) ?></p>

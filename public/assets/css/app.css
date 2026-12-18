@@ -2497,8 +2497,7 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .doc-places { display: flex; flex-wrap: wrap; gap: 4px; }
 .doc-place {
   padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
-  background: var(--surface-2); color: var(--text); font-size: var(--fs-13);
+  background: var(--surface-2); color: var(--text); font: 400 var(--fs-13)/1.4 var(--font-ui);
 }
 .doc-place:hover { border-color: var(--ink); }
-.doc-place code { font-size: inherit; background: none; padding: 0; }
 .legal-ticks .hint a { color: inherit; text-decoration: underline; }
