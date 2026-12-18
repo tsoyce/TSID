@@ -4339,6 +4339,72 @@ $mutations = [
         'to'    => "",
         'check' => 'tests/look_builder.php',
     ],
+    [
+        'why'   => 'реквизиты снова в две колонки, доверие и витрина в узких «Политиках» (v5.35)',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => '    <section class="bento-card sect-card">
+      <div class="sect-head">
+        <div class="bc-title"><?= esc(t(\'Доверие и токены\')) ?></div>',
+        'to'    => '    <section class="bento-card col-4">
+      <div class="sect-head">
+        <div class="bc-title"><?= esc(t(\'Доверие и токены\')) ?></div>',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'кнопка сохранения снова внутри последнего раздела (v5.35)',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => '      </div>
+    </section>
+    <?= form_actions() ?>
+  </form>',
+        'to'    => '      <?= form_actions() ?>
+      </div>
+    </section>
+  </form>',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Кого пускать» снова столбиком строк (v5.35)',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => '], (string)$c[\'access_policy\'], [\'cols\' => 3]) ?>',
+        'to'    => '], (string)$c[\'access_policy\'], [\'cols\' => 1, \'class\' => \'choices-rows\']) ?>',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'на телефоне раздел снова в две колонки (v5.35)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '  .sect-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+',
+        'to'    => '
+',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'ссылка установки снова среди ключей, а не во втором шаге (v5.35)',
+        'file'  => 'templates/admin/client/artifacts.php',
+        'from'  => '  <div class="bc-title"><?= esc(t(\'Ключи\')) ?></div>
+  <div class="row">
+',
+        'to'    => '  <div class="bc-title"><?= esc(t(\'Ключи\')) ?></div>
+  <div class="row">
+    <form><input type="hidden" name="action" value="install_link"></form>
+',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'в шаге набора снова три главные кнопки (v5.35)',
+        'file'  => 'templates/admin/client/artifacts.php',
+        'from'  => '<a data-download class="btn btn-secondary" href="/admin/clients/<?= (int)$c[\'id\'] ?>/integration.md">',
+        'to'    => '<a data-download class="btn btn-primary" href="/admin/clients/<?= (int)$c[\'id\'] ?>/integration.md">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'шаги снова без номеров (v5.35)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '  content: counter(step); position: absolute;',
+        'to'    => '  content: ""; position: absolute;',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
