@@ -222,12 +222,28 @@ $mailT = $src('templates/admin/logs_mail.php');
 ok(str_contains($mailT, '<table class="table table-cards">') && substr_count($mailT, '<td data-label=') === 5, 'почтовая очередь на телефоне — карточками');
 $orgLogs = $src('templates/admin/org/logs.php');
 ok(str_contains($orgLogs, '<table class="table table-cards">') && substr_count($orgLogs, '<td data-label=') === 4, 'журнал организации на телефоне — карточками');
-ok(str_contains($src('templates/admin/roles.php'), "return '<div class=\"cell-stack\">' . implode('<br>', \$out) . '</div>';"),
-    'роли ступени — одной обёрткой: на телефоне не выстраиваются в линию за край');
 ok(str_contains($app, '.table-cards tr:not(:has(> .cell-avatar, > .cell-check)) > .cell-primary { grid-column: 1 / -1; }')
     && str_contains($app, '.table-cards td.cell-clip { max-width: none; white-space: normal; overflow-wrap: anywhere; }'),
     'главное поле не первым — без пустого отступа слева; длинные детали переносятся');
 ok(str_contains($idcss, '.cover-yt > img { background: var(--surface-2); }'), 'под заставкой YouTube нет чёрного фрейма, пока картинка грузится');
+
+echo "\n── Лестница ролей и базовая тема (v5.33) ──\n";
+$rolesT = $src('templates/admin/roles.php');
+ok(str_contains($rolesT, '<ol class="ladder">') && !str_contains($rolesT, "<th><?= esc(t('Где выдаётся')) ?></th>"),
+    'лестница — ступенями списком, а не таблицей в четыре колонки');
+ok(str_contains($rolesT, "'<span class=\"role-chip-from\">' . esc((string)\$r['client_name']) . '</span>'"),
+    'роль портала — плашкой с именем портала приглушённым префиксом');
+ok(str_contains($rolesT, "\$tone = static fn(int \$lvl): string => \$lvl >= 80 ? 'is-top' : (\$lvl >= 50 ? 'is-mid' : 'is-low');")
+    && str_contains($app, '.rung.is-top .rung-lvl { background: var(--ink); color: var(--on-ink); }'),
+    'высота ступени видна цветом номера');
+ok(str_contains($rolesT, "<?php if (!\$empty): ?><div class=\"rung-roles\">"), 'пустая ступень — без прочерков');
+ok(str_contains($app, '.rung-body { min-width: 0;') && str_contains($app, '.role-chip-from { color: var(--text-3); overflow: hidden; text-overflow: ellipsis;'),
+    'длинное имя портала в плашке не распирает строку на телефоне');
+$tok = $src('public/assets/css/tokens.css');
+ok(str_contains($tok, "--font-ui: 'Onest', system-ui,") && str_contains($src('public/assets/fonts/fonts.css'), "url('/assets/fonts/onest-var-cyrillic.woff2')")
+    && is_file(SSO_ROOT . '/public/assets/fonts/onest-var-cyrillic.woff2'), 'шрифт базовой темы — Onest, свой файл');
+ok(str_contains($tok, '--bg: #EEF0F4;') && str_contains($tok, '--bg: #0E0D16;') && str_contains($tok, '--ink: #2C68F9;'),
+    'базовая палитра — холодный серый, графит и синий брендбука');
 
 echo "\n── Кнопки сервисов цветом сервиса (v5.31) ──\n";
 ok(str_contains($idcss, '.auth-alt-btn.is-brand { background: var(--brand-bg); border-color: transparent; color: #fff; }')

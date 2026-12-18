@@ -174,7 +174,7 @@ $catalog = App\Core\FontLibrary::catalogCached(); ?>
 <div class="bento">
   <div class="bento-card col-12">
     <?php if ($googleFonts === []): ?>
-      <p class="hint"><?= esc(t('Своих шрифтов пока нет — работают шрифты поставки: Golos Text, Inter, EB Garamond и шрифт устройства.')) ?></p>
+      <p class="hint"><?= esc(t('Своих шрифтов пока нет — работают шрифты поставки: Onest, Golos Text, Inter, EB Garamond и шрифт устройства.')) ?></p>
     <?php else: ?>
     <ul class="font-list">
       <?php foreach ($googleFonts as $slug => $gf): $used = App\Core\FontLibrary::usedBy($slug); ?>

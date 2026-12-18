@@ -85,7 +85,7 @@ final class PortalCover
     {
         $accent = (string)(Bridge::portalTheme($client)['accent'] ?? '');
         return preg_match('~^#[0-9A-F]{6}$~i', $accent) ? strtoupper($accent)
-            : (string)(Setting::get('branding.accent', '') ?: '#1D4ED8');
+            : (string)(Setting::get('branding.accent', '') ?: '#2C68F9');
     }
 
     /** Своя картинка администратора. Сайт её уже не заменит. */

@@ -209,6 +209,7 @@ final class Bridge
      * `system` — шрифт устройства: ничего не грузит и выглядит родным (v4.71).
      */
     public const FONTS = [
+        'onest'    => "'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif",
         'golos'    => "'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif",
         'inter'    => "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
         'system'   => "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -327,7 +328,7 @@ final class Bridge
     private const CONTROL_H = ['compact' => [36, 30], 'normal' => [40, 32], 'large' => [48, 38]];
 
     /** Для текста интерфейса — только рубленые: подписи полей в 13px антиквой не читаются. */
-    public const UI_FONTS = ['golos', 'inter', 'system'];
+    public const UI_FONTS = ['onest', 'golos', 'inter', 'system'];
 
     /** Нормы — те же, что у всего интерфейса: текст 4.5, рамка поля 3. */
     private const AA_TEXT = 4.5;
@@ -341,8 +342,8 @@ final class Bridge
      * Пустое поле значит «как у установки», и подсказка показывает, что это.
      */
     public const NATIVE = [
-        'background' => '#F5F5F4', 'surface' => '#FFFFFF', 'text' => '#1C1917',
-        'background_dark' => '#1C1917', 'surface_dark' => '#292524', 'text_dark' => '#FAFAF9',
+        'background' => '#EEF0F4', 'surface' => '#FFFFFF', 'text' => '#14121F',
+        'background_dark' => '#0E0D16', 'surface_dark' => '#17151F', 'text_dark' => '#F2F0FA',
     ];
 
     /**

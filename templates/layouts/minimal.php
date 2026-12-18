@@ -6,7 +6,7 @@ $appName = 'SSO';
 try { $appName = \App\Core\Setting::appName(); } catch (\Throwable) {}
 $htmlLang = 'ru';
 try { $htmlLang = lang(); } catch (\Throwable) {}
-$themeColor = '#1D4ED8';
+$themeColor = '#2C68F9';
 try { $themeColor = branding_theme_color(); } catch (\Throwable) {}
 /* Оформление на весь сайт (v4.77) — и на страницах ошибок; без базы — родное. */
 $look = '';

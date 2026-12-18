@@ -20,7 +20,7 @@ use App\Core\Setting;
 $v = static fn(string $k): string => isset($theme[$k]) ? (string)$theme[$k] : '';
 $hasDark = false;
 foreach (Bridge::COLORS as $name) if (isset($theme[$name . '_dark'])) $hasDark = true;
-$siteAccent = (string)Setting::get('branding.accent', '') ?: '#1D4ED8';
+$siteAccent = (string)Setting::get('branding.accent', '') ?: '#2C68F9';
 $colorLabels = [
     'accent' => [t('Акцент'), t('кнопки и ссылки')],
     'background' => [t('Фон страницы'), ''],
@@ -33,14 +33,14 @@ $siteLook = $scope === 'portal' ? Bridge::siteLook() : [];
 $colorField = static function (string $key, bool $dark) use ($v, $colorLabels, $siteAccent, $siteLook): string {
     $name = $key . ($dark ? '_dark' : '');
     [$label, $note] = $colorLabels[$key];
-    $native = $siteLook[$name] ?? ($key === 'accent' ? ($dark ? '#60A5FA' : $siteAccent) : Bridge::NATIVE[$name]);
+    $native = $siteLook[$name] ?? ($key === 'accent' ? ($dark ? '#6E9BFF' : $siteAccent) : Bridge::NATIVE[$name]);
     $value = $v($name);
     return field_color('look[' . $name . ']', $label, $value, $value !== '' ? $value : $native, [
         'id' => 'look-' . $name, 'placeholder' => $native, 'note' => $note]);
 };
 $fontSample = static fn(string $key): string =>
     '<span class="font-sample ff-' . esc($key) . '">Аа Вход</span>';
-$fontTitles = ['golos' => 'Golos Text', 'inter' => 'Inter', 'system' => t('Шрифт устройства'), 'garamond' => 'EB Garamond'];
+$fontTitles = ['onest' => 'Onest', 'golos' => 'Golos Text', 'inter' => 'Inter', 'system' => t('Шрифт устройства'), 'garamond' => 'EB Garamond'];
 /* Шрифты из Google, установленные у нас (v4.78): образец рисуется их же
    файлом — @font-face со своего домена. */
 $googleFonts = FontLibrary::installed();
@@ -129,7 +129,7 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
   };
   $seg = ['class' => 'choices-seg'];
   $weights = ['400' => t('Обычная'), '500' => t('Средняя'), '600' => t('Полужирная'), '700' => t('Жирная')];
-  $uiFonts = ['' => ['title' => t('Как у сайта'), 'sample' => $fontSample('golos')]];
+  $uiFonts = ['' => ['title' => t('Как у сайта'), 'sample' => $fontSample('onest')]];
   foreach (Bridge::UI_FONTS as $f) $uiFonts[$f] = ['title' => $fontTitles[$f], 'sample' => $fontSample($f)];
   foreach ($googleFonts as $slug => $gf) {
       if (FontLibrary::forUi(FontLibrary::key($slug))) $uiFonts[FontLibrary::key($slug)] = ['title' => $gf['family'], 'sample' => $googleSample($slug)];

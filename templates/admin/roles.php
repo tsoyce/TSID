@@ -73,41 +73,64 @@ $floors = static function (int $lvl): string {
     if ($lvl <= App\Core\Ladder::CEILING[App\Core\Scope::CLIENT]) $f[] = t('портал');
     return implode(', ', $f);
 };
+/* v5.33: роль — плашкой. Роль портала несёт имя портала приглушённым
+   префиксом: «Админ портала» системы и «Администратор» портала стоят рядом,
+   и различать их надо с одного взгляда. Число людей — в самой плашке. */
 $chips = static function (array $list, bool $portal): string {
-    if ($list === []) return '<span class="hint">—</span>';
     $out = [];
     foreach ($list as $r) {
         $n = (int)$r['users_count'];
-        $out[] = '<a href="/admin/roles/' . (int)$r['id'] . '">'
-            . ($portal ? esc((string)$r['client_name']) . ': ' : '') . esc($r['name']) . '</a>'
-            . ($n > 0 ? ' <span class="hint">· ' . $n . '</span>' : '');
+        $out[] = '<a class="role-chip" href="/admin/roles/' . (int)$r['id'] . '">'
+            . ($portal ? '<span class="role-chip-from">' . esc((string)$r['client_name']) . '</span>' : '')
+            . esc($r['name'])
+            . ($n > 0 ? '<span class="role-chip-n">' . $n . '</span>' : '') . '</a>';
     }
-    /* v5.32: одной обёрткой. На телефоне ячейка — строка «подпись · значение»
-       на flex, и каждая ссылка и <br> становились отдельным элементом ряда:
-       роли выстраивались в линию и уезжали за край («Суперадми…»). */
-    return '<div class="cell-stack">' . implode('<br>', $out) . '</div>';
+    return implode('', $out);
 };
+/* Что умеет ступень — одной строкой. Таблица «Ступень / Роли системы / Роли
+   порталов / Где выдаётся» пугала: четыре колонки, прочерки на пустых
+   ступенях и потолки этажей числами во вступлении. */
+$about = [
+    'owner'        => 'Всё, включая передачу владения.',
+    'sso_admin'    => 'Вся установка: люди, порталы, настройки.',
+    'org_admin'    => 'Своя организация и её порталы.',
+    'portal_admin' => 'Люди и роли одного портала.',
+    'editor'       => 'Правит содержимое.',
+    'moderator'    => 'Следит за порядком.',
+    'viewer'       => 'Видит, но не меняет.',
+    'user'         => 'Обычный вход.',
+    'guest'        => 'Только вход, без прав.',
+];
+/* Сила ступени — цветом номера: верх — сплошной акцент, середина —
+   подкраска, низ — серый. Высоту видно, не читая числа. */
+$tone = static fn(int $lvl): string => $lvl >= 80 ? 'is-top' : ($lvl >= 50 ? 'is-mid' : 'is-low');
 ?>
 <div class="bento-card" data-ladder>
   <div class="bc-title"><?= esc(t('Лестница ролей')) ?></div>
-  <p class="hint mb-16"><?= esc(t('Девять ступеней от гостя до владельца. Выдать можно только ступень ниже своей и не выше потолка места: портал — до 70, организация — до 80, система — до 98. Число рядом с ролью — сколько у неё людей.')) ?></p>
-  <div class="table-wrap">
-    <table class="table table-cards">
-      <thead><tr><th><?= esc(t('Ступень')) ?></th><th><?= esc(t('Роли системы')) ?></th>
-        <th><?= esc(t('Роли порталов')) ?></th><th><?= esc(t('Где выдаётся')) ?></th></tr></thead>
-      <tbody>
-      <?php foreach ($ladder as $step => $st): ?>
-        <tr data-step="<?= esc($step) ?>">
-          <td class="cell-primary"><span class="cell-main"><?= esc(t($st['title'])) ?></span>
-            <div class="hint mono"><?= (int)$st['level'] ?></div></td>
-          <td data-label="<?= esc(t('Роли системы')) ?>"><?= $chips($st['system'], false) ?></td>
-          <td data-label="<?= esc(t('Роли порталов')) ?>"><?= $chips($st['portal'], true) ?></td>
-          <td data-label="<?= esc(t('Где выдаётся')) ?>" class="hint"><?= esc($floors((int)$st['level'])) ?></td>
-        </tr>
-      <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
+  <p class="hint mb-16"><?= esc(t('Чем выше ступень, тем больше прав. Выдать можно только ступень ниже своей; ступени до 70 выдаются везде.')) ?></p>
+  <ol class="ladder">
+  <?php foreach ($ladder as $step => $st):
+    $lvl = (int)$st['level'];
+    $empty = $st['system'] === [] && $st['portal'] === [];
+    $here = $myLevel > 0 && App\Core\Ladder::step($myLevel) === $step;
+    /* Где выдаётся — только там, где меняется: выше портала этажей меньше.
+       Ниже 70 всё как у 70, и повторять три метки на каждой строке — шум. */
+    $where = $lvl >= App\Core\Ladder::OWNER ? [t('передаётся')]
+        : ($lvl >= App\Core\Ladder::CEILING[App\Core\Scope::CLIENT] ? array_map('trim', explode(',', $floors($lvl))) : []); ?>
+    <li class="rung <?= $tone($lvl) ?><?= $empty ? ' is-empty' : '' ?><?= $here ? ' is-mine' : '' ?>" data-step="<?= esc($step) ?>">
+      <span class="rung-lvl mono"><?= $lvl ?></span>
+      <div class="rung-body">
+        <div class="rung-head">
+          <span class="rung-title"><?= esc(t($st['title'])) ?></span>
+          <?php if ($here): ?><span class="badge badge-ink"><?= esc(t('вы здесь')) ?></span><?php endif; ?>
+          <?php if ($where !== []): ?><span class="rung-where"><?php foreach ($where as $w): ?><span><?= esc($w) ?></span><?php endforeach; ?></span><?php endif; ?>
+        </div>
+        <div class="hint"><?= esc(t($about[$step] ?? '')) ?></div>
+        <?php if (!$empty): ?><div class="rung-roles"><?= $chips($st['system'], false) ?><?= $chips($st['portal'], true) ?></div><?php endif; ?>
+      </div>
+    </li>
+  <?php endforeach; ?>
+  </ol>
 </div>
 
 <?php $mine = array_filter($system, static fn(array $r): bool => !$r['is_system']); ?>

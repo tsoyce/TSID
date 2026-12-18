@@ -11,12 +11,12 @@ use App\Core\LookSchemes;
 use App\Core\Setting;
 
 $th = $scheme['theme'];
-$siteAccent = (string)Setting::get('branding.accent', '') ?: '#1D4ED8';
+$siteAccent = (string)Setting::get('branding.accent', '') ?: '#2C68F9';
 $col = static function (string $key) use ($th, $siteAccent): string {
     $v = (string)($th[$key] ?? '');
     if ($v !== '') return $v;
     if ($key === 'accent') return $siteAccent;
-    if ($key === 'accent_dark') return (string)($th['accent'] ?? '') ?: '#60A5FA';
+    if ($key === 'accent_dark') return (string)($th['accent'] ?? '') ?: '#6E9BFF';
     return Bridge::NATIVE[$key] ?? '#888888';
 };
 $font = (string)($th['font_display'] ?? $th['font'] ?? '');
