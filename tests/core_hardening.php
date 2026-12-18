@@ -282,11 +282,11 @@ try {
         'response_type' => 'code', 'client_id' => $tpClientId, 'redirect_uri' => 'https://third.example/cb',
         'scope' => 'openid profile', 'state' => 'tp', 'nonce' => 'tp', 'code_challenge' => $challenge, 'code_challenge_method' => 'S256',
     ]));
+    /* v5.36: документы принимают один раз, не на входе в каждый портал. */
     $setDocs(true);
     [, $cp] = http('GET', SSO . '/consent');
-    ok(str_contains($cp, 'name="agree"') && str_contains($cp, '/legal/privacy'), 'с документами — галочка со ссылкой');
-    [$st, , $loc] = http('POST', SSO . '/consent', ['_csrf' => csrfOf($cp), 'decision' => 'allow']);
-    ok(str_contains((string)$loc, '/consent'), 'с документами без галочки — назад на экран', "loc=$loc");
+    ok(str_contains($cp, 'Сторонний пробный') && !str_contains($cp, 'name="agree"') && !str_contains($cp, 'name="accept[]"'),
+        'с документами на экране портала галочек нет');
     $setDocs(false);
     [, $cp] = http('GET', SSO . '/consent');
     ok(str_contains($cp, 'Сторонний пробный') && !str_contains($cp, 'name="agree"'),

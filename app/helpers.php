@@ -904,6 +904,39 @@ function legal_links(): array
     }
     return $out;
 }
+/**
+ * Галочки документов — одна разметка для регистрации, соцвхода и экрана
+ * «Примите документы» (v5.36). Раньше её набирали в трёх местах по-разному.
+ *
+ * Соглашение — «Принимаю …», согласие на обработку данных — своей отдельной
+ * галочкой «Даю …». Политика — ссылкой ниже, без галочки: её читают, а не
+ * подписывают. Галочки не предустановлены: согласие, проставленное за
+ * человека, — не согласие.
+ *
+ * @param array<string, array{acc: string, ask: string}> $docs из Legal::requiringConsent()/pending()
+ */
+function legal_ticks(array $docs, string $error = ''): string
+{
+    $out = '';
+    foreach ($docs as $key => $doc) {
+        $verb = ($doc['ask'] ?? '') === 'consent' ? t('Даю') : t('Принимаю');
+        $out .= '<label class="checkbox mb-8">'
+            . '<input type="checkbox" name="accept[]" value="' . esc($key) . '" required>'
+            . '<span>' . esc($verb) . ' <a href="/legal/' . esc($key) . '" target="_blank" rel="noopener">'
+            . esc($doc['acc']) . '</a></span></label>';
+    }
+    $read = App\Core\Legal::readLinks();
+    if ($read !== []) {
+        $links = [];
+        foreach ($read as $title => $href) {
+            $links[] = '<a href="' . esc($href) . '" target="_blank" rel="noopener">' . esc($title) . '</a>';
+        }
+        $out .= '<p class="hint mb-8">' . implode(' · ', $links) . '</p>';
+    }
+    if ($error !== '') $out .= '<div class="field-error">' . esc($error) . '</div>';
+    return $out === '' ? '' : '<div class="legal-ticks">' . $out . '</div>';
+}
+
 /** Текст подвала: настройка или дефолт. */
 function branding_footer(): string
 {

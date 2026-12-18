@@ -160,6 +160,7 @@ step "Кнопки сервисов входа и idp_hint" php $PHP_FLAGS tests
 step "Окно входа: Telegram переходом, без лишних окон" php $PHP_FLAGS tests/login_window.php
 step "Дубли: подсказка, «Войти и привязать», объединение в админке" php $PHP_FLAGS tests/duplicates.php
 step "Списки порталов и организаций" php $PHP_FLAGS tests/admin_lists.php
+step "Документы по местам" php $PHP_FLAGS tests/legal_docs.php
 step "Экраны людей: роли, сессии, действия" php $PHP_FLAGS tests/admin_people.php
 step "Журналы: без статики и стуков сканеров" php $PHP_FLAGS tests/admin_logs.php
 # Боты на регистрации (v4.95): 64 за шесть дней с девяти подсетей, удалять — по одному.

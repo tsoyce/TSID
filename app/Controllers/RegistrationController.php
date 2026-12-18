@@ -279,12 +279,8 @@ final class RegistrationController
         /* Согласие — явными галочками, как на экране соцвхода (v4.2): согласие,
            проставленное за человека, — не согласие. */
         $docs = \App\Core\Legal::requiringConsent();
-        $accepted = (array)($_POST['accept'] ?? []);
-        foreach (array_keys($docs) as $key) {
-            if (!in_array($key, $accepted, true)) {
-                $errors['accept'] = 'Чтобы создать аккаунт, нужно принять все документы.';
-                break;
-            }
+        if (!\App\Core\Legal::allTicked($docs, $_POST['accept'] ?? null)) {
+            $errors['accept'] = t('Чтобы создать аккаунт, нужно принять все документы.');
         }
         if ($errors !== []) self::render('profile', ['old' => $old, 'errors' => $errors]);
         /* Пока человек вводил имя, адрес мог занять другой — тем же путём или

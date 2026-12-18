@@ -429,6 +429,9 @@ $router->get('/api/v1/audit', [App\Controllers\ApiController::class, 'auditList'
 /* --- Системные --- */
 /* Страница «О сервисе»: версия движка и история релизов, ссылка — в подвале */
 /* Правовые документы: публичные, без входа — их читают до регистрации */
+/* «Примите документы» (v5.36) — раньше /legal/{key}, иначе accept сочтётся документом */
+$router->get('/legal/accept', [App\Controllers\LegalController::class, 'accept'], ['auth']);
+$router->post('/legal/accept', [App\Controllers\LegalController::class, 'acceptSave'], ['auth']);
 $router->get('/legal/{key}', [App\Controllers\LegalController::class, 'show']);
 $router->get('/about', [App\Controllers\AboutController::class, 'index']);
 $router->get('/status', [StatusController::class, 'status'], ['api']);

@@ -171,23 +171,46 @@ ok($st === 302 && str_contains($authUrl, '/authorize?') && str_contains($authUrl
 [$st, , $toConsent] = http('GET', $authUrl);
 ok($st === 302 && str_contains($toConsent, '/consent'),
     'первый вход в доверенный сервис спрашивает согласие', "loc=$toConsent");
-/* Галочка — только когда установка требует принять документы (v4.70).
-   Включаем документ на время проверки: тогда «Продолжить» без отметки —
-   не согласие, а промах по кнопке. */
+/* v5.36: документов на экране входа в портал нет даже при включённых
+   документах — их принимают один раз, а прежняя галочка нигде не писалась. */
 \App\Core\Legal::save('privacy', \App\Core\Legal::template('privacy'), true);
 [, $consentPage] = http('GET', SSO . '/consent');
-ok(str_contains($consentPage, 'Тестовый портал') && str_contains($consentPage, 'name="agree"')
-    && str_contains($consentPage, 'href="/legal/privacy"'),
-    'с документами на экране сервис и галочка со ссылкой на документ');
-[$st, , $noAgreeLoc] = http('POST', SSO . '/consent',
-    ['_csrf' => csrfOf($consentPage), 'decision' => 'allow']);
-ok($st === 302 && str_contains((string)$noAgreeLoc, '/consent'),
-    'без галочки возвращает на тот же экран, а не выбрасывает из потока',
-    "loc=" . substr((string)$noAgreeLoc, 0, 80));
+ok(str_contains($consentPage, 'Тестовый портал') && !str_contains($consentPage, 'name="agree"')
+    && !str_contains($consentPage, 'name="accept[]"'),
+    'на экране входа в портал документов нет: их принимают один раз');
+\App\Core\Legal::save('privacy', \App\Core\Legal::template('privacy'), false);
+
+/* Документ с галочкой включён, а человек его не принимал (заведён без
+   регистрации) — перед порталом встаёт «Примите документы». */
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent'), true);
+[$st, , $toAccept] = http('GET', $authUrl);
+ok($st === 302 && str_contains((string)$toAccept, '/legal/accept'),
+    'непринятый документ: сначала «Примите документы»', "loc=$toAccept");
+[, $acceptPage] = http('GET', SSO . '/legal/accept');
+ok(str_contains($acceptPage, 'name="accept[]" value="consent"') && str_contains($acceptPage, 'Даю'),
+    'согласие на обработку данных — своей галочкой «Даю …»');
+[$st, , $accLoc] = http('POST', SSO . '/legal/accept', ['_csrf' => csrfOf($acceptPage)]);
+ok($st === 302 && str_contains((string)$accLoc, '/legal/accept'), 'без галочки дальше не пускает');
+[$st, , $accLoc] = http('POST', SSO . '/legal/accept', ['_csrf' => csrfOf($acceptPage), 'accept' => ['consent']]);
+ok($st === 302 && str_contains((string)$accLoc, '/authorize?') && str_contains((string)$accLoc, 'client_id='),
+    'с галочкой — обратно в поток портала', "loc=" . substr((string)$accLoc, 0, 80));
+[, , $again] = http('GET', $authUrl);
+ok(str_contains((string)$again, '/consent'), 'принятое второй раз не спрашивается');
+/* Правка текста поднимает редакцию, но не переспрашивает — переспрашивает
+   владелец сам галочкой «Попросить принять заново». */
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent') . "\n\nПравка.", true);
+[, , $again] = http('GET', $authUrl);
+ok(str_contains((string)$again, '/consent'), 'правка без «принять заново» не переспрашивает');
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent') . "\n\nПравка два.", true, true);
+[, , $again] = http('GET', $authUrl);
+ok(str_contains((string)$again, '/legal/accept'), '«Попросить принять заново» спрашивает новую редакцию');
+[, $acceptPage] = http('GET', SSO . '/legal/accept');
+ok(str_contains($acceptPage, 'Документы обновились'), 'и говорит, что документы обновились');
+http('POST', SSO . '/legal/accept', ['_csrf' => csrfOf($acceptPage), 'accept' => ['consent']]);
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent'), false);
 
 /* Без документов галочка повторяла кнопку «Продолжить» — лишний щелчок на
    самом частом экране. Теперь её нет, и согласие — сама кнопка. */
-\App\Core\Legal::save('privacy', \App\Core\Legal::template('privacy'), false);
 [, $consentPage] = http('GET', SSO . '/consent');
 ok(str_contains($consentPage, 'Тестовый портал') && !str_contains($consentPage, 'name="agree"'),
     'без документов галочки нет — только «Продолжить» и «Не сейчас»');
@@ -426,7 +449,7 @@ echo "═══ 10. Регистрация + подтверждение почт
 @unlink($JAR);
 /* Галочки появляются только у включённых документов (опциональность §1):
    на свежей установке их нет вовсе. Включаем документ, чтобы проверить путь. */
-\App\Core\Legal::save('privacy', \App\Core\Legal::template('privacy'), true);
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent'), true);
 [, $regPage] = http('GET', SSO . '/register');
 $csrf = csrfOf($regPage);
 $email = 'user' . time() . '@test.local';
@@ -445,6 +468,10 @@ ok($st === 200 && $noAgreeId === 0 && str_contains($noAgree, 'нужно при�
 
 [$st, $loc] = signup(SSO, $email, ['first_name' => 'Пётр', 'last_name' => 'Тестов']);
 ok($st === 302 && str_contains($loc, '/profile'), 'регистрация сразу логинит (pending)');
+/* Принятое при регистрации записано: экрана «Примите документы» после неё нет. */
+$regUid = (int)\App\Core\DB::val('SELECT id FROM {users} WHERE email = ?', [$email]);
+ok(\App\Core\Legal::pending($regUid) === [], 'согласие при регистрации записано');
+\App\Core\Legal::save('consent', \App\Core\Legal::template('consent'), false);
 
 /* Ошибка поля показывается У ПОЛЯ и красит его. Раньше `is-invalid` ставили
    руками рядом с выводом текста, и половина мест ставила только одно из двух:

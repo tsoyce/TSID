@@ -21,7 +21,6 @@ $scopeHuman = [
     'offline_access' => t('Доступ без вашего присутствия (обновление данных в фоне)'),
 ];
 $trusted = (bool)($client['is_trusted'] ?? false);
-$docs = \App\Core\Legal::requiringConsent();
 $app = \App\Core\Setting::appName();
 ?>
 <?php /* Заголовок экрана — он же контекст: вкладок здесь нет, и «Вход в
@@ -54,24 +53,11 @@ $app = \App\Core\Setting::appName();
 
 <form method="post" action="/consent" class="stack">
   <?= csrf_field() ?><?= App\Core\Resume::field() ?>
-  <?php /* Галочка — только когда есть что принимать (v4.70). Документы
-           установки требуют отметки: пассивная строка «продолжая, вы
-           соглашаетесь» согласием с ними не является. А без документов
-           галочка «я хочу пользоваться этим сервисом» повторяла кнопку
-           «Продолжить» — лишний щелчок на самом частом экране продукта.
-           Так же устроена регистрация: выключены документы — блока нет.
-           Отметка у доступа ставится нажатием «Продолжить» в обоих случаях.
-
-           Документы — каждый своей строкой. Через запятую в одну строку
-           «политику конфиденциальности, согласие на обработку персональных
-           данных» читались как один документ с длинным названием. */ ?>
-  <?php if ($docs !== []): ?>
-  <label class="checkbox mb-8">
-    <input type="checkbox" name="agree" value="1" required>
-    <span><?= esc(t('Я хочу пользоваться этим сервисом')) ?> <?= esc(t('и принимаю:')) ?>
-      <span class="consent-docs"><?php foreach ($docs as $key => $doc): ?><a href="/legal/<?= esc($key) ?>" target="_blank" rel="noopener"><?= esc(mb_strtolower($doc['acc'] ?: $doc['title'])) ?></a><?php endforeach; ?></span></span>
-  </label>
-  <?php endif; ?>
+  <?php /* Документов здесь нет (v5.36). Их принимают один раз — при
+           регистрации или на экране «Примите документы», который встаёт перед
+           этим, если что-то не принято. Прежняя галочка «и принимаю: …» стояла
+           на входе в каждый портал и никуда не записывалась. Согласие на
+           передачу данных порталу — сама кнопка «Продолжить». */ ?>
   <button class="btn btn-primary btn-block" name="decision" value="allow" type="submit"><?= esc(t('Продолжить')) ?></button>
   <button class="btn btn-secondary btn-block" name="decision" value="deny" type="submit"><?= esc(t('Не сейчас')) ?></button>
 </form>

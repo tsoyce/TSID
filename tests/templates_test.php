@@ -430,7 +430,9 @@ foreach (walk("$root/app/Controllers", ['php']) as $f) {
            сохранения окажется не там, где был. Именно так и было с `#docs`:
            вкладка называется `tab-docs`, блока `docs` нет, и сохранение
            документов возвращало на брендинг. */
-        if (!isset($tabIds[$r[2]]) && !isset($elementIds[$r[2]])) {
+        /* `#look-X` открывает вкладку X лентой вкладок (v5.34, v5.36). */
+        $look = str_starts_with($r[2], 'look-') && isset($tabIds[substr($r[2], 5)]);
+        if (!$look && !isset($tabIds[$r[2]]) && !isset($elementIds[$r[2]])) {
             $hint = isset($tabIds['tab-' . $r[2]]) ? " — вкладка называется tab-{$r[2]}" : '';
             $anchorBad[] = basename($f) . ": {$r[1]} — якорь никуда не ведёт" . $hint;
         }

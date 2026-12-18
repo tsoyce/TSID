@@ -226,6 +226,7 @@ final class Audit
         'admin.appearance.update' => 'Изменено оформление',
         'admin.backup.download' => 'Скачана резервная копия',
         'legal.updated' => 'Изменён документ',
+        'legal.accepted' => 'Приняты документы',
         'danger.open' => 'Открыта опасная зона',
         'system.owner.set' => 'Назначен владелец установки',
         'housekeeping.orphans' => 'Уборка осиротевших записей',

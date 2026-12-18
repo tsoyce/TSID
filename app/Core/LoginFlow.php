@@ -109,7 +109,11 @@ final class LoginFlow
         ]);
         unset($_SESSION['pending_2fa']);
         self::markFresh();
-        return self::nextUrl();
+        /* Не принятые документы (v5.36) — экраном между входом и тем, куда
+           человек шёл. Одна проверка на все пути входа. */
+        $popup = self::pendingIsPopup();
+        $next = self::nextUrl();
+        return Legal::stopFor((int)$user['id'], $next, $popup) ?? $next;
     }
 
     /** Куда идти после входа: отложенный OAuth → ключ возврата → return_to → профиль. */

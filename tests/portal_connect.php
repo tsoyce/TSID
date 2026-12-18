@@ -274,10 +274,8 @@ try {
        'экран говорит, что портал работает через SSO, а не что он «сервис SSO»');
     ok(!str_contains($consentPage, 'Пароль сервису не передаётся') && !str_contains($consentPage, 'Больше ничего'),
        'у доверенного портала нет строки про «перечисленные данные» — перечня на экране нет');
-    $docLinks = preg_match('~class="consent-docs">(.*?)</span>~s', $consentPage, $dm)
-        ? preg_match_all('~<a [^>]*href="/legal/~', $dm[1]) : 0;
-    ok($docLinks === count(App\Core\Legal::requiringConsent()) && !str_contains($dm[1] ?? '', '</a>, <a'),
-       'документы — каждый своей строкой, а не одной фразой через запятую', "ссылок в блоке: $docLinks");
+    ok(!str_contains($consentPage, 'name="accept[]"') && !str_contains($consentPage, 'name="agree"'),
+       'документов на экране входа в портал нет: их принимают один раз (v5.36)');
     Client::update((int)$p['id'], ['is_trusted' => 0]);
     [, , $toConsent2] = http('GET', authorizeUrl($p['client_id'], $cb), [], [], $dblJar);
     [, $consentPage2] = http('GET', $abs((string)$toConsent2), [], [], $dblJar);

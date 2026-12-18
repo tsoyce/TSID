@@ -53,13 +53,7 @@ $_SESSION = [];
 echo "\n── Мелочи, найденные на снимках ──\n";
 ok(str_contains($src('app/helpers.php'), "esc((\$r['actor'] ?? '') !== '' ? (string)\$r['actor'] : t('система'))"),
     'в журнале портала действие системы подписано словом, а не висячим «—» после заголовка с тире');
-$docs = $src('templates/admin/settings/docs.php');
-ok(str_contains($docs, "' <a href=\"/admin/settings/requisites\">' . esc(t('Заполнить →')) . '</a>', 'warning', true)"),
-    'в «Документах» ссылка «Заполнить →» — ссылка, а не её HTML-код на экране');
-$req = $src('templates/admin/requisites.php');
-ok(!str_contains($req, '<p class="muted mb-16">') && str_contains($src('app/Controllers/Admin/SettingsController.php'),
-    "'<a class=\"btn btn-secondary\" href=\"/admin/settings/section/docs\">' . esc(t('К документам →')) . '</a>'"),
-    'в «Реквизитах» одно пояснение, ссылка на документы — кнопкой в шапке');
+/* «Заполнить →» и экран «Реквизитов» ушли во вкладки «Документов» (v5.36): см. tests/legal_docs.php. */
 ok(str_contains($src('tests/admin_smoke.php'), "\\App\\Core\\Setting::set('branding.footer', (string)\$footerWas)"),
     'смоук возвращает подпись подвала, подставленную из файла настроек');
 

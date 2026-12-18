@@ -126,6 +126,15 @@ final class AuthorizeFlow
             redirect('/login' . ($rt !== '' ? '?rt=' . urlencode($rt) : ''));
         }
 
+        /* 4б. Документы установки (v5.36): что-то не принято — сначала экран
+           «Примите документы», потом обратно сюда. Тихая проверка (prompt=none)
+           экрана показать не может и проходит: спросим при следующем входе с
+           экраном. */
+        if ($prompt !== 'none') {
+            $stop = \App\Core\Legal::stopFor((int)$user['id'], '/authorize?' . http_build_query($q), LoginFlow::compact($q));
+            if ($stop !== null) redirect($stop);
+        }
+
         /* 5. Доступ ≠ роль (§9.1) */
         $accessStatus = Access::resolveForLogin((int)$user['id'], $client);
         if ($accessStatus !== 'active') {
