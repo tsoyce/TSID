@@ -656,7 +656,7 @@ function fmt_duration(int $sec): string
  */
 function mail_button(string $url, string $label): string
 {
-    $ink = App\Core\Palette::report((string)App\Core\Setting::get('branding.accent', '') ?: '#1D4ED8');
+    $ink = App\Core\Palette::report((string)App\Core\Setting::get('branding.accent', '') ?: '#2C68F9');
     return '<p style="text-align:center;margin:24px 0">'
         . '<a href="' . esc($url) . '" style="background:' . esc($ink['ink'])
         . ';color:' . esc($ink['on_ink'])
@@ -772,7 +772,7 @@ function branding_accent_style(): string
 function branding_theme_color(): string
 {
     $accent = branding_accent();
-    return $accent !== '' ? App\Core\Palette::normalize($accent) : '#1D4ED8';
+    return $accent !== '' ? App\Core\Palette::normalize($accent) : '#2C68F9';
 }
 
 /**
@@ -2373,7 +2373,7 @@ function field_color(string $name, string $label, string $value, string $resolve
         . '</label>'
         . '<div class="copyfield">'
         . '<input class="input mono" id="' . esc($id) . '" name="' . esc($name) . '"' . $notes['attrs']
-        . ' value="' . esc($value) . '" placeholder="' . esc($opt['placeholder'] ?? '#1D4ED8') . '"'
+        . ' value="' . esc($value) . '" placeholder="' . esc($opt['placeholder'] ?? '#2C68F9') . '"'
         . ' maxlength="7" data-accent-hex>'
         . '<input class="input-color" type="color" value="' . esc($resolved) . '"'
         . ' aria-label="' . esc(t('Выбрать цвет пипеткой')) . '" data-accent-pick>'

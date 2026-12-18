@@ -54,8 +54,8 @@ final class FedCmController
             'id_assertion_endpoint' => '/fedcm/assertion',
             'login_url' => '/login',
             'branding' => [
-                'background_color' => \App\Core\Palette::normalize(branding_accent() ?: '#1D4ED8'),
-                'color' => \App\Core\Palette::derive(branding_accent() ?: '#1D4ED8')['on_ink'],
+                'background_color' => \App\Core\Palette::normalize(branding_accent() ?: '#2C68F9'),
+                'color' => \App\Core\Palette::derive(branding_accent() ?: '#2C68F9')['on_ink'],
                 'name' => Setting::appName(),
                 'icons' => [[
                     'url' => base_url('/branding/fedcm-icon.png'),

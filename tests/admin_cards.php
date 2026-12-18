@@ -206,7 +206,7 @@ try {
     ok(str_contains($roles, 'data-ladder') && substr_count($roles, 'data-step="') === 9,
        'роли разложены по девяти ступеням лестницы');
     $stepRow = static function (string $html, string $step): string {
-        return preg_match('~<tr data-step="' . $step . '">(.*?)</tr>~s', $html, $m) ? $m[1] : '';
+        return preg_match('~<li class="rung[^"]*" data-step="' . $step . '">(.*?)</li>~s', $html, $m) ? $m[1] : '';
     };
     $adminRole = App\Models\Role::findBySlug('client_admin');
     ok($adminRole !== null && str_contains($stepRow($roles, 'portal_admin'), '/admin/roles/' . (int)$adminRole['id'] . '"'),

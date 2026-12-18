@@ -40,8 +40,9 @@ final class Palette
      * В тёмной теме наоборот: карточка (#292524) светлее фона (#1C1917), и
      * худший случай — карточка. Поэтому здесь остаётся surface.
      */
-    private const SURFACE_LIGHT = '#F5F5F4';
-    private const SURFACE_DARK = '#292524';
+    /* v5.33: базовая тема — холодный серый фон и тёмная карточка. */
+    private const SURFACE_LIGHT = '#EEF0F4';
+    private const SURFACE_DARK = '#17151F';
 
     private const WHITE = '#FFFFFF';
     /** Не чистый чёрный: на цветной заливке он выглядит грязно. */

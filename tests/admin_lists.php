@@ -98,7 +98,10 @@ ok(str_contains($css, '.list-card-foot .is-warn, .list-card-foot .is-warn .icon 
 echo "\n── Список ролей ──\n";
 $role = static fn(array $r): array => $r + ['description' => null, 'users_count' => 0, 'access_level' => 20,
     'is_system' => 1, 'client_id' => null, 'client_slug' => null];
-$rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byClient' => [], 'system' => [
+$rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byClient' => [
+    5 => ['name' => 'Портал', 'roles' => [$role(['id' => 11, 'slug' => 'admin', 'name' => 'Администратор', 'access_level' => 70,
+        'is_system' => 0, 'client_id' => 5, 'client_slug' => 'p', 'client_name' => 'Портал'])]],
+], 'system' => [
     $role(['id' => 7, 'slug' => 'client_admin', 'name' => 'Админ портала', 'description' => 'Люди и роли своего портала',
         'users_count' => 6, 'access_level' => 70]),
     $role(['id' => 8, 'slug' => 'editor', 'name' => 'Редактор', 'is_system' => 0, 'users_count' => 2]),
@@ -107,16 +110,18 @@ $rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byC
 /* v5.16: встроенные роли — на ступенях лестницы, своя — ещё и строкой
    таблицы, где её можно удалить. */
 $stepOf = static fn(string $step): string
-    => preg_match('~<tr data-step="' . $step . '">(.*?)</tr>~s', $rl, $m) ? $m[1] : '';
-ok(str_contains($stepOf('portal_admin'), '<a href="/admin/roles/7">Админ портала</a> <span class="hint">· 6</span>'),
+    => preg_match('~<li class="rung[^"]*" data-step="' . $step . '">(.*?)</li>~s', $rl, $m) ? $m[1] : '';
+ok(str_contains($stepOf('portal_admin'), '<a class="role-chip" href="/admin/roles/7">Админ портала<span class="role-chip-n">6</span></a>'),
     'встроенная роль — на своей ступени, с числом людей');
-ok(str_contains($stepOf('user'), '<a href="/admin/roles/9">Читатель</a>') && !str_contains($stepOf('user'), 'Читатель</a> <span'),
+ok(str_contains($stepOf('user'), '<a class="role-chip" href="/admin/roles/9">Читатель</a>'),
     'роль без людей — на своей ступени и без «· 0»');
+ok(str_contains($stepOf('portal_admin'), '<a class="role-chip" href="/admin/roles/11"><span class="role-chip-from">Портал</span>Администратор</a>'),
+    'роль портала — на своей ступени, с именем портала (v5.33)');
 ok(strpos($rl, '>Редактор</a>') !== false && strpos($rl, '<span class="mono">editor</span>') !== false,
     'своя роль в таблице: название, машинное имя — строкой под ним');
 ok(str_contains($rl, '<a href="/admin/users?role=8">2 человека</a>'),
     'число людей своей роли — ссылкой на список с этой ролью');
-ok(!str_contains($rl, '>Права<') && substr_count($rl, '/delete"') === 1,
+ok(!str_contains($rl, '>Права<') && substr_count($rl, '/delete"') === 2,
     'кнопки «Права» нет; удалить можно только свою роль');
 
 echo "\n── Карточка роли ──\n";

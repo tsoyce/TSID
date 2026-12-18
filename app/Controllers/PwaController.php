@@ -33,7 +33,7 @@ final class PwaController
      */
     public static function iconVersion(): string
     {
-        $accent = Palette::normalize(branding_accent() ?: '#1D4ED8');
+        $accent = Palette::normalize(branding_accent() ?: '#2C68F9');
         $srcFile = branding_favicon_file();
         $srcStamp = $srcFile !== null ? (string)filemtime($srcFile) : 'none';
         return substr(sha1($accent . '|' . $srcStamp . '|' . Setting::appName() . '|' . self::CACHE_VERSION), 0, 12);
@@ -43,7 +43,7 @@ final class PwaController
     public function manifest(): never
     {
         $name = Setting::appName();
-        $accent = branding_accent() ?: '#1D4ED8';
+        $accent = branding_accent() ?: '#2C68F9';
         $derived = Palette::derive($accent);
         $v = '?v=' . self::iconVersion();
 
@@ -106,7 +106,7 @@ final class PwaController
         $maskable = $m[1] === 'maskable';
         $size = (int)$m[2];
 
-        $accent = Palette::normalize(branding_accent() ?: '#1D4ED8');
+        $accent = Palette::normalize(branding_accent() ?: '#2C68F9');
         $srcFile = branding_favicon_file();
         /* Ключ кэша включает акцент и исходник: сменилось любое — картинка новая */
         $key = self::iconVersion();

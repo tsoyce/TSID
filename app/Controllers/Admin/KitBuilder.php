@@ -18,7 +18,7 @@ final class KitBuilder
            пересчитанный: Palette подбирает заливку и текст поверх неё по
            контрасту, и светлый фирменный цвет владельца не должен превратиться
            в белые буквы на жёлтом у сорока порталов сразу. */
-        $accent = \App\Core\Palette::derive((string)\App\Core\Setting::get('branding.accent', '#1D4ED8'));
+        $accent = \App\Core\Palette::derive((string)\App\Core\Setting::get('branding.accent', '#2C68F9'));
         $appName = \App\Core\Setting::appName();
 
         return [

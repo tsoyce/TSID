@@ -9,7 +9,7 @@
 </table>
 
 <p style="text-align:center;margin:24px 0">
-  <a href="<?= esc($action_url) ?>" style="background:#1D4ED8;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block"><?= esc($action_label) ?></a>
+  <a href="<?= esc($action_url) ?>" style="background:#2C68F9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block"><?= esc($action_label) ?></a>
 </p>
 
 <p style="font-size:12px;color:#78716C"><?= esc(t('Не узнаёте это действие? Смените пароль и завершите все сессии в разделе «Безопасность». Отключить такие письма можно в настройках аккаунта.')) ?></p>
