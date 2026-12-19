@@ -1442,6 +1442,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
   display: flex; flex-direction: column-reverse; gap: 8px; max-width: 360px;
   pointer-events: none;
 }
+/* v5.38: пока внизу плывёт полоса «Сохранить», тосты встают над ней. На
+   телефоне тост ошибки (он не гаснет сам) ложился прямо на кнопку, и
+   сохранить исправленное было нельзя, пока не закроешь сообщение. */
+:root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }
 .toast {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 12px 16px 12px 14px; border-radius: 999px;
@@ -1846,6 +1850,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 900px) { .grid-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+/* v5.38: короткие пары полей (имя и фамилия) и на телефоне остаются рядом:
+   по 170px им хватает, а столбиком регистрация уходила за экран. */
+.grid-2.is-keep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 /* Числовое поле не должно растягиваться на всю колонку — «10» в поле
    шириной 500px выглядит нелепо и мешает читать форму */
 .stack > * + * { margin-top: 12px; }
@@ -2168,9 +2175,23 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .qr-login { text-align: center; }
 .qr-login-box { width: 208px; height: 208px; }
 .qr-login-box.is-stale { opacity: .25; }
-/* v5.14: сканер в кабинете — квадрат кадра, код на экране тоже квадратный. */
-.qr-scan { text-align: center; }
-.qr-scan-video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-m); background: #000; margin-bottom: 8px; }
+/* v5.38: сканер — в один экран. Страница ровно в высоту окна, кадр
+   забирает то, что осталось от заголовка, поля и подвала (от 180 до 420px):
+   на iPhone с панелью Safari и на высоком экране одинаково без прокрутки.
+   Подсказка — плашкой на кадре, а не строкой под ним. */
+.qr-scan {
+  position: relative; flex: 1 1 0; min-height: 180px; max-height: 420px; margin-bottom: 12px;
+  display: flex; flex-direction: column; justify-content: center; text-align: center;
+}
+.qr-scan-video { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; border-radius: var(--radius-m); background: #000; }
+.qr-scan-status { margin: 8px 0 0; font-size: var(--fs-13); color: var(--text-2); }
+.qr-scan-status:empty { display: none; }
+.qr-scan-video:not([hidden]) ~ .qr-scan-status {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px);
+  margin: 0; padding: 4px 12px; border-radius: 999px; background: rgb(0 0 0 / .55); color: #fff;
+}
+.qr-paste { display: flex; gap: 8px; }
+.qr-paste .input { flex: 1 1 auto; min-width: 0; }
 .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
 /* Кнопка фильтра — к правому краю полосы. Фильтров бывает шесть, они не влезают
    в строку, и кнопка переносилась на вторую — к левому краю, где выглядела
@@ -2532,3 +2553,4 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .step-title { font-weight: 600; margin-bottom: 4px; }
 .step > .hint { margin: 0 0 12px; }
 .step > .hint:last-child { margin-bottom: 0; }
+

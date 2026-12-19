@@ -131,8 +131,8 @@
               'remove' => t('Убрать свою картинку'),
               'hint' => $coverHint]) ?>
         <?php if ($cover['source'] !== 'upload'): ?>
-        <button class="btn btn-secondary btn-s" type="submit" formaction="/admin/clients/<?= (int)$c['id'] ?>/cover-fetch"
-                formnovalidate><?= icon('refresh', 15) ?> <?= esc(t('Взять с сайта сейчас')) ?></button>
+        <?php /* v5.38: кнопка этой же формы — правки выше сохраняются, а не теряются. */ ?>
+        <button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1"><?= icon('refresh', 15) ?> <?= esc(t('Сохранить и взять с сайта')) ?></button>
         <?php endif; ?>
       </div>
     </section>
@@ -148,7 +148,7 @@
                  при подключении из домена и попадает пальцем в небо чаще, чем
                  хотелось бы. */ ?>
         <?= field_text('slug', t('Машинное имя'), $c['slug'], [
-              'mono' => true, 'max' => 50, 'pattern' => '[a-z0-9-]{2,50}',
+              'mono' => true, 'max' => 50, 'pattern' => '[a-z0-9\\-]{2,50}',
               'hint' => t('Латиница, цифры и дефис. Уезжает префиксом в claim roles («:slug:editor») и в имена файлов набора. Пока у портала нет своих ролей, он разбирает роли по этому префиксу — переименование он заметит.',
                   ['slug' => $c['slug']])]) ?>
       </div>

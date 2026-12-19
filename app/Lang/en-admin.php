@@ -1047,7 +1047,6 @@ return [
         => 'The SSO will request :url — the portal tells it about its own roles and branding.',
     'Портал сообщает о своих ролях:' => 'The portal reports these roles:',
     'Портал ответил: ролей — :n, оформление — :b.' => 'The portal answered: :n roles, branding :b.',
-    'Портал пока не отвечает манифестом: :why' => 'The portal has no manifest yet: :why',
     'Портал не ответил или отдал не то.' => 'The portal did not answer, or answered with something else.',
     'Это не манифест портала: нет поля sso_portal.'
         => 'This is not a portal manifest: the sso_portal field is missing.',
@@ -3292,7 +3291,6 @@ return [
     /* v4.76: обложка портала на витрине */
     '(JPEG, PNG, GIF или WebP до 5 МБ, лучше 1200×630)' => '(JPEG, PNG, GIF or WebP up to 5 MB, ideally 1200×630)',
     'Взята с сайта портала :at — картинка превью ссылок (og:image). Обновляется раз в сутки.' => 'Taken from the portal’s site :at — its link preview image (og:image). Refreshed once a day.',
-    'Взять с сайта сейчас' => 'Fetch from the site now',
     'Картинка взята с сайта портала.' => 'The image was taken from the portal’s site.',
     'Картинка с чужого сайта — только по https.' => 'An image from another site is accepted over https only.',
     'Картинку не отдали: :why' => 'The image was not served: :why',
@@ -3822,7 +3820,6 @@ return [
     'Это не код входа. Наведите камеру на QR-код с экрана входа на компьютере.' => 'This is not a sign-in code. Point the camera at the QR code on the computer’s sign-in screen.',
     'Включить камеру' => 'Turn on camera',
     'Открыть код' => 'Open code',
-    'Или вставьте ссылку из-под кода' => 'Or paste the link shown under the code',
     'Код прочитан, открываем…' => 'Code read, opening…',
     'Камера здесь недоступна. Вставьте ссылку из-под кода ниже.' => 'The camera is not available here. Paste the link from under the code below.',
     'Включаем камеру…' => 'Turning on the camera…',
@@ -3990,4 +3987,12 @@ return [
     'Ссылку выдаёт админ SSO.' => 'An SSO admin issues the link.',
     'Так его видят люди на экране входа и в «Моих сервисах».' => 'How people see it on the sign-in screen and in “My services”.',
     'К согласию' => 'Back to consent',
+    /* v5.38: ручной проход реквизитов и подключения */
+    'Остальное сохранено.' => 'Everything else is saved.',
+    'Портал пока не отвечает манифестом — причина под кнопкой.' => 'The portal does not answer with a manifest yet; the reason is under the button.',
+    'Сохранить и взять с сайта' => 'Save and fetch from the site',
+    /* v5.38: сканер в один экран */
+    'Код — на экране входа компьютера.' => 'The code is on the computer’s sign-in screen.',
+    'Ссылка из-под кода' => 'Link from under the code',
+    '…или вставьте ссылку из-под кода' => '…or paste the link from under the code',
 ];

@@ -113,6 +113,11 @@ final class QrLoginController
             if ($token !== null) redirect('/qr/' . $token);
             $error = t('Это не код входа. Наведите камеру на QR-код с экрана входа на компьютере.');
         }
+        /* v5.38: камера — только этой странице. Общий заголовок (index.php)
+           запрещает её всем, и Chrome на Android отказывал сканеру с порога:
+           «нет доступа к камере», хотя человек ничего не запрещал. Safari
+           заголовок не читает — поэтому на iPhone сканер работал. */
+        header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
         View::render('auth/qr_scan', [
             'pageTitle' => t('Сканировать QR-код'),
             'error' => $error,

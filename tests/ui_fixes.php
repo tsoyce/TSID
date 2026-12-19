@@ -298,5 +298,50 @@ ok(!str_contains(substr($art, strpos($art, "esc(t('Ключи'))")), 'install_li
 ok(str_contains($app, '.step::before {') && str_contains($app, 'content: counter(step);') && str_contains($app, '.step:not(:last-child)::after {'),
     'у шага номер в кружке и линия к следующему');
 
+echo "\n── v5.38: ручной проход реквизитов и подключения ──\n";
+/* Chrome проверяет pattern с флагом v: там голый дефис в конце класса —
+   ошибка, и шаблон молча не работал — «Плохо!» уходило на сервер. */
+$badPatterns = [];
+foreach (array_merge(glob(SSO_ROOT . '/templates/*/*.php') ?: [], glob(SSO_ROOT . '/templates/*/*/*.php') ?: [], glob(SSO_ROOT . '/templates/*.php') ?: []) as $f) {
+    if (preg_match_all("~'pattern' => '([^']*)'|pattern=\"([^\"]*)\"~", (string)file_get_contents($f), $mm, PREG_SET_ORDER)) {
+        foreach ($mm as $x) { $pat = $x[1] !== '' ? $x[1] : ($x[2] ?? ''); if (preg_match('~(?<!\\\\)-\]~', str_replace('\\\\', '\\', $pat))) $badPatterns[] = basename($f) . ': ' . $pat; }
+    }
+}
+ok($badPatterns === [], 'в pattern дефис в классе экранирован — шаблон работает под флагом v', implode('; ', $badPatterns));
+$req = $src('templates/admin/client/req.php');
+$cc = $src('app/Controllers/Admin/ClientsController.php');
+ok(str_contains($req, '<button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1">') && !str_contains($req, 'formaction=')
+    && !str_contains($src('app/routes.php'), '/cover-fetch'),
+    '«Сохранить и взять с сайта» — кнопка той же формы: правки выше не теряются');
+ok(str_contains($cc, "        \$errors = array_filter([\$urlError, \$backError, \$slugError]);")
+    && str_contains($cc, "        foreach (\$errors as \$err) Flash::error((string)\$err);"),
+    'неверные адрес, приёмник и машинное имя называются все, а не только первое');
+ok(str_contains($app, ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }'),
+    'тосты встают над плывущей полосой «Сохранить», а не на неё');
+ok(str_contains($cc, "Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));"),
+    'причина молчания портала — одной строкой под кнопкой, без повтора во всплывашке');
+
+echo "\n── v5.38: простые экраны — в один экран телефона ──\n";
+/* Сканер на iPhone был 938px при видимых ~664: кадр-квадрат во всю ширину,
+   подпись под ним, поле с подписью и кнопка во всю ширину. */
+$scan = $src('templates/auth/qr_scan.php');
+$idc = $src('public/assets/css/identity.css');
+ok(str_contains($idc, '.auth-split:has(.qr-scan) { height: 100vh; height: 100dvh; min-height: 0; }')
+    && str_contains($app, '.qr-scan-video { flex: 1 1 0; min-height: 0; width: 100%;')
+    && str_contains($app, 'position: relative; flex: 1 1 0; min-height: 180px; max-height: 420px;'),
+    'кадр сканера забирает оставшуюся высоту окна (180–420px), страница ровно в экран');
+ok(str_contains($scan, '<form class="qr-paste"') && str_contains($scan, 'btn btn-primary btn-square')
+    && !str_contains($scan, "field_text('code'"),
+    'ссылка из-под кода — одной строкой с кнопкой-стрелкой, без подписи над полем');
+ok(str_contains($app, '.qr-scan-video:not([hidden]) ~ .qr-scan-status {') && str_contains($app, 'position: absolute; left: 50%; bottom: 12px;'),
+    'подсказка сканера — плашкой на кадре, а не строкой под ним');
+ok(preg_match('~@media \(max-width: 640px\) \{\s*\.auth-split-form \{ padding-top: 20px;[^}]*\}\s*\.auth-split-form > \.auth-split-inner \{ margin-top: 0; \}~', $idc) === 1,
+    'на телефоне над знаком нет 100px пустоты');
+ok(str_contains($src('templates/auth/register.php'), '<div class="grid-2 is-keep">')
+    && str_contains($app, '.grid-2.is-keep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }'),
+    'имя и фамилия на телефоне — рядом');
+ok(str_contains($idc, '.auth-split:has(.legal-ticks) .footer-legal { display: none; }'),
+    'документы у галочек формы не повторяются подвалом');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

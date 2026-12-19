@@ -134,6 +134,14 @@ try {
     [$st, $page] = http('GET', SSO . '/qr/scan', [], $MOBILE, $PHONE);
     ok($st === 200 && str_contains($page, 'data-qr-scan') && str_contains($page, 'qr-scan.js'),
        'на телефоне сканер открывается: камера и поле для ссылки', (string)$st);
+    /* v5.38: общий заголовок запрещает камеру всем страницам — Chrome на
+       Android отказывал сканеру с порога. Разрешаем ровно здесь. */
+    $hdr = http('GET', SSO . '/qr/scan', [], $MOBILE, $PHONE)[4] ?? '';
+    ok(preg_match('~^Permissions-Policy: camera=\(self\)~mi', (string)$hdr) === 1,
+       'сканеру камера разрешена заголовком, остальным страницам — нет',
+       (string)(preg_match('~^Permissions-Policy:.*$~mi', (string)$hdr, $pp) ? $pp[0] : 'нет заголовка'));
+    ok(preg_match('~^Permissions-Policy: camera=\(\)~mi', (string)(http('GET', SSO . '/login')[4] ?? '')) === 1,
+       'на прочих страницах камера по-прежнему запрещена');
     $csrf = desk();
     [$url, $tok] = showCode($csrf);
     [$st, , $loc] = http('GET', SSO . '/qr/scan?' . http_build_query(['code' => $url]), [], [], $PHONE);
