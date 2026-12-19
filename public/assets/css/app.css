@@ -2554,3 +2554,16 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 .step > .hint { margin: 0 0 12px; }
 .step > .hint:last-child { margin-bottom: 0; }
 
+
+/* v5.40: «Дать доступ» в «Пользователях» портала — поле и кнопка одной
+   строкой. field_text с подписью над полем ставил кнопку ниже поля, а
+   подпись повторяла надпись на кнопке. */
+.grant-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grant-row .input { flex: 1 1 220px; max-width: 360px; }
+/* v5.40: на телефоне плашка доступа — в шапке карточки человека, справа от
+   имени: отдельной строкой «Доступ … открыт» карточка выходила в пять этажей. */
+@media (max-width: 640px) {
+  .table-people.table-cards tr { grid-template-columns: auto 1fr auto; }
+  .table-people.table-cards td.cell-status { grid-column: 3; grid-row: 1; padding: 0; }
+  .table-people.table-cards td.cell-status::before { content: none; }
+}

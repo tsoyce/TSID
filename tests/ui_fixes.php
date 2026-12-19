@@ -345,5 +345,44 @@ ok(str_contains($src('templates/auth/register.php'), '<div class="grid-2 is-keep
 ok(str_contains($idc, '.auth-split:has(.legal-ticks) .footer-legal { display: none; }'),
     'документы у галочек формы не повторяются подвалом');
 
+echo "\n── v5.40: разделы портала — люди, приглашения, доставка, журнал ──\n";
+$cc40 = $src('app/Controllers/Admin/ClientsController.php');
+$pp = $src('templates/admin/client/people.php');
+$ip = $src('templates/admin/client/invites.php');
+$ep = $src('templates/admin/client/events.php');
+ok(str_contains($cc40, "WHERE a.client_id = ? AND u.status <> ? AND a.status <> ?")
+    && str_contains($cc40, '[$cid, \'deleted\', \'pending\']),'),
+    'заявка — только в «Ждут одобрения», в общем списке её второй раз нет');
+ok(str_contains($pp, '<table class="table table-cards table-people" id="people-table">')
+    && str_contains($app, '.table-people.table-cards td.cell-status { grid-column: 3; grid-row: 1; padding: 0; }'),
+    'люди на телефоне — карточками, плашка доступа в шапке карточки');
+ok(str_contains($pp, '/invites"><?= esc(t(\'Нет аккаунта — пошлите приглашение\'))') && !str_contains($pp, 'Завести нового'),
+    'человека без аккаунта зовут приглашением — ссылкой, а не отсылкой в никуда');
+ok(str_contains($ip, "array_filter(\$invites, [App\\Models\\Invite::class, 'isActive'])") && str_contains($ip, '<details class="mt-16">'),
+    'живые приглашения отдельно, прошлые свёрнуты');
+ok(str_contains($ip, "'max' => 100,"), 'заметка приглашения принимает столько, сколько сервер хранит');
+ok(str_contains($cc40, "'invites' => count(array_filter(\\App\\Models\\Invite::forClient(\$id), [\\App\\Models\\Invite::class, 'isActive'])),"),
+    'число у «Приглашений» — только живые');
+$inv = ['revoked_at' => null, 'expires_at' => gmdate('Y-m-d H:i:s', time() - 60), 'used' => 0, 'max_uses' => 1];
+ok(!App\Models\Invite::isActive($inv) && App\Models\Invite::isActive(['expires_at' => gmdate('Y-m-d H:i:s', time() + 600)] + $inv),
+    'истёкшее приглашение — не живое, свежее — живое');
+ok(!str_contains($ep, 'disabled') && str_contains($ep, "/req#f-backchannel_uri\">"),
+    'без приёмника — предупреждение со ссылкой на поле, а не мёртвая кнопка');
+ok(str_contains(event_status_badge('sent'), 'доставлено') && str_contains(event_status_badge('failed'), 'не дошло')
+    && str_contains($ep, 'event_status_badge((string)$e[\'status\'])'),
+    'статусы доставки — словами');
+ok(substr_count($cc40, "redirect('/admin/clients/' . \$client['id'] . '/events');") >= 3,
+    '«Повторить» и тестовое событие возвращают в «Доставку», а не в «Подключение»');
+ok(str_contains($cc40, "if (EventDispatcher::attempt(\$eventId)) {") && str_contains($cc40, ": Flash::error(t('Портал не принял событие — причина в списке ниже.'));"),
+    'итог повтора и теста словами: отказ — красным');
+$h = obj_history([
+    ['event' => 'admin.client.update', 'actor' => 'А', 'created_at' => '2026-01-01 10:03:00'],
+    ['event' => 'admin.client.update', 'actor' => 'А', 'created_at' => '2026-01-01 10:02:00'],
+    ['event' => 'admin.client.update', 'actor' => 'А', 'created_at' => '2026-01-01 10:01:00'],
+    ['event' => 'admin.client.rotate_secret', 'actor' => 'А', 'created_at' => '2026-01-01 10:00:00'],
+]);
+ok(substr_count($h, 'class="hist-row"') === 2 && str_contains($h, '×3'),
+    'журнал: подряд идущие одинаковые события — одной строкой «×3»', $h);
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

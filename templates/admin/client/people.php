@@ -5,30 +5,35 @@
  * вообще сюда ходит» карточка портала не отвечала, и за ответом надо было идти
  * в общий список людей и фильтровать. Заявка и доступ — разные состояния
  * одного отношения, поэтому они рядом, но списками врозь.
+ *
+ * v5.40: врозь по-настоящему — заявка стояла и в «Ждут одобрения», и второй
+ * раз в общем списке с другими кнопками. Таблицы на телефоне — карточками
+ * (.table-cards): действия и роли обрезались за правым краем.
  */ ?>
-<?php $me = (int)\App\Core\Auth::id(); ?>
+<?php $me = (int)\App\Core\Auth::id(); $back = '/admin/clients/' . (int)$c['id'] . '/people'; ?>
 <?php if ($pending !== []): ?>
 <div class="bento-card mb-16 bordered-ink">
   <div class="bc-title"><?= esc(t('Ждут одобрения')) ?> (<?= count($pending) ?>)</div>
   <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th><?= esc(t('Пользователь')) ?></th><th><?= esc(t('Заявка')) ?></th><th></th></tr></thead>
+    <table class="table table-cards">
       <tbody>
       <?php foreach ($pending as $p): ?>
       <tr>
-        <td class="cell-main"><?= esc(user_title($p)) ?></td>
-        <td class="hint"><?= esc(fmt_ago($p['created_at'])) ?></td>
-        <td class="row gap-4">
+        <td class="cell-primary"><a href="/admin/users/<?= (int)$p['user_id'] ?>"><?= esc(user_title($p)) ?></a></td>
+        <td data-label="<?= esc(t('Заявка')) ?>" class="hint nowrap"><?= esc(fmt_ago($p['created_at'])) ?></td>
+        <td>
+          <div class="row gap-4">
           <form method="post" action="/admin/users/<?= (int)$p['user_id'] ?>/access"><?= csrf_field() ?>
             <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="access" value="approve">
-            <input type="hidden" name="back" value="/admin/clients/<?= (int)$c['id'] ?>/people">
-            <button class="btn btn-s btn-primary" type="submit"><?= esc(t('Одобрить')) ?></button>
+            <input type="hidden" name="back" value="<?= esc($back) ?>">
+            <button class="btn btn-s btn-primary" type="submit"><?= icon('check', 16) ?> <?= esc(t('Одобрить')) ?></button>
           </form>
           <form method="post" action="/admin/users/<?= (int)$p['user_id'] ?>/access"><?= csrf_field() ?>
             <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="access" value="revoke">
-            <input type="hidden" name="back" value="/admin/clients/<?= (int)$c['id'] ?>/people">
+            <input type="hidden" name="back" value="<?= esc($back) ?>">
             <button class="btn btn-s btn-danger-ghost" type="submit"><?= esc(t('Отклонить')) ?></button>
           </form>
+          </div>
         </td>
       </tr>
       <?php endforeach; ?>
@@ -53,7 +58,7 @@
     <?= empty_state('users', t('В этот сервис пока никто не входил.'), '', 'pad-16') ?>
   <?php else: ?>
   <div class="table-wrap mt-12">
-    <table class="table" id="people-table">
+    <table class="table table-cards table-people" id="people-table">
       <thead><tr>
         <th></th><th><?= esc(t('Человек')) ?></th>
         <th><?= esc(t('Доступ')) ?></th>
@@ -64,23 +69,23 @@
       <tbody>
       <?php foreach ($users as $u): ?>
       <tr>
-        <td><?= avatar_html($u, 32) ?></td>
-        <td><a href="/admin/users/<?= (int)$u['id'] ?>"><?= esc(user_name($u)) ?></a>
+        <td class="cell-avatar"><?= avatar_html($u, 32) ?></td>
+        <td class="cell-primary"><a href="/admin/users/<?= (int)$u['id'] ?>"><?= esc(user_name($u)) ?></a>
             <div class="hint"><?= esc(user_sub($u)) ?></div></td>
-        <td><?= access_badge((string)$u['access_status']) ?></td>
+        <td data-label="<?= esc(t('Доступ')) ?>" class="cell-status"><?= access_badge((string)$u['access_status']) ?></td>
 
         <?php /* Роли — здесь же, в строке человека, общим механизмом.
                  Что именно можно выдать в этом сервисе, решает RoleOffer:
                  список собирался запросом «свои плюс системные» и вырастал
                  до двенадцати пунктов с дублями `admin` и `user` и ролями
                  чужих областей. */ ?>
-        <td>
+        <td data-label="<?= esc(t('Роли')) ?>">
           <?= role_cell((int)$u['id'], user_name($u), $scope,
                 '/admin/clients/' . (int)$c['id'] . '/action',
                 $rolesByUser[(int)$u['id']] ?? [], $grantable, $mayRoles) ?>
         </td>
 
-        <td class="hint"><?= esc($u['last_login_at'] ? fmt_ago($u['last_login_at']) : t('ни разу')) ?></td>
+        <td data-label="<?= esc(t('Последний вход')) ?>" class="hint nowrap"><?= esc($u['last_login_at'] ? fmt_ago($u['last_login_at']) : t('ни разу')) ?></td>
         <?php if ($mayManage): ?>
         <td>
           <?php /* Своей строке — ни «Закрыть», ни «Убрать» (v4.67): одним нажатием
@@ -93,7 +98,7 @@
             <?php if ($u['access_status'] !== 'active'): ?>
             <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/access"><?= csrf_field() ?>
               <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
-              <input type="hidden" name="back" value="/admin/clients/<?= (int)$c['id'] ?>/people">
+              <input type="hidden" name="back" value="<?= esc($back) ?>">
               <input type="hidden" name="access" value="grant">
               <button class="btn btn-s btn-secondary" type="submit"><?= esc(t('Открыть')) ?></button>
             </form>
@@ -102,7 +107,7 @@
                   data-confirm="<?= esc(t('Закрыть доступ к сервису? В сервисе учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.')) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
-              <input type="hidden" name="back" value="/admin/clients/<?= (int)$c['id'] ?>/people">
+              <input type="hidden" name="back" value="<?= esc($back) ?>">
               <input type="hidden" name="access" value="revoke">
               <button class="btn btn-s btn-secondary" type="submit"><?= esc(t('Закрыть')) ?></button>
             </form>
@@ -111,7 +116,9 @@
                      ловушкой: запись стиралась, портал ничего не узнавал, а в
                      открытый портал человек при следующем входе попадал снова —
                      доступ там выдаётся сам (живой случай 11.09, v4.62).
-                     Отрезать — это «Закрыть»: запись остаётся с отметкой и держит. */ ?>
+                     Отрезать — это «Закрыть»: запись остаётся с отметкой и держит.
+                     v5.40: кнопкой того же вида, что «Открыть», — рядом стояли
+                     кнопка и голая ссылка. */ ?>
             <?php if ($u['access_status'] !== 'active'): ?>
             <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/access"
                   data-confirm="<?= esc(($c['access_policy'] ?? '') === 'open'
@@ -119,9 +126,9 @@
                       : t('Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно.')) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
-              <input type="hidden" name="back" value="/admin/clients/<?= (int)$c['id'] ?>/people">
+              <input type="hidden" name="back" value="<?= esc($back) ?>">
               <input type="hidden" name="access" value="deny">
-              <button class="btn btn-ghost btn-s" type="submit"><?= esc(t('Убрать')) ?></button>
+              <button class="btn btn-s btn-danger-ghost" type="submit"><?= esc(t('Убрать')) ?></button>
             </form>
             <?php endif; ?>
           </div>
@@ -146,14 +153,19 @@
            карточке человека, а отсюда пустить было нельзя: чтобы добавить
            пятерых в один сервис, приходилось открыть пять чужих карточек. */ ?>
   <?php if ($mayManage): ?>
-  <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/people" class="row mt-16">
+  <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/people" class="grant-row mt-16">
     <?= csrf_field() ?>
-    <?= field_text('identity', t('Дать доступ'), '', [
-          'placeholder' => t('почта или логин'), 'required' => true,
-          'id' => 'f-grant-identity']) ?>
-    <?= field_submit(t('Дать доступ')) ?>
+    <input class="input" type="text" name="identity" id="f-grant-identity" required
+           placeholder="<?= esc(t('почта или логин')) ?>" aria-label="<?= esc(t('Дать доступ')) ?>">
+    <button class="btn btn-primary" type="submit"><?= icon('plus', 16) ?> <?= esc(t('Дать доступ')) ?></button>
   </form>
-  <p class="hint mt-8"><?= esc(t('Аккаунт при этом не заводится: человек должен уже быть в системе. Завести нового — в разделе «Пользователи».')) ?></p>
+  <?php /* v5.40: «завести нового — в разделе „Пользователи“» вело в никуда —
+           заводить людей админка не умеет. Человека без аккаунта зовут
+           ссылкой: он регистрируется и получает доступ сам. */ ?>
+  <p class="hint mt-8"><?= esc(t('Человек должен уже быть в системе.')) ?>
+    <?php if (\App\Core\Auth::can('clients.write')): ?>
+    <a href="/admin/clients/<?= (int)$c['id'] ?>/invites"><?= esc(t('Нет аккаунта — пошлите приглашение')) ?></a>
+    <?php endif; ?></p>
   <?php endif; ?>
 
   <?php /* Почему список ролей такой короткий — словами и там же, где он.
@@ -167,6 +179,7 @@
   <p class="hint mt-8"><?= esc(t('Участники организации «:org» входят сюда сами, без отдельного доступа.', ['org' => $owner['name']])) ?></p>
   <?php endif; ?>
 </div>
+
 
 <?php /* Перенос людей с портала (v4.68 — переехал сюда из «Ролей»): он про
          людей, и искать его среди ролей не должен никто. Сам перенос —

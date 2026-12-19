@@ -2856,8 +2856,9 @@ http('POST', SSO . "/admin/clients/$evId/action", ['_csrf' => $csrf, 'action' =>
 ok(count(\App\Models\ClientEvent::recentForClient($evId)) === $evBefore,
     'без адреса приёмника событие не заводится');
 [, $evCard] = http('GET', SSO . "/admin/clients/$evId/events");
-ok(str_contains($evCard, 'value="test_event"') && str_contains($evCard, 'disabled'),
-    'а кнопка на карточке выключена и объясняет почему');
+/* v5.40: мёртвой кнопки нет — вместо неё одно предупреждение со ссылкой на поле. */
+ok(!str_contains($evCard, 'value="test_event"') && str_contains($evCard, '/req#f-backchannel_uri'),
+    'а вместо кнопки — предупреждение со ссылкой на поле адреса');
 
 \App\Models\Client::purge($evId);
 
