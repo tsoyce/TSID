@@ -159,6 +159,9 @@ final class FedCmController
         }
         if (\App\Core\EmailGate::holds($user)) $this->fail('почта не подтверждена', 403);
         if (\App\Oidc\AuthorizeFlow::mustConsent($user, $client)) $this->fail('нужно согласие', 403);
+        /* v5.37: непринятые документы — тоже «нужно согласие»: окно браузера
+           экран согласия не покажет, и вход идёт обычным путём, где он есть. */
+        if (\App\Core\Legal::holds((int)$user['id'])) $this->fail('нужно принять документы', 403);
         $scope = implode(' ', array_values(array_intersect(['openid', 'profile', 'email', 'roles'],
             array_merge($client['allowed_scopes'], ['openid']))));
 

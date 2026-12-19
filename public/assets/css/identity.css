@@ -229,6 +229,10 @@
    между кадром и текстом — вуаль цвета фона темы: подписи вне карточек стоят
    на ней, а не на чужом кадре. Запас по краям — под параллакс и размытие. */
 .page-backdrop { --pb-veil: .92; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+/* v5.37: высота — по БОЛЬШОМУ вьюпорту. inset: 0 тянул слой до видимой
+   области, а Safari на iPhone рисует панель адреса поверх страницы, и под ней
+   оставалась полоса голого фона. lvh — высота без панелей браузера. */
+@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: 100lvh; } }
 .pb-media { position: absolute; inset: -24px; will-change: transform; }
 .pb-media > img, .pb-media > video, .pb-media .cover-slides img, .pb-media .cover-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
@@ -240,6 +244,10 @@
 .pb-blur-soft .pb-media { filter: blur(6px); }
 .pb-blur-strong .pb-media { filter: blur(18px); }
 body.has-backdrop { background: transparent; }
+/* v5.37: корень — цветом фона темы. Прозрачное тело отдаёт холст корню, а у
+   корня цвета не было: холст белый, и Safari на iPhone красил им полосы под
+   строкой состояния и под панелью адреса — белым даже в тёмной теме. */
+html:has(> body.has-backdrop) { background-color: var(--bg); }
 .has-backdrop .guest, .has-backdrop .auth-split-form { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pb-media { transform: none !important; } }
 /* Пустая панель: акцентная заливка вместо чужого снимка. Это состояние по

@@ -2135,6 +2135,28 @@ $mutations = [
         'to'    => "esc(\$r['actor'] ?? '—')",
         'check' => 'tests/ui_fixes.php',
     ],
+    /* ---- v5.37: экран документов не обойти ---- */
+    [
+        'why'   => '«Примите документы» снова обходится щелчком по логотипу',
+        'file'  => 'app/Core/Router.php',
+        'from'  => '            && Legal::holds((int)Auth::id())) {',
+        'to'    => '            && false) {',
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'принятое снова не запоминается, и экран держит после согласия',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '        if (self::pending($userId) !== []) return true;',
+        'to'    => '        return true;',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'под панелями Safari снова белые полосы вместо фона',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => 'html:has(> body.has-backdrop) { background-color: var(--bg); }',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
     /* ---- v5.36: документы по местам ---- */
     [
         'why'   => 'строка с пустой подстановкой снова выходит в документ',
