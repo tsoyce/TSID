@@ -83,13 +83,15 @@ try {
     $uid = (int)DB::insert('users', ['public_id' => bin2hex(random_bytes(8)), 'email' => 'legal-' . bin2hex(random_bytes(4)) . '@test.local',
         'first_name' => 'Документ', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
     ok(array_keys(Legal::pending($uid)) === ['terms', 'consent'], 'заведённый без регистрации ничего не принимал');
+    ok(Legal::holds($uid), 'и экран документов его держит');
     Legal::record($uid, ['terms', 'consent']);
-    ok(Legal::pending($uid) === [], 'принял — вопросов нет');
+    ok(Legal::pending($uid) === [] && !Legal::holds($uid), 'принял — вопросов нет, экран отпускает');
     Legal::save('consent', Legal::template('consent') . "\n\nОпечатка исправлена.", true);
     ok(Legal::pending($uid) === [], 'правка текста без «принять заново» не переспрашивает');
     Legal::save('consent', Legal::template('consent') . "\n\nНовый пункт.", true, true);
     ok(array_keys(Legal::pending($uid)) === ['consent'] && Legal::askSince('consent') === Legal::version('consent'),
         '«Попросить принять заново» — спрашивается только новая редакция');
+    ok(Legal::holds($uid), 'запомненное «всё принято» не мешает переспросить');
     $before = Legal::acceptedCount('consent');
     Legal::record($uid, ['consent']);
     ok(Legal::pending($uid) === [] && Legal::acceptedCount('consent') === $before + 1, 'принял новую — считается');
@@ -102,6 +104,10 @@ try {
         'на входе в портал документов нет: их принимают один раз');
     ok(str_contains($src('app/Core/LoginFlow.php'), 'Legal::stopFor(') && str_contains($src('app/Oidc/AuthorizeFlow.php'), 'Legal::stopFor('),
         '«Примите документы» — после входа и перед порталом');
+    ok(str_contains($src('app/Core/Router.php'), 'Legal::holds('), 'и на каждой странице кабинета и админки');
+    $bare = View::fetch('legal', ['docKey' => 'consent', 'body' => '<p>т</p>', 'version' => 1, 'updatedAt' => null, 'bare' => true]);
+    ok(str_contains($bare, 'href="/legal/accept"') && !str_contains($bare, 'page-head'),
+        'документ до согласия — без кабинета, с одной дорогой назад');
     $page = View::fetch('admin/settings/docs', []);
     ok(substr_count($page, 'data-tab-go=') === 4 && substr_count($page, 'data-tab="') === 4,
         '«Документы» — четыре вкладки: реквизиты, политика, согласие, соглашение');

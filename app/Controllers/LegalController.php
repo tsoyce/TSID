@@ -26,13 +26,19 @@ final class LegalController
            поисковики и люди находили бы заглушки, которых владелец не заводил. */
         if (!Legal::enabled($key)) ErrorPage::render(404);
 
+        /* v5.37: человек ещё не принял документы — страница без кабинета.
+           В обычной раскладке у неё шапка и нижнее меню, и щелчок по логотипу
+           уводил в кабинет мимо «Примите документы». Здесь путь один: назад к
+           галочкам. */
+        $bare = Auth::check() && Legal::holds((int)Auth::id());
         View::render('legal', [
             'pageTitle' => Legal::title($key),
             'docKey' => $key,
             'body' => Legal::html($key),
             'version' => Legal::version($key),
             'updatedAt' => Legal::updatedAt($key),
-        ]);
+            'bare' => $bare,
+        ], $bare ? 'layouts/minimal' : 'layouts/base');
     }
 
     /**

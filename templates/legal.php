@@ -8,6 +8,15 @@
  */
 use App\Core\Legal;
 ?>
+<?php if (!empty($bare)): ?>
+<?php /* v5.37: открыт с «Примите документы» — без кабинета, путь один: назад. */ ?>
+<a class="btn btn-ghost btn-s mb-16" href="/legal/accept"><?= icon('arrow-left', 15) ?> <?= esc(t('К согласию')) ?></a>
+<?= auth_head(Legal::title($docKey)) ?>
+<div class="legal-doc"><?= $body ?></div>
+<?php if ($updatedAt !== null): ?>
+<p class="hint mt-24"><?= esc(t('Редакция :n от :date', ['n' => $version, 'date' => fmt_dt($updatedAt, 'd.m.Y')])) ?></p>
+<?php endif; ?>
+<?php return; endif; ?>
 <div class="page-head"><h1><?= esc(Legal::title($docKey)) ?></h1></div>
 
 <div class="bento">

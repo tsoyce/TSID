@@ -234,6 +234,25 @@ final class Legal
         return '/legal/accept';
     }
 
+    /**
+     * Держит ли экран «Примите документы» (v5.37) — проверка на каждой
+     * странице кабинета и админки. Чтобы не ходить в базу на каждый щелчок,
+     * «всё принято» помнится в сессии вместе с подписью требований: владелец
+     * включил документ или попросил принять заново — подпись другая, и
+     * проверка идёт снова.
+     */
+    public static function holds(int $userId): bool
+    {
+        if ($userId <= 0 || Auth::impersonating()) return false;
+        $sig = [];
+        foreach (array_keys(self::requiringConsent()) as $key) $sig[] = $key . ':' . self::askSince($key);
+        $sig = $userId . '|' . implode(',', $sig);
+        if (($_SESSION['legal_ok'] ?? '') === $sig) return false;
+        if (self::pending($userId) !== []) return true;
+        $_SESSION['legal_ok'] = $sig;
+        return false;
+    }
+
     /** Сколько людей приняли действующую редакцию — для вкладки в админке. */
     public static function acceptedCount(string $key): int
     {

@@ -128,11 +128,16 @@ final class AuthorizeFlow
 
         /* 4б. Документы установки (v5.36): что-то не принято — сначала экран
            «Примите документы», потом обратно сюда. Тихая проверка (prompt=none)
-           экрана показать не может и проходит: спросим при следующем входе с
-           экраном. */
-        if ($prompt !== 'none') {
-            $stop = \App\Core\Legal::stopFor((int)$user['id'], '/authorize?' . http_build_query($q), LoginFlow::compact($q));
-            if ($stop !== null) redirect($stop);
+           экрана показать не может и отвечает interaction_required (v5.37):
+           раньше она проходила, и портал впускал без согласия. Портал на такой
+           ответ идёт обычным входом — с экраном. */
+        $stop = \App\Core\Legal::stopFor((int)$user['id'], '/authorize?' . http_build_query($q), LoginFlow::compact($q));
+        if ($stop !== null) {
+            if ($prompt === 'none') {
+                unset($_SESSION['legal_next'], $_SESSION['legal_popup']);
+                $err('interaction_required', 'Documents must be accepted');
+            }
+            redirect($stop);
         }
 
         /* 5. Доступ ≠ роль (§9.1) */
