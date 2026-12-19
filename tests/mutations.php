@@ -4494,6 +4494,59 @@ $mutations = [
         'to'    => 'Flash::info(t(\'Портал пока не отвечает манифестом: :why\', [\'why\' => $r[\'error\']]));',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'сканеру снова запрещена камера, Chrome на Android отказывает (v5.38)',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => '        header(\'Permissions-Policy: camera=(self), microphone=(), geolocation=()\');
+',
+        'to'    => '',
+        'check' => 'tests/qr_login.php',
+    ],
+    [
+        'why'   => 'кадр сканера снова квадратом во всю ширину, страница длиннее экрана (v5.38)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '.auth-split:has(.qr-scan) { height: 100vh; height: 100dvh; min-height: 0; }
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'ссылка из-под кода снова полем с подписью и кнопкой во всю ширину (v5.38)',
+        'file'  => 'templates/auth/qr_scan.php',
+        'from'  => '<form class="qr-paste" method="get"',
+        'to'    => '<form class="qr-paste-old" method="get"',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'подсказка сканера снова строкой под кадром (v5.38)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '.qr-scan-video:not([hidden]) ~ .qr-scan-status {',
+        'to'    => '.qr-scan-video:not([hidden]) ~ .qr-scan-status-off {',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'над знаком входа на телефоне снова 100px пустоты (v5.38)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '  .auth-split-form > .auth-split-inner { margin-top: 0; }
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'имя и фамилия на телефоне снова столбиком (v5.38)',
+        'file'  => 'templates/auth/register.php',
+        'from'  => '<div class="grid-2 is-keep">',
+        'to'    => '<div class="grid-2">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'документы снова и у галочек, и в подвале (v5.38)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '.auth-split:has(.legal-ticks) .footer-legal { display: none; }
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

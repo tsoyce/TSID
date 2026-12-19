@@ -132,6 +132,24 @@
 .auth-split-form > .auth-split-inner { margin-top: min(9vh, 64px); }
 .auth-split-form > .page-footer { margin-top: auto; }
 .auth-split-inner { width: 100%; max-width: 400px; }
+/* v5.38: сканер QR — страница ровно в высоту окна, кадр (app.css, .qr-scan)
+   забирает оставшееся. */
+.auth-split:has(.qr-scan) { height: 100vh; height: 100dvh; min-height: 0; }
+.auth-split:has(.qr-scan) .auth-split-form { min-height: 0; }
+.auth-split-inner:has(> .qr-scan) { flex: 1 1 0; display: flex; flex-direction: column; }
+/* v5.38: документы уже стоят ссылками у галочек формы — в подвале второй раз
+   их не повторяем: на телефоне это три строки поверх «Создать аккаунт». */
+.auth-split:has(.legal-ticks) .footer-legal { display: none; }
+/* v5.38: экраны входа на телефоне — без пустоты сверху. Отступ 40px и ещё
+   min(9vh, 64px) над знаком (замер: 100px на iPhone) плюс 32px под ним
+   отнимали четверть видимой высоты, и кнопка простых экранов уезжала под
+   панель Safari. На широком экране — как было (там это защита от прыжков). */
+@media (max-width: 640px) {
+  .auth-split-form { padding-top: 20px; padding-bottom: calc(12px + var(--safe-b)); }
+  .auth-split-form > .auth-split-inner { margin-top: 0; }
+  .auth-split .auth-brandline { margin-bottom: var(--s-5); }
+  .auth-split .auth-head { margin-bottom: var(--s-5); }
+}
 @media (min-width: 1024px) {
   .auth-split { grid-template-columns: 1fr minmax(480px, 44%); }
   /* Панель — ровно в экран и на месте, пока прокручивается форма (v4.84): у

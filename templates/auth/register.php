@@ -74,7 +74,7 @@ $keep = Resume::field() . ($inv !== null ? '<input type="hidden" name="invite" v
 </form>
 <form method="post" action="/register/finish">
   <?= csrf_field() ?><?= $keep ?>
-  <div class="grid-2">
+  <div class="grid-2 is-keep">
     <?= field_text('first_name', t('Имя'), $old['first_name'] ?? '', [
           'id' => 'first_name', 'max' => 120, 'autocomplete' => 'given-name',
           'required' => true, 'autofocus' => true, 'error' => $errors['first_name'] ?? '']) ?>

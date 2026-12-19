@@ -321,5 +321,27 @@ ok(str_contains($app, ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: 
 ok(str_contains($cc, "Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));"),
     'причина молчания портала — одной строкой под кнопкой, без повтора во всплывашке');
 
+echo "\n── v5.38: простые экраны — в один экран телефона ──\n";
+/* Сканер на iPhone был 938px при видимых ~664: кадр-квадрат во всю ширину,
+   подпись под ним, поле с подписью и кнопка во всю ширину. */
+$scan = $src('templates/auth/qr_scan.php');
+$idc = $src('public/assets/css/identity.css');
+ok(str_contains($idc, '.auth-split:has(.qr-scan) { height: 100vh; height: 100dvh; min-height: 0; }')
+    && str_contains($app, '.qr-scan-video { flex: 1 1 0; min-height: 0; width: 100%;')
+    && str_contains($app, 'position: relative; flex: 1 1 0; min-height: 180px; max-height: 420px;'),
+    'кадр сканера забирает оставшуюся высоту окна (180–420px), страница ровно в экран');
+ok(str_contains($scan, '<form class="qr-paste"') && str_contains($scan, 'btn btn-primary btn-square')
+    && !str_contains($scan, "field_text('code'"),
+    'ссылка из-под кода — одной строкой с кнопкой-стрелкой, без подписи над полем');
+ok(str_contains($app, '.qr-scan-video:not([hidden]) ~ .qr-scan-status {') && str_contains($app, 'position: absolute; left: 50%; bottom: 12px;'),
+    'подсказка сканера — плашкой на кадре, а не строкой под ним');
+ok(preg_match('~@media \(max-width: 640px\) \{\s*\.auth-split-form \{ padding-top: 20px;[^}]*\}\s*\.auth-split-form > \.auth-split-inner \{ margin-top: 0; \}~', $idc) === 1,
+    'на телефоне над знаком нет 100px пустоты');
+ok(str_contains($src('templates/auth/register.php'), '<div class="grid-2 is-keep">')
+    && str_contains($app, '.grid-2.is-keep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }'),
+    'имя и фамилия на телефоне — рядом');
+ok(str_contains($idc, '.auth-split:has(.legal-ticks) .footer-legal { display: none; }'),
+    'документы у галочек формы не повторяются подвалом');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

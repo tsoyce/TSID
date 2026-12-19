@@ -3820,7 +3820,6 @@ return [
     'Это не код входа. Наведите камеру на QR-код с экрана входа на компьютере.' => 'This is not a sign-in code. Point the camera at the QR code on the computer’s sign-in screen.',
     'Включить камеру' => 'Turn on camera',
     'Открыть код' => 'Open code',
-    'Или вставьте ссылку из-под кода' => 'Or paste the link shown under the code',
     'Код прочитан, открываем…' => 'Code read, opening…',
     'Камера здесь недоступна. Вставьте ссылку из-под кода ниже.' => 'The camera is not available here. Paste the link from under the code below.',
     'Включаем камеру…' => 'Turning on the camera…',
@@ -3992,4 +3991,8 @@ return [
     'Остальное сохранено.' => 'Everything else is saved.',
     'Портал пока не отвечает манифестом — причина под кнопкой.' => 'The portal does not answer with a manifest yet; the reason is under the button.',
     'Сохранить и взять с сайта' => 'Save and fetch from the site',
+    /* v5.38: сканер в один экран */
+    'Код — на экране входа компьютера.' => 'The code is on the computer’s sign-in screen.',
+    'Ссылка из-под кода' => 'Link from under the code',
+    '…или вставьте ссылку из-под кода' => '…or paste the link from under the code',
 ];
