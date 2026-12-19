@@ -250,7 +250,13 @@
 /* v5.37: высота — по БОЛЬШОМУ вьюпорту. inset: 0 тянул слой до видимой
    области, а Safari на iPhone рисует панель адреса поверх страницы, и под ней
    оставалась полоса голого фона. lvh — высота без панелей браузера. */
-@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: 100lvh; } }
+/* v5.39: и ещё с запасом за края. Safari на iPhone (iOS 26) показывает
+   страницу под строкой состояния и под плавающей панелью адреса, а
+   фиксированный слой кладёт только в видимую область: над ним и под ним
+   оставались полосы голого цвета темы (снимки владельца 19.12). Слой
+   выходит за окно на 120px сверху и снизу — под панели попадает картинка. */
+.page-backdrop { --pb-bleed: 120px; top: calc(-1 * var(--pb-bleed)); bottom: calc(-1 * var(--pb-bleed)); }
+@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: calc(100lvh + 2 * var(--pb-bleed)); } }
 .pb-media { position: absolute; inset: -24px; will-change: transform; }
 .pb-media > img, .pb-media > video, .pb-media .cover-slides img, .pb-media .cover-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
