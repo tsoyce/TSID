@@ -1047,7 +1047,6 @@ return [
         => 'The SSO will request :url — the portal tells it about its own roles and branding.',
     'Портал сообщает о своих ролях:' => 'The portal reports these roles:',
     'Портал ответил: ролей — :n, оформление — :b.' => 'The portal answered: :n roles, branding :b.',
-    'Портал пока не отвечает манифестом: :why' => 'The portal has no manifest yet: :why',
     'Портал не ответил или отдал не то.' => 'The portal did not answer, or answered with something else.',
     'Это не манифест портала: нет поля sso_portal.'
         => 'This is not a portal manifest: the sso_portal field is missing.',
@@ -3292,7 +3291,6 @@ return [
     /* v4.76: обложка портала на витрине */
     '(JPEG, PNG, GIF или WebP до 5 МБ, лучше 1200×630)' => '(JPEG, PNG, GIF or WebP up to 5 MB, ideally 1200×630)',
     'Взята с сайта портала :at — картинка превью ссылок (og:image). Обновляется раз в сутки.' => 'Taken from the portal’s site :at — its link preview image (og:image). Refreshed once a day.',
-    'Взять с сайта сейчас' => 'Fetch from the site now',
     'Картинка взята с сайта портала.' => 'The image was taken from the portal’s site.',
     'Картинка с чужого сайта — только по https.' => 'An image from another site is accepted over https only.',
     'Картинку не отдали: :why' => 'The image was not served: :why',
@@ -3989,4 +3987,8 @@ return [
     'Сравниваются байт-в-байт: лишний слэш на конце — уже другой адрес.' => 'Compared byte for byte: a trailing slash makes it a different address.',
     'Ссылку выдаёт админ SSO.' => 'An SSO admin issues the link.',
     'Так его видят люди на экране входа и в «Моих сервисах».' => 'How people see it on the sign-in screen and in “My services”.',
+    /* v5.37: ручной проход реквизитов и подключения */
+    'Остальное сохранено.' => 'Everything else is saved.',
+    'Портал пока не отвечает манифестом — причина под кнопкой.' => 'The portal does not answer with a manifest yet; the reason is under the button.',
+    'Сохранить и взять с сайта' => 'Save and fetch from the site',
 ];

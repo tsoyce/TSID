@@ -4434,6 +4434,44 @@ $mutations = [
         'to'    => '  content: ""; position: absolute;',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'pattern машинного имени снова ломается под флагом v (v5.37)',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => '\'pattern\' => \'[a-z0-9\\\\-]{2,50}\',',
+        'to'    => '\'pattern\' => \'[a-z0-9-]{2,50}\',',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Взять с сайта» снова уходит своим адресом и теряет правки (v5.37)',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => '<button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1">',
+        'to'    => '<button class="btn btn-secondary btn-s" type="submit" formaction="/cover-fetch">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'из неверных полей снова называется только одно (v5.37)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '        foreach ($errors as $err) Flash::error((string)$err);
+',
+        'to'    => '        if ($errors !== []) Flash::error((string)reset($errors));
+',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'тосты снова ложатся на полосу «Сохранить» (v5.37)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'причина молчания портала снова дважды (v5.37)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => 'Flash::info(t(\'Портал пока не отвечает манифестом — причина под кнопкой.\'));',
+        'to'    => 'Flash::info(t(\'Портал пока не отвечает манифестом: :why\', [\'why\' => $r[\'error\']]));',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

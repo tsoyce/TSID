@@ -255,7 +255,6 @@ $router->get('/admin/clients/{id}/kit.zip', [ClientsController::class, 'kitZip']
 /* «Мост»: спросить портал о его ролях и оформлении */
 $router->post('/admin/clients/{id}/manifest', [ClientsController::class, 'fetchManifest'], ['admin']);
 $router->post('/admin/clients/{id}/redirect-miss', [ClientsController::class, 'redirectMiss'], ['admin']);
-$router->post('/admin/clients/{id}/cover-fetch', [ClientsController::class, 'coverFetch'], ['admin']);
 /* Перенос людей: ключ, предпросмотр «что будет», сам перенос */
 $router->post('/admin/clients/{id}/users/key', [ClientsController::class, 'usersKey'], ['admin']);
 $router->get('/admin/clients/{id}/users/preview', [ClientsController::class, 'usersPreview'], ['admin']);

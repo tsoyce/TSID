@@ -269,8 +269,9 @@ final class ClientsController extends AdminBase
         $r = \App\Core\PortalManifest::fetch($client);
         if (!$r['ok']) {
             /* Отсутствие манифеста — обычное дело: модуль ещё не написан.
-               Говорим спокойно, а не как об аварии. */
-            Flash::info(t('Портал пока не отвечает манифестом: :why', ['why' => $r['error']]));
+               Говорим спокойно, а не как об аварии. v5.37: причина — строкой
+               под кнопкой (lastError), во всплывашке она стояла второй раз. */
+            Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));
         } else {
             Flash::success(t('Портал ответил: ролей — :n, оформление — :b.', [
                 'n' => $r['roles'], 'b' => $r['branding'] ? t('принято') : t('не прислано')]));
@@ -657,18 +658,6 @@ final class ClientsController extends AdminBase
         ]);
     }
 
-    /** POST /admin/clients/{id}/cover-fetch — взять картинку с сайта портала сейчас, не дожидаясь суток. */
-    public function coverFetch(string $id): never
-    {
-        $this->requirePerm('clients.write');
-        $client = Client::find((int)$id);
-        if (!$client) ErrorPage::render(404);
-        $this->assertClientScope((int)$client['id']);
-        $res = \App\Core\PortalCover::fetchFromSite($client);
-        $res['ok'] ? Flash::success($res['detail']) : Flash::error($res['detail']);
-        redirect('/admin/clients/' . (int)$client['id'] . '/req');
-    }
-
     public function update(string $id): never
     {
         $this->requirePerm('clients.write');
@@ -688,13 +677,14 @@ final class ClientsController extends AdminBase
            сохранялся javascript:… или пустая строка — и уходил в href
            кабинета, письма и редирект приглашения. */
         $urlError = null;
+        $backError = null;
         if (self::httpUrl($baseUrl) === null) {
             $urlError = t('Адрес сервиса не изменён: нужен адрес http(s)://.');
             $baseUrl = (string)$client['base_url'];
         }
         $backchannel = trim((string)($_POST['backchannel_uri'] ?? ''));
         if ($backchannel !== '' && self::httpUrl($backchannel) === null) {
-            $urlError = t('Адрес приёмника событий не изменён: нужен адрес http(s)://.');
+            $backError = t('Адрес приёмника событий не изменён: нужен адрес http(s)://.');
             $backchannel = (string)($client['backchannel_uri'] ?? '');
         }
         $scopes = array_values(array_diff($client['allowed_scopes'], ['offline_access']));
@@ -764,18 +754,30 @@ final class ClientsController extends AdminBase
             if ($fresh) \App\Core\Defer::after(static fn() => \App\Core\PortalManifest::fetch($fresh));
         }
         Audit::log('admin.client.update', ['client' => (int)$client['id']]);
-        if ($slugError !== null || $urlError !== null) {
-            Flash::error((string)($slugError ?? $urlError));
-        } elseif ($slugNew !== (string)$client['slug']) {
+        /* v5.37: каждую непринятую правку называем — раньше при неверных
+           адресе и машинном имени разом говорили только об имени. */
+        $errors = array_filter([$urlError, $backError, $slugError]);
+        if ($slugNew !== (string)$client['slug']) {
             /* Переименование машинного имени видно снаружи: пока карта ролей
                пуста, портал получает роли префиксом «слаг:роль». Молчать об
-               этом нельзя — на той стороне разбор сломается тихо. */
+               этом нельзя — на той стороне разбор сломается тихо. v5.37:
+               пишется в журнал и тогда, когда рядом не принят адрес. */
             Audit::log('admin.client.slug', ['client' => (int)$client['id'],
                 'meta' => ['from' => (string)$client['slug'], 'to' => $slugNew]]);
             Flash::success(t('Портал обновлён. Машинное имя теперь «:slug» — если у портала нет своих ролей, он начнёт получать роли с новым префиксом.',
                 ['slug' => $slugNew]));
         } else {
-            Flash::success('Портал обновлён.');
+            Flash::success($errors === [] ? 'Портал обновлён.' : t('Остальное сохранено.'));
+        }
+        /* Ошибки — после итога: тосты встают снизу вверх, и непринятое
+           оказывается сверху, на виду. */
+        foreach ($errors as $err) Flash::error((string)$err);
+        /* v5.37: «Взять с сайта сейчас» — кнопка той же формы. Раньше она
+           уходила на свой адрес, и всё, что поправили в реквизитах до неё,
+           молча терялось. Теперь сначала сохраняем, потом берём картинку. */
+        if (!empty($_POST['cover_fetch']) && ($saved = Client::find((int)$client['id']))) {
+            $res = \App\Core\PortalCover::fetchFromSite($saved);
+            $res['ok'] ? Flash::success($res['detail']) : Flash::error($res['detail']);
         }
         redirect('/admin/clients/' . $client['id'] . '/req');
     }

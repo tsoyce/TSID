@@ -256,8 +256,11 @@ ok(PortalCover::resolve('//cdn.example/x.png', 'https://p.example/a/b') === 'htt
     && PortalCover::resolve('/x.png', 'http://p.example:81/a/') === 'http://p.example:81/x.png', 'адреса со страницы — абсолютными');
 $routes = (string)file_get_contents(SSO_ROOT . '/app/routes.php');
 $profile = (string)file_get_contents(SSO_ROOT . '/app/Controllers/ProfileController.php');
-ok(str_contains($routes, "/admin/clients/{id}/cover-fetch") && str_contains($profile, '~^card-(\d+)\.webp$~'),
-    'кнопка «Взять с сайта сейчас» и отдача /brand/card-N.webp на месте');
+$clients = (string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/ClientsController.php');
+/* v5.37: кнопка — той же формы реквизитов: сначала сохранить, потом взять. */
+ok(str_contains($clients, 'if (!empty($_POST[\'cover_fetch\']) && ($saved = Client::find((int)$client[\'id\']))) {')
+    && !str_contains($routes, '/cover-fetch') && str_contains($profile, '~^card-(\d+)\.webp$~'),
+    'кнопка «Сохранить и взять с сайта» и отдача /brand/card-N.webp на месте');
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

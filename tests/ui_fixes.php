@@ -294,5 +294,28 @@ ok(!str_contains(substr($art, strpos($art, "esc(t('Ключи'))")), 'install_li
 ok(str_contains($app, '.step::before {') && str_contains($app, 'content: counter(step);') && str_contains($app, '.step:not(:last-child)::after {'),
     'у шага номер в кружке и линия к следующему');
 
+echo "\n── v5.37: ручной проход реквизитов и подключения ──\n";
+/* Chrome проверяет pattern с флагом v: там голый дефис в конце класса —
+   ошибка, и шаблон молча не работал — «Плохо!» уходило на сервер. */
+$badPatterns = [];
+foreach (array_merge(glob(SSO_ROOT . '/templates/*/*.php') ?: [], glob(SSO_ROOT . '/templates/*/*/*.php') ?: [], glob(SSO_ROOT . '/templates/*.php') ?: []) as $f) {
+    if (preg_match_all("~'pattern' => '([^']*)'|pattern=\"([^\"]*)\"~", (string)file_get_contents($f), $mm, PREG_SET_ORDER)) {
+        foreach ($mm as $x) { $pat = $x[1] !== '' ? $x[1] : ($x[2] ?? ''); if (preg_match('~(?<!\\\\)-\]~', str_replace('\\\\', '\\', $pat))) $badPatterns[] = basename($f) . ': ' . $pat; }
+    }
+}
+ok($badPatterns === [], 'в pattern дефис в классе экранирован — шаблон работает под флагом v', implode('; ', $badPatterns));
+$req = $src('templates/admin/client/req.php');
+$cc = $src('app/Controllers/Admin/ClientsController.php');
+ok(str_contains($req, '<button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1">') && !str_contains($req, 'formaction=')
+    && !str_contains($src('app/routes.php'), '/cover-fetch'),
+    '«Сохранить и взять с сайта» — кнопка той же формы: правки выше не теряются');
+ok(str_contains($cc, "        \$errors = array_filter([\$urlError, \$backError, \$slugError]);")
+    && str_contains($cc, "        foreach (\$errors as \$err) Flash::error((string)\$err);"),
+    'неверные адрес, приёмник и машинное имя называются все, а не только первое');
+ok(str_contains($app, ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }'),
+    'тосты встают над плывущей полосой «Сохранить», а не на неё');
+ok(str_contains($cc, "Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));"),
+    'причина молчания портала — одной строкой под кнопкой, без повтора во всплывашке');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);
