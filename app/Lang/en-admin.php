@@ -3987,7 +3987,8 @@ return [
     'Сравниваются байт-в-байт: лишний слэш на конце — уже другой адрес.' => 'Compared byte for byte: a trailing slash makes it a different address.',
     'Ссылку выдаёт админ SSO.' => 'An SSO admin issues the link.',
     'Так его видят люди на экране входа и в «Моих сервисах».' => 'How people see it on the sign-in screen and in “My services”.',
-    /* v5.37: ручной проход реквизитов и подключения */
+    'К согласию' => 'Back to consent',
+    /* v5.38: ручной проход реквизитов и подключения */
     'Остальное сохранено.' => 'Everything else is saved.',
     'Портал пока не отвечает манифестом — причина под кнопкой.' => 'The portal does not answer with a manifest yet; the reason is under the button.',
     'Сохранить и взять с сайта' => 'Save and fetch from the site',

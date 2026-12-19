@@ -79,6 +79,21 @@ final class Router
                 redirect('/lock');
             }
         }
+        /* Непринятые документы (v5.37): «Примите документы» встаёт и перед
+           кабинетом, и перед админкой, а не только после входа. До этого
+           экран обходился щелчком по логотипу: открыл документ, нажал на
+           знак — и ты в кабинете без согласия. Открыты только сам экран,
+           выход и замок; страницы документов маршрута `auth` не имеют. */
+        if ((in_array('auth', $flags, true) || in_array('admin', $flags, true))
+            && Legal::holds((int)Auth::id())) {
+            $path = (string)parse_url($uri, PHP_URL_PATH);
+            if (!in_array($path, ['/legal/accept', '/logout', '/lock', '/lock/pin'], true)) {
+                if ($method === 'GET') {
+                    $_SESSION['legal_next'] = local_path((string)($_SERVER['REQUEST_URI'] ?? ''), '/profile');
+                }
+                redirect('/legal/accept');
+            }
+        }
         if (in_array('admin', $flags, true)) {
             Auth::requireAdminArea();
         }

@@ -283,6 +283,28 @@ try {
     ok(str_contains($consentPage2, 'Сервис получит') && str_contains($consentPage2, 'Больше ничего'),
        'у недоверенного — перечень данных и строка о пароле прямо под ним');
 
+    echo "\n── «Примите документы» не обойти (v5.37) ──\n";
+    /* Живой случай 19.12: открыл документ, нажал на логотип — и в кабинете
+       без согласия. Экран держит и кабинет, и админку. */
+    $gateUid = (int)DB::val('SELECT id FROM {users} WHERE email = ?', [$loginMail]);
+    $gateWas = [Setting::get('docs.consent.enabled'), Setting::get('docs.consent.body')];
+    Setting::set('docs.consent.body', App\Core\Legal::template('consent'));
+    Setting::set('docs.consent.enabled', '1');
+    DB::run('DELETE FROM {legal_consents} WHERE user_id = ?', [$gateUid]);
+    Setting::flush();
+    [$gSt, , $gLoc] = http('GET', SSO . '/profile', [], [], $dblJar);
+    ok($gSt === 302 && str_contains((string)$gLoc, '/legal/accept'), 'кабинет без согласия — на экран документов', "$gSt $gLoc");
+    [, $gPage] = http('GET', SSO . '/legal/accept', [], [], $dblJar);
+    preg_match_all('~name="accept\[\]" value="([^"]+)"~', $gPage, $gKeys);
+    [, , $gLoc2] = http('POST', SSO . '/legal/accept', ['_csrf' => csrfOf($gPage), 'accept' => $gKeys[1]], [], $dblJar);
+    ok(str_contains((string)$gLoc2, '/profile'), 'после согласия — туда, куда шёл', (string)$gLoc2);
+    [$gSt3] = http('GET', SSO . '/profile', [], [], $dblJar);
+    ok($gSt3 === 200, 'и кабинет открывается', (string)$gSt3);
+    foreach (['docs.consent.enabled' => $gateWas[0], 'docs.consent.body' => $gateWas[1]] as $k => $v) {
+        if ($v === null) Setting::delete($k); else Setting::set($k, (string)$v);
+    }
+    Setting::flush();
+
     echo "\n── Выход с портала возвращает на портал ──\n";
     /* Живой дефект: после «Выйти» на портале — вход SSO. Портал узнавали только
        по id_token_hint, а Архив подсказку не доносил и слал адрес без

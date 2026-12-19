@@ -54,6 +54,10 @@ echo "\n── Мелочи, найденные на снимках ──\n";
 ok(str_contains($src('app/helpers.php'), "esc((\$r['actor'] ?? '') !== '' ? (string)\$r['actor'] : t('система'))"),
     'в журнале портала действие системы подписано словом, а не висячим «—» после заголовка с тире');
 /* «Заполнить →» и экран «Реквизитов» ушли во вкладки «Документов» (v5.36): см. tests/legal_docs.php. */
+$idCss = $src('public/assets/css/identity.css');
+ok(str_contains($idCss, 'html:has(> body.has-backdrop) { background-color: var(--bg); }')
+    && str_contains($idCss, '@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: 100lvh; } }'),
+    'фон на телефоне — до краёв: холст цветом темы, слой на полную высоту экрана (v5.37)');
 ok(str_contains($src('tests/admin_smoke.php'), "\\App\\Core\\Setting::set('branding.footer', (string)\$footerWas)"),
     'смоук возвращает подпись подвала, подставленную из файла настроек');
 
@@ -294,7 +298,7 @@ ok(!str_contains(substr($art, strpos($art, "esc(t('Ключи'))")), 'install_li
 ok(str_contains($app, '.step::before {') && str_contains($app, 'content: counter(step);') && str_contains($app, '.step:not(:last-child)::after {'),
     'у шага номер в кружке и линия к следующему');
 
-echo "\n── v5.37: ручной проход реквизитов и подключения ──\n";
+echo "\n── v5.38: ручной проход реквизитов и подключения ──\n";
 /* Chrome проверяет pattern с флагом v: там голый дефис в конце класса —
    ошибка, и шаблон молча не работал — «Плохо!» уходило на сервер. */
 $badPatterns = [];

@@ -1442,7 +1442,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
   display: flex; flex-direction: column-reverse; gap: 8px; max-width: 360px;
   pointer-events: none;
 }
-/* v5.37: пока внизу плывёт полоса «Сохранить», тосты встают над ней. На
+/* v5.38: пока внизу плывёт полоса «Сохранить», тосты встают над ней. На
    телефоне тост ошибки (он не гаснет сам) ложился прямо на кнопку, и
    сохранить исправленное было нельзя, пока не закроешь сообщение. */
 :root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }

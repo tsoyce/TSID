@@ -131,7 +131,7 @@
               'remove' => t('Убрать свою картинку'),
               'hint' => $coverHint]) ?>
         <?php if ($cover['source'] !== 'upload'): ?>
-        <?php /* v5.37: кнопка этой же формы — правки выше сохраняются, а не теряются. */ ?>
+        <?php /* v5.38: кнопка этой же формы — правки выше сохраняются, а не теряются. */ ?>
         <button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1"><?= icon('refresh', 15) ?> <?= esc(t('Сохранить и взять с сайта')) ?></button>
         <?php endif; ?>
       </div>

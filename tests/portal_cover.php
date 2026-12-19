@@ -257,7 +257,7 @@ ok(PortalCover::resolve('//cdn.example/x.png', 'https://p.example/a/b') === 'htt
 $routes = (string)file_get_contents(SSO_ROOT . '/app/routes.php');
 $profile = (string)file_get_contents(SSO_ROOT . '/app/Controllers/ProfileController.php');
 $clients = (string)file_get_contents(SSO_ROOT . '/app/Controllers/Admin/ClientsController.php');
-/* v5.37: кнопка — той же формы реквизитов: сначала сохранить, потом взять. */
+/* v5.38: кнопка — той же формы реквизитов: сначала сохранить, потом взять. */
 ok(str_contains($clients, 'if (!empty($_POST[\'cover_fetch\']) && ($saved = Client::find((int)$client[\'id\']))) {')
     && !str_contains($routes, '/cover-fetch') && str_contains($profile, '~^card-(\d+)\.webp$~'),
     'кнопка «Сохранить и взять с сайта» и отдача /brand/card-N.webp на месте');

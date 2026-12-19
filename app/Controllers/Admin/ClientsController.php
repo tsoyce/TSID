@@ -269,7 +269,7 @@ final class ClientsController extends AdminBase
         $r = \App\Core\PortalManifest::fetch($client);
         if (!$r['ok']) {
             /* Отсутствие манифеста — обычное дело: модуль ещё не написан.
-               Говорим спокойно, а не как об аварии. v5.37: причина — строкой
+               Говорим спокойно, а не как об аварии. v5.38: причина — строкой
                под кнопкой (lastError), во всплывашке она стояла второй раз. */
             Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));
         } else {
@@ -754,13 +754,13 @@ final class ClientsController extends AdminBase
             if ($fresh) \App\Core\Defer::after(static fn() => \App\Core\PortalManifest::fetch($fresh));
         }
         Audit::log('admin.client.update', ['client' => (int)$client['id']]);
-        /* v5.37: каждую непринятую правку называем — раньше при неверных
+        /* v5.38: каждую непринятую правку называем — раньше при неверных
            адресе и машинном имени разом говорили только об имени. */
         $errors = array_filter([$urlError, $backError, $slugError]);
         if ($slugNew !== (string)$client['slug']) {
             /* Переименование машинного имени видно снаружи: пока карта ролей
                пуста, портал получает роли префиксом «слаг:роль». Молчать об
-               этом нельзя — на той стороне разбор сломается тихо. v5.37:
+               этом нельзя — на той стороне разбор сломается тихо. v5.38:
                пишется в журнал и тогда, когда рядом не принят адрес. */
             Audit::log('admin.client.slug', ['client' => (int)$client['id'],
                 'meta' => ['from' => (string)$client['slug'], 'to' => $slugNew]]);
@@ -772,7 +772,7 @@ final class ClientsController extends AdminBase
         /* Ошибки — после итога: тосты встают снизу вверх, и непринятое
            оказывается сверху, на виду. */
         foreach ($errors as $err) Flash::error((string)$err);
-        /* v5.37: «Взять с сайта сейчас» — кнопка той же формы. Раньше она
+        /* v5.38: «Взять с сайта сейчас» — кнопка той же формы. Раньше она
            уходила на свой адрес, и всё, что поправили в реквизитах до неё,
            молча терялось. Теперь сначала сохраняем, потом берём картинку. */
         if (!empty($_POST['cover_fetch']) && ($saved = Client::find((int)$client['id']))) {

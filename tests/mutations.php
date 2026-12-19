@@ -2135,6 +2135,28 @@ $mutations = [
         'to'    => "esc(\$r['actor'] ?? '—')",
         'check' => 'tests/ui_fixes.php',
     ],
+    /* ---- v5.37: экран документов не обойти ---- */
+    [
+        'why'   => '«Примите документы» снова обходится щелчком по логотипу',
+        'file'  => 'app/Core/Router.php',
+        'from'  => '            && Legal::holds((int)Auth::id())) {',
+        'to'    => '            && false) {',
+        'check' => 'tests/portal_connect.php',
+    ],
+    [
+        'why'   => 'принятое снова не запоминается, и экран держит после согласия',
+        'file'  => 'app/Core/Legal.php',
+        'from'  => '        if (self::pending($userId) !== []) return true;',
+        'to'    => '        return true;',
+        'check' => 'tests/legal_docs.php',
+    ],
+    [
+        'why'   => 'под панелями Safari снова белые полосы вместо фона',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => 'html:has(> body.has-backdrop) { background-color: var(--bg); }',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
     /* ---- v5.36: документы по местам ---- */
     [
         'why'   => 'строка с пустой подстановкой снова выходит в документ',
@@ -3018,8 +3040,8 @@ $mutations = [
     [
         'why'   => 'после сохранения реквизитов снова выбрасывает в обзор',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
-        'from'  => "            Flash::success('Портал обновлён.');\n        }\n        redirect('/admin/clients/' . \$client['id'] . '/req');",
-        'to'    => "            Flash::success('Портал обновлён.');\n        }\n        redirect('/admin/clients/' . \$client['id']);",
+        'from'  => "            \$res['ok'] ? Flash::success(\$res['detail']) : Flash::error(\$res['detail']);\n        }\n        redirect('/admin/clients/' . \$client['id'] . '/req');",
+        'to'    => "            \$res['ok'] ? Flash::success(\$res['detail']) : Flash::error(\$res['detail']);\n        }\n        redirect('/admin/clients/' . \$client['id']);",
         'check' => 'tests/admin_cards.php',
     ],
     [
@@ -4435,21 +4457,21 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'pattern машинного имени снова ломается под флагом v (v5.37)',
+        'why'   => 'pattern машинного имени снова ломается под флагом v (v5.38)',
         'file'  => 'templates/admin/client/req.php',
         'from'  => '\'pattern\' => \'[a-z0-9\\\\-]{2,50}\',',
         'to'    => '\'pattern\' => \'[a-z0-9-]{2,50}\',',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => '«Взять с сайта» снова уходит своим адресом и теряет правки (v5.37)',
+        'why'   => '«Взять с сайта» снова уходит своим адресом и теряет правки (v5.38)',
         'file'  => 'templates/admin/client/req.php',
         'from'  => '<button class="btn btn-secondary btn-s" type="submit" name="cover_fetch" value="1">',
         'to'    => '<button class="btn btn-secondary btn-s" type="submit" formaction="/cover-fetch">',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'из неверных полей снова называется только одно (v5.37)',
+        'why'   => 'из неверных полей снова называется только одно (v5.38)',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => '        foreach ($errors as $err) Flash::error((string)$err);
 ',
@@ -4458,7 +4480,7 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'тосты снова ложатся на полосу «Сохранить» (v5.37)',
+        'why'   => 'тосты снова ложатся на полосу «Сохранить» (v5.38)',
         'file'  => 'public/assets/css/app.css',
         'from'  => ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }
 ',
@@ -4466,7 +4488,7 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'причина молчания портала снова дважды (v5.37)',
+        'why'   => 'причина молчания портала снова дважды (v5.38)',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => 'Flash::info(t(\'Портал пока не отвечает манифестом — причина под кнопкой.\'));',
         'to'    => 'Flash::info(t(\'Портал пока не отвечает манифестом: :why\', [\'why\' => $r[\'error\']]));',
