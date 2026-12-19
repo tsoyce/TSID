@@ -56,8 +56,10 @@ ok(str_contains($src('app/helpers.php'), "esc((\$r['actor'] ?? '') !== '' ? (str
 /* «Заполнить →» и экран «Реквизитов» ушли во вкладки «Документов» (v5.36): см. tests/legal_docs.php. */
 $idCss = $src('public/assets/css/identity.css');
 ok(str_contains($idCss, 'html:has(> body.has-backdrop) { background-color: var(--bg); }')
-    && str_contains($idCss, '@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: 100lvh; } }'),
+    && str_contains($idCss, '@supports (height: 100lvh) { .page-backdrop { bottom: auto; height: calc(100lvh + 2 * var(--pb-bleed)); } }'),
     'фон на телефоне — до краёв: холст цветом темы, слой на полную высоту экрана (v5.37)');
+ok(str_contains($idCss, '.page-backdrop { --pb-bleed: 120px; top: calc(-1 * var(--pb-bleed)); bottom: calc(-1 * var(--pb-bleed)); }'),
+    'слой фона заходит под строку состояния и панель Safari — без серых полос (v5.39)');
 ok(str_contains($src('tests/admin_smoke.php'), "\\App\\Core\\Setting::set('branding.footer', (string)\$footerWas)"),
     'смоук возвращает подпись подвала, подставленную из файла настроек');
 

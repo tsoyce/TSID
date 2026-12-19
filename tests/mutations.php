@@ -4547,6 +4547,13 @@ $mutations = [
         'to'    => '',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'слой фона снова кончается у краёв окна — серые полосы под панелями Safari (v5.39)',
+        'file'  => 'public/assets/css/identity.css',
+        'from'  => '.page-backdrop { --pb-bleed: 120px; top: calc(-1 * var(--pb-bleed)); bottom: calc(-1 * var(--pb-bleed)); }',
+        'to'    => '.page-backdrop { --pb-bleed: 0px; }',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
