@@ -3995,4 +3995,45 @@ return [
     'Код — на экране входа компьютера.' => 'The code is on the computer’s sign-in screen.',
     'Ссылка из-под кода' => 'Link from under the code',
     '…или вставьте ссылку из-под кода' => '…or paste the link from under the code',
+    // v5.40 разделы портала
+    '(пусто — любой по ссылке)'
+        => '(empty — anyone with the link)',
+    'Адрес приёмника событий не задан — выход и блокировки до портала не дойдут.'
+        => "No event receiver address — sign-outs and blocks won't reach the portal.",
+    'Второй раз её не показать. Принять — один клик, даже если аккаунта ещё нет: после регистрации доступ выдастся сам.'
+        => "It can't be shown again. Accepting is one click, even without an account: access is granted right after sign-up.",
+    'Действуют'
+        => 'Active',
+    'До'
+        => 'Until',
+    'Доставлено.'
+        => 'Delivered.',
+    'Живых приглашений нет.'
+        => 'No active invitations.',
+    'Любой по ссылке'
+        => 'Anyone with the link',
+    'Нет аккаунта — пошлите приглашение'
+        => 'No account? Send an invitation',
+    'Портал пускает: «:policy». Ссылка сверх этого сразу даёт доступ и роль.'
+        => 'Portal admits: “:policy”. A link also grants access and the role at once.',
+    'Прошлые: :n'
+        => 'Past: :n',
+    'Только для почты'
+        => 'Only for email',
+    'Указать'
+        => 'Set it',
+    'Человек должен уже быть в системе.'
+        => 'The person must already have an account.',
+    'Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение.'
+        => 'No one with this email or login. No account? Send an invitation.',
+    'доставлено'
+        => 'delivered',
+    'не дошло'
+        => 'failed',
+    'портал не ответил'
+        => 'the portal did not respond',
+    'с :when'
+        => 'since :when',
+    'Портал не принял событие — причина в списке ниже.'
+        => 'The portal did not accept the event — see the reason below.',
 ];

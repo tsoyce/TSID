@@ -4554,6 +4554,94 @@ $mutations = [
         'to'    => '.page-backdrop { --pb-bleed: 0px; }',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'заявка снова и в «Ждут одобрения», и в общем списке (v5.40)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '[$cid, \'deleted\', \'pending\']),',
+        'to'    => '[$cid, \'deleted\', \'gone\']),',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'люди на телефоне снова таблицей с обрезанными действиями (v5.40)',
+        'file'  => 'templates/admin/client/people.php',
+        'from'  => '<table class="table table-cards table-people" id="people-table">',
+        'to'    => '<table class="table" id="people-table">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'плашка доступа на телефоне снова отдельной строкой (v5.40)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '.table-people.table-cards td.cell-status { grid-column: 3; grid-row: 1; padding: 0; }',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'человека без аккаунта снова отсылают в никуда (v5.40)',
+        'file'  => 'templates/admin/client/people.php',
+        'from'  => '<a href="/admin/clients/<?= (int)$c[\'id\'] ?>/invites"><?= esc(t(\'Нет аккаунта — пошлите приглашение\')) ?></a>',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'прошлые приглашения снова вперемешку с живыми (v5.40)',
+        'file'  => 'templates/admin/client/invites.php',
+        'from'  => '$active = array_values(array_filter($invites, [App\\Models\\Invite::class, \'isActive\']));',
+        'to'    => '$active = $invites;',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'число у «Приглашений» снова считает истёкшие (v5.40)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => '\'invites\' => count(array_filter(\\App\\Models\\Invite::forClient($id), [\\App\\Models\\Invite::class, \'isActive\'])),',
+        'to'    => '\'invites\' => count(\\App\\Models\\Invite::forClient($id)),',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'истёкшее приглашение снова считается живым (v5.40)',
+        'file'  => 'app/Models/Invite.php',
+        'from'  => 'return self::status($i)[1] === \'активен\';',
+        'to'    => 'return true;',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'без приёмника снова нет ссылки на поле адреса (v5.40)',
+        'file'  => 'templates/admin/client/events.php',
+        'from'  => '\'/req#f-backchannel_uri">\'',
+        'to'    => '\'/req">\'',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'статусы доставки снова голыми sent/failed (v5.40)',
+        'file'  => 'app/helpers.php',
+        'from'  => '\'sent\' => [\'badge-ok\', t(\'доставлено\')],',
+        'to'    => '\'sent\' => [\'badge-ok\', \'sent\'],',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Повторить» снова выбрасывает в «Подключение» (v5.40)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => 'Flash::error(t(\'Не доставлено: :why\', [\'why\' => $err !== \'\' ? $err : t(\'портал не ответил\')]));
+                }
+                redirect(\'/admin/clients/\' . $client[\'id\'] . \'/events\');',
+        'to'    => 'Flash::error(t(\'Не доставлено: :why\', [\'why\' => $err !== \'\' ? $err : t(\'портал не ответил\')]));
+                }
+                break;',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'отказ тестового события снова зелёной плашкой (v5.40)',
+        'file'  => 'app/Controllers/Admin/ClientsController.php',
+        'from'  => ': Flash::error(t(\'Портал не принял событие — причина в списке ниже.\'));',
+        'to'    => ': Flash::success(t(\'Портал не принял событие — причина в списке ниже.\'));',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'журнал снова тридцатью одинаковыми строками (v5.40)',
+        'file'  => 'app/helpers.php',
+        'from'  => 'if ($last !== null && $last[\'row\'][\'event\'] === $r[\'event\']',
+        'to'    => 'if (false && $last !== null && $last[\'row\'][\'event\'] === $r[\'event\']',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

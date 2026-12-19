@@ -395,7 +395,9 @@ final class ClientsController extends AdminBase
         return [
             'people' => Client::usersCount($id),
             'roles' => count(Role::forClient($id)),
-            'invites' => count(\App\Models\Invite::forClient($id)),
+            /* v5.40: только живые ссылки — по той же причине, что доставка:
+               истёкшие и отозванные держали число вечно. */
+            'invites' => count(array_filter(\App\Models\Invite::forClient($id), [\App\Models\Invite::class, 'isActive'])),
             /* Только недоставленные (v4.67). Считали двадцать последних событий
                вместе с доставленными, и у каждого живого портала в колонке
                висело «Доставка 5» — как сигнал, что там что-то не так. Число у
@@ -492,9 +494,11 @@ final class ClientsController extends AdminBase
             'users' => \App\Core\DB::all(
                 'SELECT u.*, a.status AS access_status, a.last_login_at
                    FROM {users} u JOIN {user_client_access} a ON a.user_id = u.id
-                  WHERE a.client_id = ? AND u.status <> ?
+                  WHERE a.client_id = ? AND u.status <> ? AND a.status <> ?
                   ORDER BY a.last_login_at IS NULL, a.last_login_at DESC LIMIT 200',
-                [$cid, 'deleted']),
+                /* v5.40: заявки — только в «Ждут одобрения»: здесь они стояли
+                   второй раз, с другими кнопками. */
+                [$cid, 'deleted', 'pending']),
 
             /* Роль выдаётся здесь же, в строке человека.
                Раньше за этим шли в раздел «Роли», где кого выбирают из
@@ -535,7 +539,9 @@ final class ClientsController extends AdminBase
         if (!$user) {
             /* Не заводим аккаунт молча: «дать доступ» и «создать человека» —
                разные намерения, и второе не должно случаться по опечатке. */
-            Flash::error(t('Человек с такой почтой или логином не найден. Заведите аккаунт в разделе «Пользователи».'));
+            /* v5.40: заводить людей админка не умеет — отсылка в «Пользователи»
+               вела в никуда. Человека без аккаунта зовут приглашением. */
+            Flash::error(t('Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение.'));
             redirect($back);
         }
         Access::grant((int)$user['id'], (int)$client['id'], (int)\App\Core\Auth::id(), 'active');
@@ -650,7 +656,7 @@ final class ClientsController extends AdminBase
     {
         $client = $this->client($id, 'logs.read');
         $this->clientPage($client, 'history', [
-            'history' => \App\Core\ObjectHistory::of('client', (int)$client['id']),
+            'history' => \App\Core\ObjectHistory::of('client', (int)$client['id'], 100),
             /* Связи рядом с историей: из раздела видно, что сломается при
                удалении, без хождения по остальным. */
             'orgs' => !empty($client['org_id']) && ($o = \App\Models\Org::find((int)$client['org_id'])) ? [$o] : [],
@@ -1017,7 +1023,7 @@ final class ClientsController extends AdminBase
                    ничего не делать — это и проверяется. */
                 if (empty($client['backchannel_uri'])) {
                     Flash::error(t('У портала не указан адрес приёмника событий — слать некуда.'));
-                    break;
+                    redirect('/admin/clients/' . $client['id'] . '/events');
                 }
                 EventDispatcher::queue($client, 'test', [
                     'note' => 'Проверочное событие из админки. Ответьте 200 и ничего не делайте.',
@@ -1025,10 +1031,13 @@ final class ClientsController extends AdminBase
                 ]);
                 $last = ClientEvent::recentForClient((int)$client['id'])[0] ?? null;
                 Audit::log('admin.client.test_event', ['client' => (int)$client['id']]);
-                Flash::success(($last['status'] ?? '') === 'sent'
-                    ? t('Событие доставлено: приёмник ответил 200.')
-                    : t('Событие поставлено в очередь — результат виден во вкладке «Доставка».'));
-                break;
+                /* v5.40: отказ — красным: зелёная плашка «не принял» читалась успехом. */
+                ($last['status'] ?? '') === 'sent'
+                    ? Flash::success(t('Событие доставлено: приёмник ответил 200.'))
+                    : Flash::error(t('Портал не принял событие — причина в списке ниже.'));
+                /* v5.40: кнопка стоит в «Доставке» — туда и возвращаемся;
+                   общий выход вёл в «Подключение», и итог было не увидеть. */
+                redirect('/admin/clients/' . $client['id'] . '/events');
             case 'retry_event':
                 /* v5.4: событие — только этого портала: номер приходит из
                    формы, и админ портала A перезапускал доставки портала B. */
@@ -1036,9 +1045,15 @@ final class ClientsController extends AdminBase
                 if (!\App\Core\DB::val('SELECT 1 FROM {client_events} WHERE id = ? AND client_id = ?',
                         [$eventId, (int)$client['id']])) ErrorPage::render(404);
                 ClientEvent::retryNow($eventId);
-                EventDispatcher::attempt($eventId);
-                Flash::success('Попытка доставки выполнена.');
-                break;
+                /* v5.40: итог попытки словами — «попытка выполнена» звучало
+                   одинаково и когда доставлено, и когда портал снова отказал. */
+                if (EventDispatcher::attempt($eventId)) {
+                    Flash::success(t('Доставлено.'));
+                } else {
+                    $err = (string)\App\Core\DB::val('SELECT last_error FROM {client_events} WHERE id = ?', [$eventId]);
+                    Flash::error(t('Не доставлено: :why', ['why' => $err !== '' ? $err : t('портал не ответил')]));
+                }
+                redirect('/admin/clients/' . $client['id'] . '/events');
 
             case 'create_invite':
                 $email = mb_strtolower(trim((string)($_POST['invite_email'] ?? '')));

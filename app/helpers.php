@@ -1032,6 +1032,18 @@ function access_badge(string $status): string
     return '<span class="badge ' . $cls . '">' . esc($label) . '</span>';
 }
 
+/** Событие порталу — одной плашкой (v5.40): в «Доставке» стояли голые sent/failed. */
+function event_status_badge(string $status): string
+{
+    [$cls, $label] = match ($status) {
+        'sent' => ['badge-ok', t('доставлено')],
+        'failed' => ['badge-danger', t('не дошло')],
+        'pending' => ['badge-warn', t('в очереди')],
+        default => ['badge-muted', $status],
+    };
+    return '<span class="badge ' . $cls . '">' . esc($label) . '</span>';
+}
+
 /** Письмо в очереди — одной плашкой (v4.90): в журнале почты стоял голый «sent». */
 function mail_status_badge(string $status): string
 {
@@ -1338,11 +1350,31 @@ function obj_history(array $rows): string
     if ($rows === []) {
         return empty_state('clock', t('Событий пока нет'), '', 'pad-16');
     }
-    $out = '<div class="hist">';
+    /* v5.40: подряд идущие одинаковые события — одной строкой «×12» с
+       промежутком времени. Тридцать «Изменены реквизиты» за пять минут
+       хоронили под собой выпуск секрета, ради которого журнал и открывают. */
+    $runs = [];
     foreach ($rows as $r) {
+        $last = $runs !== [] ? $runs[array_key_last($runs)] : null;
+        if ($last !== null && $last['row']['event'] === $r['event']
+            && (string)($last['row']['actor'] ?? '') === (string)($r['actor'] ?? '')) {
+            $runs[array_key_last($runs)]['n']++;
+            $runs[array_key_last($runs)]['first'] = $r['created_at'];
+            continue;
+        }
+        $runs[] = ['row' => $r, 'n' => 1, 'first' => $r['created_at']];
+    }
+    $out = '<div class="hist">';
+    foreach ($runs as $run) {
+        $r = $run['row'];
+        $when = fmt_dt($r['created_at'], 'd.m.Y H:i');
+        /* Время — последнего из серии: столбец дат остаётся ровным, а начало
+           серии — в подсказке у «×N». */
+        $since = $run['n'] > 1 ? t('с :when', ['when' => fmt_dt($run['first'], 'd.m.Y H:i')]) : '';
         $out .= '<div class="hist-row">'
-            . '<span class="hist-when">' . esc(fmt_dt($r['created_at'], 'd.m.Y H:i')) . '</span>'
+            . '<span class="hist-when">' . esc($when) . '</span>'
             . '<span class="hist-what"><b>' . esc(\App\Core\ObjectHistory::title($r['event'])) . '</b>'
+            . ($run['n'] > 1 ? ' <span class="badge badge-muted" title="' . esc($since) . '">×' . $run['n'] . '</span>' : '')
             /* Пусто — значит сделала система: cron, вебхук, миграция. Словом,
                как в журнале аудита (v4.83): прочерк после заголовка с тире
                внутри («…сессии закрыты —») читался оборванной строкой. */

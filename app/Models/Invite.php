@@ -75,7 +75,7 @@ final class Invite
     public static function forClient(int $clientDbId): array
     {
         return DB::all(
-            'SELECT i.*, r.slug AS role_slug FROM {invites} i
+            'SELECT i.*, r.slug AS role_slug, r.name AS role_name FROM {invites} i
              LEFT JOIN {roles} r ON r.id = i.role_id
              WHERE i.client_id = ? ORDER BY i.id DESC LIMIT 50', [$clientDbId]);
     }
@@ -84,6 +84,12 @@ final class Invite
     {
         return DB::update('invites', ['revoked_at' => now()],
             'id = ? AND client_id = ? AND revoked_at IS NULL', [$id, $clientDbId]) > 0;
+    }
+
+    /** Ссылка ещё работает (v5.40): одно правило для списка и числа у раздела. */
+    public static function isActive(array $i): bool
+    {
+        return self::status($i)[1] === 'активен';
     }
 
     /** Человеческий статус для админки. */
