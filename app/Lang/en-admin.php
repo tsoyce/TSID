@@ -4150,4 +4150,9 @@ return [
         => "Last 200 events.",
     'Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из сервисов организации.'
         => "No one with this email or login. No account? Send an invitation to one of the organization's services.",
+    // v5.42 карточка человека
+    'Доступа к сервисам нет.'
+        => 'No access to services.',
+    'Отозвать роль «:role» (:where)?'
+        => 'Revoke the role “:role” (:where)?',
 ];

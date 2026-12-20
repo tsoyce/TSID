@@ -47,13 +47,15 @@ $gone = 0;
         </td>
         <td data-label="<?= esc(t('Где действует')) ?>"><?php if ($s['href'] !== null): ?><a href="<?= esc($s['href']) ?>"><?= esc($s['label']) ?></a><?php elseif ($s['gone']): ?><span class="badge badge-warn"><?= esc($s['label']) ?></span><?php else: ?><span class="hint"><?= esc($s['label']) ?></span><?php endif; ?></td>
         <td class="text-right">
-          <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles">
-            <?= csrf_field() ?>
+          <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles"<?= $s['gone'] ? '' : ' data-confirm="' . esc(t('Отозвать роль «:role» (:where)?', ['role' => ($g['name'] ?? '') !== '' ? $g['name'] : $g['slug'], 'where' => $s['label']])) . '"' ?>>
+            <?= csrf_field() ?><?= back_field() ?>
             <input type="hidden" name="action" value="revoke">
             <input type="hidden" name="role_id" value="<?= (int)$g['id'] ?>">
             <input type="hidden" name="scope_type" value="<?= esc((string)($g['scope_type'] ?? App\Core\Scope::SYSTEM)) ?>">
             <input type="hidden" name="scope_id" value="<?= (int)($g['scope_id'] ?? 0) ?>">
-            <button class="btn btn-ghost btn-s" type="submit"><?= esc($s['gone'] ? t('Убрать') : t('Отозвать')) ?></button>
+            <?php /* v5.42: отзыв — с вопросом, как в людях портала: строки стоят
+                     плотно, и промах пальцем снимал не ту роль. */ ?>
+            <button class="btn btn-danger-ghost btn-s" type="submit"><?= esc($s['gone'] ? t('Убрать') : t('Отозвать')) ?></button>
           </form>
         </td>
       </tr>
@@ -102,7 +104,10 @@ $gone = 0;
     </div>
     <div class="field">
       <label for="f-grant-role"><?= esc(t('Роль')) ?></label>
-      <select class="select" id="f-grant-role" name="role_id" data-depends="#f-grant-where">
+      <?php /* v5.42: без выбора по умолчанию — первой в списке стояла самая
+               сильная роль, и одно нажатие «Выдать» выдавало её. */ ?>
+      <select class="select" id="f-grant-role" name="role_id" data-depends="#f-grant-where" required>
+        <option value="" selected><?= esc(t('— выберите роль')) ?></option>
         <?php foreach ($byRole as $rid => $x):
           $name = (string)(($x['r']['name'] ?? '') !== '' ? $x['r']['name'] : $x['r']['slug']);
           $step = App\Core\Ladder::title((int)$x['r']['access_level']); ?>

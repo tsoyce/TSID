@@ -185,10 +185,15 @@ final class UsersController extends AdminBase
     {
         $user = $this->person($id);
         $scope = $this->permittedClientIds();
+        $access = $this->inScope(Access::forUser((int)$user['id']));
+        /* v5.42: в «Выдать доступ» — только порталы, куда доступа ещё нет:
+           список предлагал и тот, что уже стоит строкой выше. */
+        $has = array_map(static fn(array $a): int => (int)$a['client_id'], $access);
         $this->personPage($user, 'access', [
-            'access' => $this->inScope(Access::forUser((int)$user['id'])),
-            'clients' => $scope === null ? Client::all()
-                : array_filter(Client::all(), fn($c) => in_array((int)$c['id'], $scope, true)),
+            'access' => $access,
+            'clients' => array_values(array_filter(Client::all(), static fn(array $c): bool
+                => !in_array((int)$c['id'], $has, true)
+                && ($scope === null || in_array((int)$c['id'], $scope, true)))),
         ]);
     }
 
@@ -394,7 +399,9 @@ final class UsersController extends AdminBase
         if (!$user) ErrorPage::render(404);
         $this->assertUserScope((int)$user['id']);
         $action = (string)($_POST['action'] ?? '');
-        $back = '/admin/users/' . $user['id'];
+        /* v5.42: назад — в раздел, откуда нажали («Действия»), а не в
+           «Профиль»: итог ссылки или блокировки было не увидеть рядом с кнопкой. */
+        $back = back_to('/admin/users/' . $user['id']);
 
         // client_admin может только одобрять доступы своего портала — не трогать аккаунт
         if (!Auth::isAdmin()) ErrorPage::render(403);

@@ -21,7 +21,7 @@ unset($_SESSION['fresh_login_link']);
 $act = static fn(string $action, string $label, string $btn, string $confirm = ''): string =>
     '<form method="post" action="/admin/users/' . $uid . '/action"'
     . ($confirm !== '' ? ' data-confirm="' . esc($confirm) . '"' : '') . '>'
-    . csrf_field() . '<input type="hidden" name="action" value="' . esc($action) . '">'
+    . csrf_field() . back_field() . '<input type="hidden" name="action" value="' . esc($action) . '">'
     . '<button class="btn btn-s ' . $btn . '" type="submit">' . esc($label) . '</button></form>';
 ?>
 <div class="bento">
@@ -125,7 +125,7 @@ $act = static fn(string $action, string $label, string $btn, string $confirm = '
              ошибке получить отказ уже после отправки. Клетки задают длину
              собой, контрольная считается на месте. */ ?>
     <form method="post" action="/admin/users/<?= $uid ?>/action">
-      <?= csrf_field() ?><input type="hidden" name="action" value="account_number">
+      <?= csrf_field() ?><?= back_field() ?><input type="hidden" name="action" value="account_number">
       <?= field_account_number('account_number', t('Номер, который человек называет в поддержке'), (string)($u['account_number'] ?? ''), [
             /* Подсказку считает сервер: у одного человека она всегда одна и
                та же, потому что выводится из sub и уровня доступа. Первая

@@ -2584,3 +2584,12 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
   .stat-tile.col-4 .kpi-sub { display: none; }
   .stat-tile.col-4 .bc-title { font-size: var(--fs-12); }
 }
+/* v5.42: сравнение при объединении на телефоне — оба аккаунта в ширину
+   экрана. Таблица брала ширину по содержимому, и столбец «Второй» уезжал за
+   край: выбирать, какой оставить, приходилось вслепую. */
+@media (max-width: 640px) {
+  table.table[data-merge-sides] { table-layout: fixed; }
+  table.table[data-merge-sides] th, table.table[data-merge-sides] td { white-space: normal; overflow-wrap: anywhere; padding: 8px 10px; }
+  table.table[data-merge-sides] th { overflow-wrap: normal; hyphens: auto; }
+  table.table[data-merge-sides] thead th:first-child { width: 34%; }
+}
