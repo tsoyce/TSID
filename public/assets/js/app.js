@@ -1942,16 +1942,20 @@
       sel._ssoDepends = true;
       var master = document.querySelector(sel.getAttribute('data-depends'));
       if (!master) return;
+      /* v5.42: пустой пункт («— выберите роль») виден всегда, и при смене
+         места выбор сбрасывается на него, а не на первую роль: первой стояла
+         самая сильная, и «Выдать» в одно нажатие делал человека суперадмином. */
       var sync = function () {
-        var key = master.value, first = null, keep = false;
+        var key = master.value, first = null, keep = false, blank = null;
         Array.prototype.forEach.call(sel.options, function (o) {
+          if (o.value === '') { blank = o; o.hidden = false; o.disabled = false; return; }
           var on = (' ' + (o.getAttribute('data-for') || '') + ' ').indexOf(' ' + key + ' ') !== -1;
           o.hidden = !on;
           o.disabled = !on;
           if (on && !first) first = o;
           if (on && o.selected) keep = true;
         });
-        if (!keep && first) first.selected = true;
+        if (!keep) (blank || first || {}).selected = true;
       };
       master.addEventListener('change', sync);
       sync();

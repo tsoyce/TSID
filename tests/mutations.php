@@ -4735,6 +4735,68 @@ $mutations = [
         'to'    => '',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'выдача роли снова с самой сильной ролью по умолчанию (v5.42)',
+        'file'  => 'templates/admin/user/roles.php',
+        'from'  => '        <option value="" selected><?= esc(t(\'— выберите роль\')) ?></option>
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'смена места снова выбирает первую (самую сильную) роль (v5.42)',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => 'if (!keep) (blank || first || {}).selected = true;',
+        'to'    => 'if (!keep && first) first.selected = true;',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'отзыв роли снова без вопроса (v5.42)',
+        'file'  => 'templates/admin/user/roles.php',
+        'from'  => '\' data-confirm="\' . esc(t(\'Отозвать роль «:role» (:where)?\'',
+        'to'    => '\' data-x="\' . esc(t(\'Отозвать роль «:role» (:where)?\'',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Действия» снова выбрасывают в «Профиль» (v5.42)',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '$back = back_to(\'/admin/users/\' . $user[\'id\']);
+
+        // client_admin',
+        'to'    => '$back = \'/admin/users/\' . $user[\'id\'];
+
+        // client_admin',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'в «Выдать доступ» снова уже выданные порталы (v5.42)',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => '=> !in_array((int)$c[\'id\'], $has, true)',
+        'to'    => '=> true',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'сервисы человека на телефоне снова таблицей (v5.42)',
+        'file'  => 'templates/admin/user/access.php',
+        'from'  => '<table class="table table-cards table-people">',
+        'to'    => '<table class="table">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'статус в списке людей снова отдельной строкой (v5.42)',
+        'file'  => 'templates/admin/users.php',
+        'from'  => '<table class="table table-cards table-people">',
+        'to'    => '<table class="table table-cards">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'сравнение при объединении снова уезжает за край телефона (v5.42)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '  table.table[data-merge-sides] { table-layout: fixed; }
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

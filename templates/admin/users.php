@@ -44,7 +44,7 @@
 <?php endif; ?>
 
 <div class="table-wrap">
-<table class="table table-cards">
+<table class="table table-cards table-people">
   <thead><tr><th></th><th><?= esc(t('Пользователь')) ?></th><th><?= esc(t('Статус')) ?></th><th><?= esc(t('Роли')) ?></th><th><?= esc(t('Порталы')) ?></th><th><?= esc(t('Последний вход')) ?></th></tr></thead>
   <tbody>
   <?php foreach ($users as $u): ?>
@@ -60,7 +60,10 @@
         <div class="hint name-line"><span class="truncate" title="<?= esc($subLine) ?>"><?= esc($subLine) ?></span></div>
         <?php endif; ?>
       </td>
-      <td data-label="<?= esc(t('Статус')) ?>">
+      <?php /* v5.42: на телефоне статус — в шапке карточки справа от имени
+               (.table-people): отдельной строкой «Статус … активен» у всех
+               подряд карточка выходила в четыре этажа. */ ?>
+      <td data-label="<?= esc(t('Статус')) ?>" class="cell-status">
         <?php $map = ['active' => ['badge-ok', t('активен')], 'pending' => ['badge-warn', t('ждёт почту')],
                       'blocked' => ['badge-danger', t('заблокирован')], 'deleted' => ['badge-muted', t('удалён')]];
         [$cls, $label] = $map[$u['status']] ?? ['badge-muted', $u['status']]; ?>
