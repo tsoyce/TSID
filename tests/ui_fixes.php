@@ -437,5 +437,32 @@ ok(str_contains($ua, '<table class="table table-cards table-people">')
     'сервисы человека и список людей на телефоне — карточками, статус в шапке');
 ok(str_contains($app, 'table.table[data-merge-sides] { table-layout: fixed; }'), 'сравнение при объединении — оба аккаунта в ширину телефона');
 
+echo "\n── v5.43: роли ──\n";
+$rc = $src('app/Controllers/Admin/RolesController.php');
+$rcard = $src('templates/admin/role_card.php');
+$crl = $src('templates/admin/client/roles.php');
+$rl = $src('templates/admin/roles.php');
+ok(str_contains($rc, "if (!\$role['is_system'] && isset(\$_POST['name'])) {")
+    && str_contains($rc, "Role::rename((int)\$role['id'], \$name, \$descr !== '' ? \$descr : null);")
+    && str_contains($rcard, "field_text('name', t('Название'), (string)\$role['name']"),
+    'свою роль можно переименовать в её карточке');
+ok(str_contains($rcard, '<?php if (empty($role[\'is_system\'])): ?>' . "\n<form method=\"post\" action=\"/admin/roles/<?= (int)\$role['id'] ?>/delete\""),
+    'свою роль можно удалить из её карточки');
+ok(str_contains($rc, "redirect(back_to(\$role['client_id'] !== null\n            ? '/admin/clients/' . (int)\$role['client_id'] . '/roles' : '/admin/roles'));"),
+    'после удаления роли портала — к ролям портала');
+ok(str_contains($rcard, "<?= breadcrumbs(\$owner !== null\n") && str_contains($rcard, "[t('Роли'), '/admin/clients/' . (int)\$owner['id'] . '/roles']"),
+    'крошки роли портала ведут в портал');
+ok(str_contains($rc, "preg_match('~^[a-z0-9._-]{2,64}\$~', \$slug)"),
+    'машинное имя роли — одно правило с ролью, заведённой по сообщению портала');
+ok(str_contains($rc, "t('Сохранено. Ступень роли: :n.'"), 'у роли портала «сохранено» говорит про ступень, а не про права');
+ok(str_contains($crl, '<?php if ($openCard): ?><a class="cell-main" href="/admin/roles/')
+    && str_contains($crl, "<?php if (empty(\$r['is_system']) && \$mayDelete): ?>")
+    && str_contains($crl, "<?php if (\$mayLevel): ?>\n  <form method=\"post\" action=\"/admin/roles/create\""),
+    'админ портала не видит ссылок и кнопок, ведущих в 403');
+ok(str_contains($crl, '<table class="table table-cards">'), 'роли портала на телефоне — карточками');
+ok(!str_contains($rl, '§9.3') && str_contains($rl, "t('Машинное имя')"), 'в окне новой роли нет ссылок на документ и «слага»');
+ok(str_contains($app, '.disclosure > summary.row-between { display: flex; justify-content: flex-start; }'),
+    'заголовок «Права в SSO» у треугольника, а не посередине');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

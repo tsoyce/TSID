@@ -269,6 +269,12 @@ final class Role
         }
     }
 
+    /** v5.43: название и описание своей роли; слаг не меняется — его знают порталы. */
+    public static function rename(int $roleId, string $name, ?string $description): void
+    {
+        DB::update('roles', ['name' => $name, 'description' => $description], 'id = ?', [$roleId]);
+    }
+
     public static function setLevel(int $roleId, int $level): void
     {
         /* Колонка появилась в миграции 014. Без неё роль заводится без уровня —

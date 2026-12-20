@@ -183,7 +183,7 @@ $tone = static fn(int $lvl): string => $lvl >= 80 ? 'is-top' : ($lvl >= 50 ? 'is
       ?>
       <?= field_select('client_id', t('Чья роль'), $scopeOptions) ?>
       <div class="grid-2">
-        <?= field_text('slug', t('Слаг'), '', [
+        <?= field_text('slug', t('Машинное имя'), '', [
               'mono' => true, 'placeholder' => 'editor', 'required' => true, 'max' => 64]) ?>
         <?= field_text('name', t('Название'), '', [
               'placeholder' => t('Редактор'), 'required' => true, 'max' => 120]) ?>
@@ -191,7 +191,7 @@ $tone = static fn(int $lvl): string => $lvl >= 80 ? 'is-top' : ($lvl >= 50 ? 'is
       <?= field_text('description', t('Описание'), '', ['max' => 255]) ?>
       <?php /* v5.16: ступень — сразу. Пусто — по слагу: «editor» станет
                редактором, незнакомое имя — пользователем. */
-      $stepOptions = ['' => t('По слагу')];
+      $stepOptions = ['' => t('По имени')];
       foreach (App\Core\Ladder::STEPS as $lvl => [, $title]) {
           if ($lvl > App\Core\Ladder::CEILING[App\Core\Scope::SYSTEM]) continue;
           if ($myLevel < App\Core\Ladder::OWNER && $myLevel > 0 && $lvl >= $myLevel) continue;
@@ -201,6 +201,8 @@ $tone = static fn(int $lvl): string => $lvl >= 80 ? 'is-top' : ($lvl >= 50 ? 'is
             'hint' => t('Порталу — не выше 70. Выдать можно только ниже своей ступени.')]) ?>
       <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Создать роль')) ?></button>
     </form>
-    <p class="hint mt-8"><?= esc(t('Роль сервиса поедет в claim как')) ?> <code><?= esc(t('слаг-портала:роль')) ?></code> <?= esc(t('(§9.3). SSO ими не пользуется — просто доставляет.')) ?></p>
+    <?php /* v5.43: без номера раздела и «слага»: ссылка на раздел документа, которого
+             на экране нет, ничего не объясняла. */ ?>
+    <p class="hint mt-8 mb-0"><?= esc(t('Роль портала уходит ему в claim roles. Прав в SSO она не даёт.')) ?></p>
   </div>
 </div>
