@@ -2158,6 +2158,13 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
   font-size: var(--fs-13); color: var(--text-2); text-decoration: none; background: var(--surface);
 }
 .pagination .current { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+/* v5.44: в строке со счётчиком журнала отступ сверху даёт сама строка. */
+.row-between > .pagination { margin-top: 0; }
+/* v5.44: открытое письмо отмечено в списке — видно, какое из них сверху. */
+.table tr.is-current > td { background: var(--ink-soft); }
+/* v5.44: текст письма в журнале «Почта» переносится. .code-block ниже по файлу
+   ставил pre и перебивал .code-scroll: на телефоне строки уезжали за край. */
+.code-block.code-scroll { white-space: pre-wrap; overflow-wrap: anywhere; }
 .health-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .health-row:last-child { border-bottom: 0; }
 /* Строка «скрыто стуков сканеров» над «Запросами» (v4.94): значок и текст. */
