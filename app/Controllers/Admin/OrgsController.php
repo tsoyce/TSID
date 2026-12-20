@@ -42,7 +42,9 @@ final class OrgsController extends AdminBase
         }
         $id = Org::create($name, trim((string)($_POST['description'] ?? '')) ?: null, (int)Auth::id());
         Audit::log('admin.org.create', ['org' => $id, 'meta' => ['name' => $name]]);
-        Flash::success('Организация создана. Добавьте участников и выдайте доступ к порталам.');
+        /* v5.41: про выдачу доступа к порталам — раздела доступов нет с 5.8;
+           организация работает через свои сервисы и роли участников. */
+        Flash::success(t('Организация создана. Подключите ей сервис и добавьте людей.'));
         redirect('/admin/orgs/' . $id);
     }
 
@@ -393,7 +395,16 @@ final class OrgsController extends AdminBase
                     ? User::find((int)$_POST['user_id'])
                     : User::findByLoginOrEmail(trim((string)($_POST['email'] ?? '')));
                 if (!$user) {
-                    Flash::error('Пользователь с такой почтой или логином не найден. Сначала пригласите его в систему.');
+                    /* v5.41: «пригласите в систему» — а чем? Приглашения живут у
+                       сервисов: человек принимает ссылку и становится их человеком. */
+                    Flash::error(t('Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из сервисов организации.'));
+                    break;
+                }
+                /* v5.41: повторное «Добавить» с ролью по умолчанию «Участник»
+                   молча понижало администратора организации до участника. Состав
+                   уже есть — роль меняют в строке человека. */
+                if (Org::isMember($orgId, (int)$user['id'])) {
+                    Flash::info(t(':name уже в составе — роль меняется в строке человека.', ['name' => user_name($user)]));
                     break;
                 }
                 if (($why = self::orgRoleRefusal($orgId, (string)($_POST['role'] ?? 'member'))) !== null) {
@@ -402,7 +413,8 @@ final class OrgsController extends AdminBase
                 }
                 Org::addMember($orgId, (int)$user['id'], (string)($_POST['role'] ?? 'member'), (int)Auth::id());
                 Audit::log('admin.org.member_add', ['org' => $orgId, 'on' => (int)$user['id'], 'org' => (int)$org['id'], 'meta' => ['org' => $org['slug']]]);
-                Flash::success(t(':name добавлен в организацию.', ['name' => user_name($user)]));
+                /* v5.41: без рода — «Анна Смирнова добавлен» резало глаз. */
+                Flash::success(t('В составе: :name.', ['name' => user_name($user)]));
                 break;
 
             case 'member_remove':

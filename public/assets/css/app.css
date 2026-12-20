@@ -2566,4 +2566,21 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
   .table-people.table-cards tr { grid-template-columns: auto 1fr auto; }
   .table-people.table-cards td.cell-status { grid-column: 3; grid-row: 1; padding: 0; }
   .table-people.table-cards td.cell-status::before { content: none; }
+  /* v5.41: в журнале организации так же — время справа от события. */
+  .table-log.table-cards tr { grid-template-columns: 1fr auto; }
+  .table-log.table-cards td.cell-primary { grid-column: 1; grid-row: 1; }
+  .table-log.table-cards td.cell-status { grid-column: 2; grid-row: 1; padding: 0; align-self: start; }
+  .table-log.table-cards td.cell-status::before { content: none; }
+}
+/* v5.41: роль в организации — рядом с полем, по своей ширине. */
+.grant-row .select { flex: 0 1 220px; width: auto; }
+/* v5.41: плитки чисел на телефоне — в ряд, а не столбиком на весь экран:
+   три плитки обзора организации занимали 440px до первой формы. Подпись
+   под числом у узких плиток прячется — её смысл несёт заголовок. */
+@media (max-width: 640px) {
+  .bento > .stat-tile.col-4 { grid-column: span 4; padding: 12px; }
+  .bento > .stat-tile.col-3 { grid-column: span 6; padding: 14px; }
+  .stat-tile .kpi-value { font-size: var(--fs-28); }
+  .stat-tile.col-4 .kpi-sub { display: none; }
+  .stat-tile.col-4 .bc-title { font-size: var(--fs-12); }
 }

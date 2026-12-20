@@ -221,7 +221,7 @@ ok(str_contains($logsT, '<table class="table table-cards">') && str_contains($lo
 $mailT = $src('templates/admin/logs_mail.php');
 ok(str_contains($mailT, '<table class="table table-cards">') && substr_count($mailT, '<td data-label=') === 5, 'почтовая очередь на телефоне — карточками');
 $orgLogs = $src('templates/admin/org/logs.php');
-ok(str_contains($orgLogs, '<table class="table table-cards">') && substr_count($orgLogs, '<td data-label=') === 4, 'журнал организации на телефоне — карточками');
+ok(str_contains($orgLogs, '<table class="table table-cards table-log">') && substr_count($orgLogs, '<td data-label=') === 4, 'журнал организации на телефоне — карточками');
 ok(str_contains($app, '.table-cards tr:not(:has(> .cell-avatar, > .cell-check)) > .cell-primary { grid-column: 1 / -1; }')
     && str_contains($app, '.table-cards td.cell-clip { max-width: none; white-space: normal; overflow-wrap: anywhere; }'),
     'главное поле не первым — без пустого отступа слева; длинные детали переносятся');
@@ -383,6 +383,36 @@ $h = obj_history([
 ]);
 ok(substr_count($h, 'class="hist-row"') === 2 && str_contains($h, '×3'),
     'журнал: подряд идущие одинаковые события — одной строкой «×3»', $h);
+
+echo "\n── v5.41: карточка организации ──\n";
+$oc = $src('app/Controllers/Admin/OrgsController.php');
+$op = $src('templates/admin/org/people.php');
+$oj = $src('templates/admin/org/logs.php');
+$opr = $src('templates/admin/org/projects.php');
+ok(str_contains($oc, "if (Org::isMember(\$orgId, (int)\$user['id'])) {")
+    && strpos($oc, 'if (Org::isMember($orgId') < strpos($oc, "Org::addMember(\$orgId, (int)\$user['id']"),
+    'повторное «Добавить» не трогает роль того, кто уже в составе');
+ok(str_contains($oc, "t('В составе: :name.'") && !str_contains($oc, 'добавлен в организацию'),
+    'сообщение о добавлении без рода');
+ok(!str_contains($oc, 'выдайте доступ к порталам') && !str_contains($src('templates/admin/orgs.php'), 'управляют составом, а не правами'),
+    'подсказки не говорят про модель до 5.23');
+ok(str_contains($op, '<table class="table table-cards table-people" id="org-people">') && str_contains($op, 'class="grant-row mt-16"'),
+    'люди организации на телефоне — карточками, форма одной строкой');
+ok(str_contains($opr, '<table class="table table-cards">') && str_contains($opr, '<?php if ($canCreate && $projects !== []): ?>'),
+    'сервисы на телефоне — карточками; при пустом списке одна кнопка «Подключить»');
+ok(str_contains($oj, 'event_label((string)$r[\'event\'])') && str_contains($oj, "unset(\$meta['org']);")
+    && str_contains($app, '.table-log.table-cards td.cell-status { grid-column: 2; grid-row: 1;'),
+    'журнал организации — словами, без сырого JSON, время в шапке карточки');
+ok(str_contains($oj, "\$runs[array_key_last(\$runs)]['n']++;"), 'журнал организации сворачивает повторы в «×N»');
+ok(str_contains($app, '.bento > .stat-tile.col-4 { grid-column: span 4; padding: 12px; }'),
+    'плитки чисел на телефоне — в ряд');
+$untitled = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SSO_ROOT . '/app')) as $f) {
+    if ($f->getExtension() !== 'php') continue;
+    preg_match_all("~Audit::log\('([a-z0-9_.]+)'~", (string)file_get_contents((string)$f), $mm);
+    foreach ($mm[1] as $ev) if (App\Core\Audit::title($ev) === $ev) $untitled[$ev] = true;
+}
+ok($untitled === [], 'у каждого события аудита есть название словами', implode(', ', array_keys($untitled)));
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

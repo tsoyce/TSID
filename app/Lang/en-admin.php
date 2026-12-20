@@ -4036,4 +4036,118 @@ return [
         => 'since :when',
     'Портал не принял событие — причина в списке ниже.'
         => 'The portal did not accept the event — see the reason below.',
+    // v5.41 названия событий аудита
+    'База переключена'
+        => 'Database switched',
+    'Вход через браузер (FedCM)'
+        => 'Browser sign-in (FedCM)',
+    'Вход через внешний сервис не удался'
+        => 'External sign-in failed',
+    'Выгружен журнал'
+        => 'Log exported',
+    'Выгружен список подозрительных'
+        => 'Suspicious list exported',
+    'Выдано приглашение к регистрации'
+        => 'Sign-up invitation issued',
+    'Выпущен ключ API'
+        => 'API key issued',
+    'Выпущен ключ проверки здоровья'
+        => 'Health check key issued',
+    'Данные перенесены в другую базу'
+        => 'Data moved to another database',
+    'Добавлен вебхук'
+        => 'Webhook added',
+    'Добавлен ключ устройства'
+        => 'Passkey added',
+    'Добавлено фото'
+        => 'Photo added',
+    'Запрошена смена почты'
+        => 'Email change requested',
+    'Запрошено удаление аккаунта'
+        => 'Account deletion requested',
+    'Изменён вебхук'
+        => 'Webhook changed',
+    'Миграция не прошла'
+        => 'Migration failed',
+    'Опасная зона: неверный пароль'
+        => 'Danger zone: wrong password',
+    'Отвязан внешний вход'
+        => 'External sign-in unlinked',
+    'Отозван ключ API'
+        => 'API key revoked',
+    'Отправлен код сброса установки'
+        => 'Installation reset code sent',
+    'ПИН-код: попытки исчерпаны, сессия закрыта'
+        => 'PIN: attempts used up, session closed',
+    'Пароль сброшен по ссылке'
+        => 'Password reset via link',
+    'Порталам напомнили о смене адреса'
+        => 'Portals reminded of the address change',
+    'Почта сменена'
+        => 'Email changed',
+    'Предложена передача владения'
+        => 'Ownership transfer offered',
+    'Привязан внешний вход'
+        => 'External sign-in linked',
+    'Привязка внешнего входа отклонена'
+        => 'External sign-in link refused',
+    'Приглашение отозвано'
+        => 'Invitation revoked',
+    'Применены миграции'
+        => 'Migrations applied',
+    'Проверка подключения к базе'
+        => 'Database connection check',
+    'Сервис отсоединён от организации'
+        => 'Service detached from the organization',
+    'Сервис присоединён к организации'
+        => 'Service attached to the organization',
+    'Сессия: сменился браузер'
+        => 'Session: browser changed',
+    'Скачана выгрузка данных'
+        => 'Data export downloaded',
+    'Смена адреса откачена'
+        => 'Address change rolled back',
+    'Смена почты отменена'
+        => 'Email change reverted',
+    'Сменены ключи подписи'
+        => 'Signing keys rotated',
+    'Сменён аватар'
+        => 'Avatar changed',
+    'Сменён адрес установки'
+        => 'Installation address changed',
+    'Сохранена схема оформления'
+        => 'Appearance scheme saved',
+    'Убрана дополнительная почта'
+        => 'Extra email removed',
+    'Убран ключ устройства'
+        => 'Passkey removed',
+    'Убраны отозванные ключи API'
+        => 'Revoked API keys removed',
+    'Удалена схема оформления'
+        => 'Appearance scheme removed',
+    'Удаление аккаунта отменено'
+        => 'Account deletion cancelled',
+    'Удалён вебхук'
+        => 'Webhook removed',
+    'Чистка журналов'
+        => 'Log cleanup',
+    'Чистка очереди писем'
+        => 'Mail queue cleanup',
+    // v5.41 организация
+    ':name уже в составе — роль меняется в строке человека.'
+        => ":name is already a member — change the role in their row.",
+    'Весь журнал с фильтрами'
+        => "Full log with filters",
+    'В составе: :name.'
+        => "Now a member: :name.",
+    'Ничьих порталов нет. Чужой портал переводят в его карточке, а не отсюда.'
+        => "No unowned portals. A portal owned elsewhere is moved from its own card.",
+    'Организация владеет сервисами. Роль на организацию действует во всех её сервисах, включая будущие.'
+        => "An organization owns services. A role on the organization applies in all its services, including future ones.",
+    'Организация создана. Подключите ей сервис и добавьте людей.'
+        => "Organization created. Connect a service and add people.",
+    'Последние 200 событий.'
+        => "Last 200 events.",
+    'Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из сервисов организации.'
+        => "No one with this email or login. No account? Send an invitation to one of the organization's services.",
 ];

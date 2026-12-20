@@ -138,6 +138,12 @@ final class Org
      * с v4.25 полномочия организации — обычные роли, и держать их вторым,
      * несвязанным перечислением значило бы иметь две системы прав (SCOPES §1.3).
      */
+    /** В составе ли (v5.41): одно место для вопроса, который задают и форма, и строка. */
+    public static function isMember(int $orgId, int $userId): bool
+    {
+        return (bool)DB::val('SELECT 1 FROM {org_members} WHERE org_id = ? AND user_id = ?', [$orgId, $userId]);
+    }
+
     public static function roleOf(int $orgId, int $userId): string
     {
         /* Отставшая схема — прежний источник: колонка состава. Она осталась на
