@@ -4155,4 +4155,13 @@ return [
         => 'No access to services.',
     'Отозвать роль «:role» (:where)?'
         => 'Revoke the role “:role” (:where)?',
+    // v5.43: роли
+    'Выдать роль человеку — в «Пользователях»' => 'Grant a role to a person in “Users”',
+    'Машинное имя: 2–64 символа (a-z, 0-9, точка, -, _); название обязательно.' => 'Machine name: 2–64 characters (a-z, 0-9, dot, -, _); a title is required.',
+    'Название роли: от 1 до 120 символов.' => 'Role title: 1 to 120 characters.',
+    'По имени' => 'By name',
+    'Портал получает слово роли в claim roles — для ступени человека или ближайшей снизу. Ступень новой роли угадывается по имени.' => 'The portal gets the role word in the roles claim — for the person’s step or the nearest one below. A new role’s step is guessed from its name.',
+    'Роль портала уходит ему в claim roles. Прав в SSO она не даёт.' => 'A portal role goes to the portal in the roles claim. It grants no rights in SSO.',
+    'Сохранено. Ступень роли: :n.' => 'Saved. Role step: :n.',
+    'Удалить роль' => 'Delete role',
 ];

@@ -4797,6 +4797,87 @@ $mutations = [
         'to'    => '',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'своя роль снова не переименовывается (v5.43)',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => '            Role::rename((int)$role[\'id\'], $name, $descr !== \'\' ? $descr : null);
+',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'удалить роль снова только из списка (v5.43)',
+        'file'  => 'templates/admin/role_card.php',
+        'from'  => '<form method="post" action="/admin/roles/<?= (int)$role[\'id\'] ?>/delete" class="mt-16" data-role-delete',
+        'to'    => '<form method="post" action="/admin/roles/<?= (int)$role[\'id\'] ?>/x" class="mt-16" data-role-delete',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'после удаления роли портала снова на общий список (v5.43)',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => 'redirect(back_to($role[\'client_id\'] !== null
+            ? \'/admin/clients/\' . (int)$role[\'client_id\'] . \'/roles\' : \'/admin/roles\'));',
+        'to'    => 'redirect(back_to(\'/admin/roles\'));',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'крошки роли портала снова уводят на лестницу (v5.43)',
+        'file'  => 'templates/admin/role_card.php',
+        'from'  => '<?= breadcrumbs($owner !== null
+',
+        'to'    => '<?= breadcrumbs(false
+',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'машинное имя роли снова без точки (v5.43)',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => 'preg_match(\'~^[a-z0-9._-]{2,64}$~\', $slug)',
+        'to'    => 'preg_match(\'~^[a-z0-9_-]{2,50}$~\', $slug)',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'роль портала снова «права сохранены» (v5.43)',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => 't(\'Сохранено. Ступень роли: :n.\'',
+        'to'    => 't(\'Права роли сохранены. :n\'',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'админу портала снова ссылка в 403 (v5.43)',
+        'file'  => 'templates/admin/client/roles.php',
+        'from'  => '<?php if ($openCard): ?><a class="cell-main"',
+        'to'    => '<?php if (true): ?><a class="cell-main"',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'админу портала снова «Удалить», ведущее в 403 (v5.43)',
+        'file'  => 'templates/admin/client/roles.php',
+        'from'  => '<?php if (empty($r[\'is_system\']) && $mayDelete): ?>',
+        'to'    => '<?php if (empty($r[\'is_system\'])): ?>',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'роли портала на телефоне снова обрезаны (v5.43)',
+        'file'  => 'templates/admin/client/roles.php',
+        'from'  => '<table class="table table-cards">',
+        'to'    => '<table class="table">',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'в окне новой роли снова «Слаг» (v5.43)',
+        'file'  => 'templates/admin/roles.php',
+        'from'  => 'field_text(\'slug\', t(\'Машинное имя\')',
+        'to'    => 'field_text(\'slug\', t(\'Слаг\')',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Права в SSO» снова посередине (v5.43)',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => '.disclosure > summary.row-between { display: flex; justify-content: flex-start; }',
+        'to'    => '',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

@@ -511,6 +511,14 @@ input[type="file"]::file-selector-button:hover { border-color: var(--text-3); ba
 }
 .disclosure[open] > summary::before { transform: rotate(90deg) translateX(-1px); }
 .disclosure > summary:focus-visible { box-shadow: var(--focus); border-radius: var(--radius-s); }
+/* v5.43: заголовок со справкой справа (карточка роли). row-between
+   раскидывал по краям три части — треугольник, заголовок и справку, — и
+   заголовок вставал посередине. Теперь заголовок у треугольника, справка
+   прижата вправо, а на телефоне её нет: там таблица карточками, и «строки —
+   области, столбцы — действия» уже неправда. */
+.disclosure > summary.row-between { display: flex; justify-content: flex-start; }
+.disclosure > summary.row-between > .hint { margin-left: auto; }
+@media (max-width: 640px) { .disclosure > summary.row-between > .hint { display: none; } }
 
 /* ---------- Свёрнутая группа журнала ----------
    Одинаковые сообщения показываются одной строкой со счётчиком. Раньше на

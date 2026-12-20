@@ -4,7 +4,14 @@
  */
 use App\Core\Permission;
 use App\Core\AccessLevel; ?>
-<?= breadcrumbs([[t('Роли'), '/admin/roles'], [$role['name'], null]]) ?>
+<?php /* v5.43: роль портала живёт в портале — крошки ведут к его ролям.
+         Раньше «Роли» уводили на общую лестницу, и из карточки роли портала
+         назад в портал было не вернуться. */
+$owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) : null; ?>
+<?= breadcrumbs($owner !== null
+    ? [[t('Порталы'), '/admin/clients'], [$owner['name'], '/admin/clients/' . (int)$owner['id']],
+       [t('Роли'), '/admin/clients/' . (int)$owner['id'] . '/roles'], [$role['name'], null]]
+    : [[t('Роли'), '/admin/roles'], [$role['name'], null]]) ?>
 <?php /* Роль — такой же объект, как организация, портал и человек: имя,
          машинный идентификатор, состав. Шапка та же, иначе четвёртая карточка
          выглядит чужой рядом с тремя одинаковыми.
@@ -13,8 +20,7 @@ use App\Core\AccessLevel; ?>
          попадает в meta строкой. Заводить четвёртую колонку ради одной вкладки
          сейчас не за чем: см. дорожную карту. */ ?>
 <?php /* v4.93: у роли портала рядом стояло машинное «client_12» — теперь имя
-         портала ссылкой. Число людей — ссылкой на список с этой ролью. */
-$owner = $role['client_id'] ? App\Models\Client::find((int)$role['client_id']) : null; ?>
+         портала ссылкой. Число людей — ссылкой на список с этой ролью. */ ?>
 <?= obj_head(
     icon('role', 28, 'icon-muted'),
     $role['name'],
@@ -113,6 +119,17 @@ $curLevel = (int)$role['access_level']; ?>
   <?php endif; ?>
 
   <div class="bento">
+    <?php /* v5.43: своя роль переименовывается здесь, той же кнопкой
+             «Сохранить». Слаг не меняется: по нему роль знают порталы. */ ?>
+    <?php if (empty($role['is_system'])): ?>
+    <div class="bento-card col-12" data-role-name>
+      <div class="bc-title"><?= esc(t('Роль')) ?></div>
+      <div class="grid-2">
+        <?= field_text('name', t('Название'), (string)$role['name'], ['required' => true, 'max' => 120, 'id' => 'f-role-name']) ?>
+        <?= field_text('description', t('Описание'), (string)($role['description'] ?? ''), ['max' => 255, 'id' => 'f-role-descr']) ?>
+      </div>
+    </div>
+    <?php endif; ?>
     <?php if (!$isPortal): ?>
     <div class="bento-card col-7">
       <div class="bc-title"><?= esc(t('Особые права')) ?></div>
@@ -172,3 +189,15 @@ $curLevel = (int)$role['access_level']; ?>
       . '<span class="diff-count spacer" data-perm-diff hidden></span>') ?>
   <?php endif; ?>
 </form>
+
+<?php /* v5.43: удалить свою роль — из её карточки. Раньше кнопка была только
+         в списках, и, открыв роль, за удалением приходилось идти назад. Форма
+         отдельная: вложенные формы HTML не разрешает. Адреса возврата нет —
+         карточки после удаления не будет, контроллер вернёт к списку. */ ?>
+<?php if (empty($role['is_system'])): ?>
+<form method="post" action="/admin/roles/<?= (int)$role['id'] ?>/delete" class="mt-16" data-role-delete
+      data-confirm="<?= esc(t('Удалить роль «:slug»? Она снимется у всех.', ['slug' => $role['slug']])) ?>">
+  <?= csrf_field() ?>
+  <button class="btn btn-danger-ghost" type="submit"><?= icon('trash', 16) ?> <?= esc(t('Удалить роль')) ?></button>
+</form>
+<?php endif; ?>

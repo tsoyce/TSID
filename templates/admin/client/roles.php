@@ -15,13 +15,20 @@
          уйдя из карточки сервиса, о котором и речь. */ ?>
 <div class="bento-card">
   <div class="bc-title"><?= esc(t('Роли этого сервиса')) ?></div>
+  <?php /* v5.43: карточку роли открывает только админ системы (её сетка
+           прав — системная), и админу портала ссылка вела в 403. Ему — имя
+           текстом; кнопки «Завести» и «Удалить» — тоже по правам: без них
+           форма отвечала тем же 403 после нажатия. */
+  $openCard = App\Core\Auth::isAdmin();
+  $mayDelete = App\Core\Auth::can('roles.delete'); ?>
   <?php if ($roles === []): ?>
     <?= empty_state('role', t('Своих ролей у сервиса пока нет.'),
         '', 'pad-16') ?>
-    <p class="hint mt-8"><?= esc(t('Роль сервиса — метка, которую портал получит в claim roles. Заведите её здесь или дождитесь, пока портал расскажет о своих сам.')) ?></p>
   <?php else: ?>
   <div class="table-wrap">
-    <table class="table">
+    <?php /* v5.43: table-cards — на телефоне четыре колонки не влезали, и
+             «Удалить» уезжала за край. */ ?>
+    <table class="table table-cards">
       <thead><tr>
         <th><?= esc(t('Роль')) ?></th><th><?= esc(t('Ступень')) ?></th>
         <th><?= esc(t('Выдана')) ?></th><th></th>
@@ -29,11 +36,11 @@
       <tbody>
       <?php foreach ($roles as $r): $lvl = (int)($r['access_level'] ?? 0); ?>
       <tr>
-        <td>
-          <a href="/admin/roles/<?= (int)$r['id'] ?>"><?= esc($r['name']) ?></a>
+        <td class="cell-primary">
+          <?php if ($openCard): ?><a class="cell-main" href="/admin/roles/<?= (int)$r['id'] ?>"><?= esc($r['name']) ?></a><?php else: ?><span class="cell-main"><?= esc($r['name']) ?></span><?php endif; ?>
           <div class="hint mono"><?= esc($c['slug']) ?>:<?= esc($r['slug']) ?></div>
         </td>
-        <td>
+        <td data-label="<?= esc(t('Ступень')) ?>">
           <?php /* Ступень слова — выпадающим списком прямо в строке (v5.9):
                    портал получает это слово, когда итоговая ступень человека
                    здесь не ниже. Прежняя кнопка «выставить по имени» поднимала
@@ -53,18 +60,18 @@
             <?php if ($mayLevel): ?><noscript><button class="btn btn-s btn-secondary" type="submit"><?= esc(t('Сохранить')) ?></button></noscript><?php endif; ?>
           </form>
         </td>
-        <td class="hint"><?php $n = (int)($roleGrantCount[(int)$r['id']] ?? 0); ?>
+        <td class="hint" data-label="<?= esc(t('Выдана')) ?>"><?php $n = (int)($roleGrantCount[(int)$r['id']] ?? 0); ?>
           <?= $n > 0 ? esc(t(':n :word', ['n' => $n,
                 'word' => plural($n, 'человеку', 'людям', 'людям')]))
                      : '<span class="muted">' . esc(t('никому')) . '</span>' ?></td>
-        <td>
-          <?php if (empty($r['is_system'])): ?>
+        <td class="text-right">
+          <?php if (empty($r['is_system']) && $mayDelete): ?>
           <form method="post" action="/admin/roles/<?= (int)$r['id'] ?>/delete"
                 data-confirm="<?= esc(t('Удалить роль «:slug»? У тех, кому она выдана, она пропадёт.', ['slug' => $r['slug']])) ?>">
             <?= csrf_field() ?><?= back_field() ?>
-            <button class="btn btn-ghost btn-s" type="submit"><?= esc(t('Удалить')) ?></button>
+            <button class="btn btn-danger-ghost btn-s" type="submit"><?= esc(t('Удалить')) ?></button>
           </form>
-          <?php else: ?>
+          <?php elseif (!empty($r['is_system'])): ?>
           <span class="hint"><?= esc(t('системная')) ?></span>
           <?php endif; ?>
         </td>
@@ -78,6 +85,7 @@
   <?php /* Завести роль — здесь же. Ступень не спрашиваем: сначала она
            угадывается по имени, как и у роли, приехавшей из портала, а
            поправить её — одним списком в строке. */ ?>
+  <?php if ($mayLevel): ?>
   <form method="post" action="/admin/roles/create" class="row mt-16">
     <?= csrf_field() ?><?= back_field() ?>
     <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
@@ -87,10 +95,11 @@
           'required' => true, 'placeholder' => t('Редактор'), 'id' => 'f-newrole-name']) ?>
     <?= field_submit(t('Завести роль')) ?>
   </form>
-  <p class="hint mt-8"><?= esc(t('Ступень сначала угадывается по имени: «admin» — 70, «editor» — 60, незнакомое — 20; поменять — в списке строки. Портал получает слово для итоговой ступени человека, а нет такого — ближайшее снизу. Прав в самом :app роль портала не получает никогда.',
-      ['app' => App\Core\Setting::appName()])) ?></p>
-  <p class="hint"><?= esc(t('Выдать роль человеку — в разделе «Пользователи», в его строке.')) ?>
-    <a href="/admin/clients/<?= (int)$c['id'] ?>/people"><?= esc(t('Открыть «Пользователей»')) ?></a></p>
+  <?php endif; ?>
+  <?php /* v5.43: три абзаца пояснений сжаты в два коротких. Что такое роль
+           портала и как угадывается ступень, говорят сама таблица и список. */ ?>
+  <p class="hint mt-8"><?= esc(t('Портал получает слово роли в claim roles — для ступени человека или ближайшей снизу. Ступень новой роли угадывается по имени.')) ?></p>
+  <p class="hint mb-0"><a href="/admin/clients/<?= (int)$c['id'] ?>/people"><?= esc(t('Выдать роль человеку — в «Пользователях»')) ?></a></p>
 </div>
 
 <?php if ($seen !== []): ?>
@@ -117,7 +126,7 @@
         <td>
           <?php if ($mine !== null): ?>
             <span class="hint"><?= esc(t('уже заведена')) ?></span>
-          <?php else: ?>
+          <?php elseif ($mayLevel): ?>
           <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/action">
             <?= csrf_field() ?><input type="hidden" name="action" value="role_adopt">
             <input type="hidden" name="slug" value="<?= esc($rs['slug']) ?>">
