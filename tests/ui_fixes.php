@@ -216,10 +216,10 @@ ok(substr_count($reg, 'class="auth-alt-btn" type="submit"') === 2 && !str_contai
 
 echo "\n── Журналы и лестница на телефоне (v5.32) ──\n";
 $logsT = $src('templates/admin/logs.php');
-ok(str_contains($logsT, '<table class="table table-cards">') && str_contains($logsT, '<td class="cell-primary"><?= event_label($r[\'event\'], true) ?></td>')
-    && substr_count($logsT, '<td data-label=') === 6, 'аудит на телефоне — карточками: событие шапкой, остальное строками');
+ok(str_contains($logsT, '<table class="table table-cards table-log">') && str_contains($logsT, '<td class="cell-primary"><?= event_label($r[\'event\'], true) ?>')
+    && substr_count($logsT, '<td data-label=') === 5, 'аудит на телефоне — карточками: событие шапкой, остальное строками');
 $mailT = $src('templates/admin/logs_mail.php');
-ok(str_contains($mailT, '<table class="table table-cards">') && substr_count($mailT, '<td data-label=') === 5, 'почтовая очередь на телефоне — карточками');
+ok(str_contains($mailT, '<table class="table table-cards table-log">') && substr_count($mailT, '<td data-label=') === 3, 'почтовая очередь на телефоне — карточками');
 $orgLogs = $src('templates/admin/org/logs.php');
 ok(str_contains($orgLogs, '<table class="table table-cards table-log">') && substr_count($orgLogs, '<td data-label=') === 4, 'журнал организации на телефоне — карточками');
 ok(str_contains($app, '.table-cards tr:not(:has(> .cell-avatar, > .cell-check)) > .cell-primary { grid-column: 1 / -1; }')
@@ -463,6 +463,32 @@ ok(str_contains($crl, '<table class="table table-cards">'), 'роли порта
 ok(!str_contains($rl, '§9.3') && str_contains($rl, "t('Машинное имя')"), 'в окне новой роли нет ссылок на документ и «слага»');
 ok(str_contains($app, '.disclosure > summary.row-between { display: flex; justify-content: flex-start; }'),
     'заголовок «Права в SSO» у треугольника, а не посередине');
+
+echo "\n── v5.44: журналы аудита и почты ──\n";
+[, $mt] = App\Core\View::email('security_alert', ['name' => 'Иван', 'message' => 'Новый вход.', 'when' => '20.12.2026 13:42',
+    'device' => 'Chrome · Linux', 'ip' => '127.0.0.1', 'action_url' => 'https://example.com/s', 'action_label' => 'Открыть', 'subject' => 's']);
+ok(str_contains($mt, "Когда: 20.12.2026 13:42\nУстройство: Chrome · Linux\nIP: 127.0.0.1"),
+    'текст письма: подпись и значение не склеены, строки сводки подряд', $mt);
+ok(!str_contains($mt, "\n\n\n") && !preg_match('~^[ \t]~m', $mt), 'текст письма без стопок пустых строк и отступов шаблона', $mt);
+$lg = $src('templates/admin/logs.php');
+$lm = $src('templates/admin/logs_mail.php');
+$lcc = $src('app/Controllers/Admin/LogsController.php');
+ok(str_contains($lg, '<table class="table table-cards table-log">') && str_contains($lg, "\$runs[array_key_last(\$runs)]['n']++;")
+    && str_contains($lg, "    if (\$runs !== [] && \$runs[array_key_last(\$runs)]['k'] === \$k) {")
+    && str_contains($lg, "(string)(\$r['meta'] ?? '');"),
+    'аудит: повторы одной строкой «×N» (с теми же деталями), время в шапке карточки');
+ok(str_contains($lg, "<?php if (\$on !== '' && !\$self): ?>"), 'аудит: «над кем» не повторяет «кто»');
+ok(str_contains($lg, "t('Событий: :n'") && str_contains($lg, 'aria-label="<?= esc(t(\'Старше\')) ?>"'),
+    'аудит: общее число событий и шаг вперёд-назад');
+ok(str_contains($lcc, "redirect(back_to('/admin/logs/mail'));") && str_contains($lm, '<?= csrf_field() ?><?= back_field() ?>')
+    && str_contains($lcc, "Flash::success(t('Письмо отправлено.'))"),
+    'повтор письма возвращает к тому же фильтру, сообщение переводится');
+ok(strpos($lm, 'action="/admin/logs/mail/retry-all"') < strpos($lm, "<?= logs_tabs('mail') ?>"),
+    '«Повторить неушедшие» — действием в шапке, а не пилюлей среди фильтров');
+ok(str_contains($lm, '<table class="table table-cards table-log">') && str_contains($lm, "(int)\$m['attempts'] > 1 ?"),
+    'почта на телефоне: тема заголовком, статус в шапке, без лишних строк');
+ok(str_contains($app, '.code-block.code-scroll { white-space: pre-wrap; overflow-wrap: anywhere; }'),
+    'текст письма в журнале переносится, а не уезжает за край');
 
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

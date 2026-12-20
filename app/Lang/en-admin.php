@@ -4164,4 +4164,17 @@ return [
     'Роль портала уходит ему в claim roles. Прав в SSO она не даёт.' => 'A portal role goes to the portal in the roles claim. It grants no rights in SSO.',
     'Сохранено. Ступень роли: :n.' => 'Saved. Role step: :n.',
     'Удалить роль' => 'Delete role',
+    // v5.44: журналы
+    ':n :times, с :when' => ':n :times, since :when',
+    'Новее' => 'Newer',
+    'Отправить заново все неушедшие письма (:n)?' => 'Resend all undelivered emails (:n)?',
+    'Письмо' => 'Email',
+    'Повторить неушедшие' => 'Retry undelivered',
+    'Снова не ушло — причина в строке письма.' => 'Not sent again — the reason is in the email row.',
+    'Событий: :n' => 'Events: :n',
+    'Старше' => 'Older',
+    'над :who' => 'on :who',
+    'раз' => 'times',
+    'раза' => 'times',
+    'стр. :p из :n' => 'page :p of :n',
 ];

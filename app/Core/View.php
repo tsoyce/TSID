@@ -48,9 +48,25 @@ final class View
     {
         $inner = self::fetch('emails/' . $template, $data);
         $html = self::fetch('emails/base', ['inner' => $inner] + $data);
-        $text = trim(html_entity_decode(strip_tags(
-            preg_replace(['~<br\s*/?>~i', '~</p>~i', '~<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>~is'], ["\n", "\n\n", "$2 → $1"], $inner)
-        ), ENT_QUOTES, 'UTF-8'));
-        return [$html, $text];
+        return [$html, self::textOf($inner)];
+    }
+
+    /**
+     * Текстовая часть письма из HTML.
+     *
+     * v5.44: ячейки таблицы склеивались — «Когда18.12.2026», «IP127.0.0.1»:
+     * strip_tags снимал теги, а между «подписью» и «значением» не оставалось
+     * ничего. И строки шли с отступами шаблона и стопками пустых строк. Так
+     * выглядела текстовая версия каждого письма со сводкой — её видят почтовые
+     * программы без HTML и журнал «Почта».
+     */
+    public static function textOf(string $html): string
+    {
+        $html = (string)preg_replace(
+            ['~</td>\s*<td[^>]*>~i', '~</tr>\s*~i', '~<br\s*/?>~i', '~</p>~i', '~<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>~is'],
+            [': ', "\n", "\n", "\n\n", '$2 → $1'], $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+        $text = implode("\n", array_map('trim', explode("\n", $text)));
+        return trim((string)preg_replace("~\n{3,}~", "\n\n", $text));
     }
 }

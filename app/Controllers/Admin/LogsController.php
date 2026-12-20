@@ -408,7 +408,9 @@ final class LogsController extends AdminBase
         if (!$mail) ErrorPage::render(404);
         DB::update('mail_queue', ['status' => 'pending'], 'id = ?', [(int)$id]);
         $ok = Mailer::attempt((int)$id);
-        $ok ? Flash::success('Письмо отправлено.') : Flash::error('Снова не ушло — детали в очереди.');
-        redirect('/admin/logs/mail');
+        $ok ? Flash::success(t('Письмо отправлено.')) : Flash::error(t('Снова не ушло — причина в строке письма.'));
+        /* v5.44: назад туда, откуда нажали, — с тем же фильтром. Раньше
+           повтор из «Провалено» выбрасывал во «Все». */
+        redirect(back_to('/admin/logs/mail'));
     }
 }
