@@ -2742,8 +2742,8 @@ $mutations = [
     [
         'why'   => 'админ портала снова видит в карточке человека все его порталы',
         'file'  => 'app/Controllers/Admin/UsersController.php',
-        'from'  => "            'access' => \$this->inScope(Access::forUser((int)\$user['id'])),",
-        'to'    => "            'access' => Access::forUser((int)\$user['id']),",
+        'from'  => "        \$access = \$this->inScope(Access::forUser((int)\$user['id']));",
+        'to'    => "        \$access = Access::forUser((int)\$user['id']);",
         'check' => 'tests/small_bounds.php',
     ],
     [
