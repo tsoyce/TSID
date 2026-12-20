@@ -11,6 +11,9 @@
  * Выдать роль можно любому из списка: человек из сервиса при этом становится
  * участником. «Убрать» — только у участника: доступ к сервису снимают в самом
  * сервисе.
+ *
+ * v5.41: на телефоне — карточками (.table-cards): роли, число сервисов и
+ * «Убрать» уезжали за правый край.
  */
 $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' => ['badge-danger', t('заблокирован')]];
 ?>
@@ -22,7 +25,7 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
     <?= empty_state('users', t('В организации пока никого нет.'), '', 'pad-16') ?>
   <?php else: ?>
   <div class="table-wrap">
-    <table class="table" id="org-people">
+    <table class="table table-cards table-people" id="org-people">
       <thead><tr>
         <th></th><th><?= esc(t('Человек')) ?></th>
         <th><?= esc(t('В составе')) ?></th>
@@ -33,15 +36,15 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
       <tbody>
       <?php foreach ($people as $p): $uid = (int)$p['user_id']; ?>
       <tr>
-        <td><?= avatar_html($p, 32) ?></td>
-        <td>
+        <td class="cell-avatar"><?= avatar_html($p, 32) ?></td>
+        <td class="cell-primary">
           <a href="/admin/users/<?= $uid ?>"><?= esc(user_name($p)) ?></a>
           <div class="hint"><?= esc(user_sub($p)) ?></div>
           <?php if (isset($statusMap[$p['status'] ?? ''])): [$cls, $label] = $statusMap[$p['status']]; ?>
           <span class="badge <?= $cls ?>"><?= esc($label) ?></span>
           <?php endif; ?>
         </td>
-        <td>
+        <td data-label="<?= esc(t('В составе')) ?>" class="cell-status">
           <?php if ($p['is_member']): ?>
           <span class="badge badge-ok"><?= esc(t('участник')) ?></span>
           <?php elseif ($mayMembers): ?>
@@ -54,17 +57,17 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
           <span class="hint"><?= esc(t('ходит в сервис')) ?></span>
           <?php endif; ?>
         </td>
-        <td><?= role_cell($uid, user_name($p), $scope,
+        <td data-label="<?= esc(t('Роли')) ?>"><?= role_cell($uid, user_name($p), $scope,
               '/admin/orgs/' . (int)$org['id'] . '/action',
               $rolesByUser[$uid] ?? [], $grantable, $mayRoles) ?></td>
-        <td class="hint"><?= (int)($p['services'] ?? 0) ?></td>
+        <td data-label="<?= esc(t('Сервисов')) ?>" class="hint"><?= (int)($p['services'] ?? 0) ?></td>
         <td>
           <?php if ($p['is_member'] && $mayMembers): ?>
           <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action"
                 data-confirm="<?= esc(t('Убрать из организации? Доступы, выданные через неё, пропадут.')) ?>">
             <?= csrf_field() ?><input type="hidden" name="action" value="member_remove">
             <input type="hidden" name="user_id" value="<?= $uid ?>">
-            <button class="btn btn-ghost btn-s" type="submit"><?= esc(t('Убрать')) ?></button>
+            <button class="btn btn-danger-ghost btn-s" type="submit"><?= esc(t('Убрать')) ?></button>
           </form>
           <?php endif; ?>
         </td>
@@ -80,12 +83,18 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
   <?php endif; ?>
 
   <?php if ($mayMembers): ?>
-  <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action" class="row mt-16">
+  <?php /* v5.41: поле, роль и кнопка одной строкой (.grant-row, как в людях
+           портала): на телефоне «Добавить» уезжал третьим этажом под поля. */ ?>
+  <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action" class="grant-row mt-16">
     <?= csrf_field() ?><input type="hidden" name="action" value="member_add">
-    <?= field_text('email', t('Добавить участника'), '', [
-          'id' => 'f-add-email', 'placeholder' => t('почта или логин'), 'required' => true]) ?>
-    <?= field_select('role', t('Роль в организации'), $roles, 'member', ['id' => 'f-add-role']) ?>
-    <?= field_submit(t('Добавить')) ?>
+    <input class="input" type="text" name="email" id="f-add-email" required
+           placeholder="<?= esc(t('почта или логин')) ?>" aria-label="<?= esc(t('Добавить участника')) ?>">
+    <select class="select" name="role" id="f-add-role" aria-label="<?= esc(t('Роль в организации')) ?>">
+      <?php foreach ($roles as $k => $label): ?>
+      <option value="<?= esc((string)$k) ?>"<?= $k === 'member' ? ' selected' : '' ?>><?= esc($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <button class="btn btn-primary" type="submit"><?= icon('plus', 16) ?> <?= esc(t('Добавить')) ?></button>
   </form>
   <?php endif; ?>
 </div>
