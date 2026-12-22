@@ -70,10 +70,10 @@ $mutations = [
         'check' => 'tests/review_events.php',
     ],
     [
-        'why'   => '127.0.0.1 в записи IPv6 снова считается публичным',
+        'why'   => 'частные адреса (10.0.0.0/8, 192.168.0.0/16) снова считаются публичными',
         'file'  => 'app/Core/Outbound.php',
-        'from'  => 'if (preg_match(\'~^::ffff:',
-        'to'    => 'if (false && preg_match(\'~^::ffff:',
+        'from'  => 'FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE',
+        'to'    => 'FILTER_FLAG_NO_RES_RANGE',
         'check' => 'tests/review_events.php',
     ],
     [
