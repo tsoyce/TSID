@@ -79,15 +79,15 @@
                  список собирался запросом «свои плюс системные» и вырастал
                  до двенадцати пунктов с дублями `admin` и `user` и ролями
                  чужих областей. */ ?>
-        <td data-label="<?= esc(t('Роли')) ?>">
+        <td data-label="<?= esc(t('Роли')) ?>"<?= ($rolesByUser[(int)$u['id']] ?? []) === [] && !($mayRoles && $grantable !== []) ? ' class="cell-none"' : '' ?>>
           <?= role_cell((int)$u['id'], user_name($u), $scope,
                 '/admin/clients/' . (int)$c['id'] . '/action',
                 $rolesByUser[(int)$u['id']] ?? [], $grantable, $mayRoles) ?>
         </td>
 
-        <td data-label="<?= esc(t('Последний вход')) ?>" class="hint nowrap"><?= esc($u['last_login_at'] ? fmt_ago($u['last_login_at']) : t('ни разу')) ?></td>
+        <td data-label="<?= esc(t('Последний вход')) ?>" class="hint nowrap cell-when"><?= esc($u['last_login_at'] ? fmt_ago($u['last_login_at']) : t('ни разу')) ?></td>
         <?php if ($mayManage): ?>
-        <td>
+        <td class="cell-act">
           <?php /* Своей строке — ни «Закрыть», ни «Убрать» (v4.67): одним нажатием
                    администратор выкидывал себя из сервиса, которым управляет.
                    Сервер это тоже не пропустит; здесь — чтобы не было соблазна. */ ?>

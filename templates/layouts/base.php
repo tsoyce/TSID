@@ -212,7 +212,12 @@ $navHome = $user ? ($isAdminArea ? '/admin' : '/profile') : '/login';
         <?php elseif (Auth::isAdmin() || Auth::clientAdminIds()): ?>
           <a href="/admin"><?= esc(t('Админка')) ?></a>
         <?php endif; ?>
-        <a href="/logout" class="danger"><?= esc(t('Выйти')) ?></a>
+        <?php /* v5.47: «Выйти» выходит. Ссылка вела на второй экран с вопросом
+                 «здесь или везде», и главной кнопкой там было «везде»: одним
+                 привычным щелчком человек выкидывал себя со всех устройств.
+                 Остальные сеансы закрывают в «Устройствах». */ ?>
+        <form method="post" action="/logout"><?= csrf_field() ?><input type="hidden" name="mode" value="here">
+          <button class="danger" type="submit"><?= esc(t('Выйти')) ?></button></form>
       </div>
     </div>
   </div>

@@ -24,25 +24,31 @@
   <?php endforeach; ?>
 </div>
 <?php endforeach; ?>
-<?php /* v5.35: реквизиты — одной колонкой разделов «заголовок слева, поля
-         справа». Было две неравные колонки: слева «кто он» вперемешку с
-         адресами для машины, справа узкие «Политики» — доступ, доверие,
-         витрина, загрузка обложки и кнопка сохранения в одной трети экрана.
-         Теперь у каждого вопроса свой раздел, читается сверху вниз, а
-         сохранение одно — липкой полосой в конце формы. */ ?>
+<?php /* v5.47: реквизиты — вкладками, как «Оформление сайта» и «Документы».
+         Одной колонкой (v5.35) форма занимала 3600 px на телефоне, и адреса
+         возврата искали прокруткой. Форма по-прежнему одна: сохраняется всё
+         разом, на какой бы вкладке ни стояли. Без скрипта видно всё подряд. */
+      $tabs = ['portal' => t('Портал'), 'urls' => t('Адреса'), 'entry' => t('Кто входит'),
+               'trust' => t('Доверие'), 'shop' => t('Витрина')]; ?>
+<div data-look-editor>
   <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/update" enctype="multipart/form-data" class="sect-list">
+    <nav class="look-tabs" role="tablist" aria-label="<?= esc(t('Реквизиты')) ?>" data-look-tabs>
+      <?php foreach ($tabs as $tk => $tt): ?>
+      <button class="look-tab" type="button" role="tab" data-tab-go="<?= esc($tk) ?>" aria-selected="false"><?= esc($tt) ?></button>
+      <?php endforeach; ?>
+    </nav>
     <?= csrf_field() ?>
-    <section class="bento-card sect-card">
+    <section class="bento-card sect-card" data-tab="portal">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Портал')) ?></div>
         <p class="hint"><?= esc(t('Так его видят люди на экране входа и в «Моих сервисах».')) ?></p>
       </div>
       <div class="sect-body">
+        <?= field_text('name', t('Название'), $c['name'], ['max' => 120]) ?>
+        <?= field_text('description', t('Описание'), $c['description'], ['max' => 255]) ?>
         <?= field_image('icon', t('Иконка портала'), client_icon_html($c, 32), (bool)$c['icon_path'], [
               'note' => t('(svg или квадрат, до 2 МБ)'),
               'remove' => t('Убрать иконку')]) ?>
-        <?= field_text('name', t('Название'), $c['name'], ['max' => 120]) ?>
-        <?= field_text('description', t('Описание'), $c['description'], ['max' => 255]) ?>
         <?php /* Владение, а не допуск: роль, выданная на организацию,
                  действует во всех её проектах (SCOPES §2). */ ?>
         <?php $orgOptions = ['' => t('— ничей (уровень системы)')];
@@ -52,7 +58,7 @@
       </div>
     </section>
 
-    <section class="bento-card sect-card">
+    <section class="bento-card sect-card" data-tab="urls">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Адреса')) ?></div>
         <p class="hint"><?= esc(t('Сравниваются байт-в-байт: лишний слэш на конце — уже другой адрес.')) ?></p>
@@ -68,7 +74,24 @@
       </div>
     </section>
 
-    <section class="bento-card sect-card">
+    <section class="bento-card sect-card" data-tab="urls">
+      <div class="sect-head">
+        <div class="bc-title"><?= esc(t('Для разработчика')) ?></div>
+        <p class="hint"><?= esc(t('Имена портала для машины: их вписывают в конфиг на его стороне.')) ?></p>
+      </div>
+      <div class="sect-body">
+        <?= field_copy('cid2', 'client_id', $c['client_id']) ?>
+        <?php /* Машинное имя правится наравне с человеческим: оно назначается
+                 при подключении из домена и попадает пальцем в небо чаще, чем
+                 хотелось бы. */ ?>
+        <?= field_text('slug', t('Машинное имя'), $c['slug'], [
+              'mono' => true, 'max' => 50, 'pattern' => '[a-z0-9\\-]{2,50}',
+              'hint' => t('Латиница, цифры и дефис. Уезжает префиксом в claim roles («:slug:editor») и в имена файлов набора. Пока у портала нет своих ролей, он разбирает роли по этому префиксу — переименование он заметит.',
+                  ['slug' => $c['slug']])]) ?>
+      </div>
+    </section>
+
+    <section class="bento-card sect-card" data-tab="entry">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Кто входит')) ?></div>
         <p class="hint"><?= esc(t('Выключенный портал не пускает никого, настройки сохраняются.')) ?></p>
@@ -87,7 +110,7 @@
       </div>
     </section>
 
-    <section class="bento-card sect-card">
+    <section class="bento-card sect-card" data-tab="trust">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Доверие и токены')) ?></div>
         <p class="hint"><?= esc(t('Для своих сервисов. Доверие и тихий вход меняет только админ SSO.')) ?></p>
@@ -105,7 +128,7 @@
       </div>
     </section>
 
-    <section class="bento-card sect-card">
+    <section class="bento-card sect-card" data-tab="shop">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Витрина')) ?></div>
         <p class="hint"><?= esc(t('Главная до входа и «Мои сервисы» в профиле.')) ?></p>
@@ -137,21 +160,6 @@
       </div>
     </section>
 
-    <section class="bento-card sect-card">
-      <div class="sect-head">
-        <div class="bc-title"><?= esc(t('Для разработчика')) ?></div>
-        <p class="hint"><?= esc(t('Имена портала для машины: их вписывают в конфиг на его стороне.')) ?></p>
-      </div>
-      <div class="sect-body">
-        <?= field_copy('cid2', 'client_id', $c['client_id']) ?>
-        <?php /* Машинное имя правится наравне с человеческим: оно назначается
-                 при подключении из домена и попадает пальцем в небо чаще, чем
-                 хотелось бы. */ ?>
-        <?= field_text('slug', t('Машинное имя'), $c['slug'], [
-              'mono' => true, 'max' => 50, 'pattern' => '[a-z0-9\\-]{2,50}',
-              'hint' => t('Латиница, цифры и дефис. Уезжает префиксом в claim roles («:slug:editor») и в имена файлов набора. Пока у портала нет своих ролей, он разбирает роли по этому префиксу — переименование он заметит.',
-                  ['slug' => $c['slug']])]) ?>
-      </div>
-    </section>
     <?= form_actions() ?>
   </form>
+</div>

@@ -44,7 +44,7 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
       <button class="btn btn-secondary" type="button" data-look-adopt="<?= esc((string)json_encode($adopt, JSON_UNESCAPED_UNICODE)) ?>">
         <?= icon('edit', 16) ?> <?= esc(t('Взять за основу и настроить')) ?></button>
       <?php else: ?>
-      <p class="hint mb-0"><?= esc(t('Портал может прислать тему сам — в блоке branding своего манифеста (integration.md, §«Манифест»). Или задайте её здесь: «Своё».')) ?></p>
+      <p class="hint mb-16"><?= esc(t('Портал может прислать тему сам — в блоке branding своего манифеста (integration.md, §«Манифест»). Или задайте её здесь: «Своё».')) ?></p>
       <?php endif; ?>
     </div>
     <div data-look-when="custom"<?= $mode === 'custom' ? '' : ' hidden' ?>>
@@ -54,7 +54,7 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
       <button class="btn btn-ghost btn-s" type="button" data-look-reset><?= icon('refresh', 14) ?> <?= esc(t('Начать с чистого листа')) ?></button>
     </div>
     <div data-look-when="off"<?= $mode === 'off' ? '' : ' hidden' ?>>
-      <p class="hint mb-0"><?= esc(t('Вход в этот сервис выглядит как вход в саму установку.')) ?>
+      <p class="hint mb-16"><?= esc(t('Вход в этот сервис выглядит как вход в саму установку.')) ?>
         <a href="/admin/appearance#look"><?= esc(t('Оформление сайта →')) ?></a></p>
     </div>
   </div>

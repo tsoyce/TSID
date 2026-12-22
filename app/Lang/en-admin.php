@@ -1252,6 +1252,9 @@ return [
     'ID инцидента:' => 'Incident ID:',
     '— назовите его администратору, событие найдётся в логах.'
         => '— give it to your administrator, the event will be found in the logs.',
+    'Доверие' => 'Trust',
+    'Событие №:id' => 'Event #:id',
+    'Роль на организацию действует во всех её сервисах, включая будущие. Кому выдадите — станет участником.' => 'A role in the organisation applies to all its services, including future ones. Whoever gets it becomes a member.',
     'Попробуйте :when.' => 'Try again :when.',
     'через :n сек' => 'in :n sec',
     'через :n мин' => 'in :n min',

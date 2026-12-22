@@ -66,14 +66,14 @@
       <p class="hint mb-0"><?= esc(t('Событий с этого адреса нет.')) ?></p>
     <?php else: ?>
     <div class="table-wrap borderless">
-      <table class="table">
+      <table class="table table-cards table-log">
         <tbody>
         <?php foreach ($audit as $a): ?>
           <tr>
-            <td class="hint nowrap"><?= esc(fmt_dt((string)$a['created_at'], 'd.m H:i:s')) ?></td>
-            <td><?= event_label((string)$a['event']) ?></td>
-            <td class="hint"><?= esc((string)($a['on_email'] ?? $a['actor_email'] ?? '—')) ?></td>
-            <td class="hint cell-clip"><?= esc(App\Core\Audit::metaText($a['meta'] ?? null)) ?></td>
+            <td class="hint nowrap cell-status"><?= esc(fmt_dt((string)$a['created_at'], 'd.m H:i:s')) ?></td>
+            <td class="cell-primary"><?= event_label((string)$a['event']) ?></td>
+            <td class="hint act-more"><?= esc((string)($a['on_email'] ?? $a['actor_email'] ?? '')) ?></td>
+            <td class="hint cell-clip act-more"><?= esc(App\Core\Audit::metaText($a['meta'] ?? null)) ?></td>
           </tr>
         <?php endforeach; ?>
         </tbody>
