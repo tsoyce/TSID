@@ -87,6 +87,7 @@ final class QrLoginController
     /** GET /qr/{token} — телефон: кто просит вход и кнопка «Войти». */
     public function show(string $token): never
     {
+        $this->denyOnImpersonation();
         $row = OneTimeToken::peek($token, 'qr_login');
         View::render('auth/qr_confirm', [
             'pageTitle' => t('Вход по QR-коду'),
@@ -143,6 +144,7 @@ final class QrLoginController
     /** POST /qr/{token} — подтвердить или отклонить. */
     public function decide(string $token): never
     {
+        $this->denyOnImpersonation();
         $row = OneTimeToken::peek($token, 'qr_login');
         $user = Auth::user();
         if ($row === null || $row['user_id'] !== null || $user === null) {
@@ -166,5 +168,16 @@ final class QrLoginController
     private function done(string $title, string $lead): never
     {
         View::render('auth/qr_done', ['pageTitle' => $title, 'title' => $title, 'lead' => $lead], 'layouts/auth');
+    }
+
+    /**
+     * «Смотреть глазами владельца» — только смотреть (v5.45). Подтверждение
+     * вписывало в код смотримого, и компьютер получал его настоящую сессию —
+     * уже без плашки и без следа, кто это на самом деле.
+     */
+    private function denyOnImpersonation(): void
+    {
+        if (!Auth::impersonating()) return;
+        $this->done(t('Здесь нельзя'), t('Вы смотрите глазами другого человека. Вернитесь к себе и отсканируйте код снова.'));
     }
 }

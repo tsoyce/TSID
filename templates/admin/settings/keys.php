@@ -15,5 +15,12 @@
       <?= csrf_field() ?>
       <button class="btn btn-secondary" type="submit"><?= esc(t('Ротировать ключи')) ?></button>
     </form>
+    <?php /* v5.45: обычная ротация оставляет старый ключ на 48 часов — для
+             украденного это двое суток чужих токенов. */ ?>
+    <form method="post" action="/admin/settings/rotate-keys" class="mt-8"
+          data-confirm="<?= esc(t('Отключить старый ключ сразу? Порталам, запомнившим прежние ключи, вход вернётся, когда они перечитают JWKS — до суток.')) ?>">
+      <?= csrf_field() ?><input type="hidden" name="stolen" value="1">
+      <button class="btn btn-danger" type="submit"><?= esc(t('Ключ украден')) ?></button>
+    </form>
     <p class="hint mt-8"><?= esc(t('Рекомендация — раз в год. «Здоровье» напомнит после 180 дней.')) ?></p>
   </div>

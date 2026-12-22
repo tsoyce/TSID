@@ -1,4 +1,9 @@
-<?php /** Настройки аккаунта (§5.1): логин/пояс, смена email, удаление. */ ?>
+<?php /** Настройки аккаунта (§5.1): логин/пояс, смена email, удаление. */
+$noPassword = empty($user['password_hash']);
+$needLogin = $noPassword && !App\Core\Auth::fresh();
+$relogin = '<form method="post" action="/profile/settings/relogin">' . csrf_field()
+    . '<p class="muted">' . esc(t('Пароля у аккаунта нет, поэтому подтвердите себя входом: после него есть :n минут.', ['n' => App\Core\Auth::FRESH_MINUTES])) . '</p>'
+    . '<button class="btn btn-secondary" type="submit">' . esc(t('Войти заново')) . '</button></form>'; ?>
 <div class="page-head"><h1><?= esc(t('Настройки аккаунта')) ?></h1></div>
 
 <div class="bento">
@@ -19,15 +24,20 @@
 
   <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Смена email')) ?></div>
-    <p class="muted"><?= esc(t('Сейчас')) ?>: <strong><?= esc($user['email']) ?></strong></p>
+    <p class="muted"><?= esc(t('Сейчас')) ?>: <strong><?= esc(!empty($user['email']) ? $user['email'] : t('почты нет')) ?></strong></p>
+    <?php /* v5.45: без пароля подтверждает недавний вход — поле пароля было тупиком. */ ?>
+    <?php if ($needLogin): ?>
+    <?= $relogin ?>
+    <?php else: ?>
     <form method="post" action="/profile/settings/email">
       <?= csrf_field() ?>
       <?= field_text('new_email', t('Новый email'), '', ['type' => 'email', 'required' => true]) ?>
-      <?= field_text('password', t('Пароль для подтверждения'), '', [
+      <?= $noPassword ? '' : field_text('password', t('Пароль для подтверждения'), '', [
             'type' => 'password', 'autocomplete' => 'current-password', 'required' => true]) ?>
       <button class="btn btn-primary" type="submit"><?= esc(t('Отправить подтверждение')) ?></button>
     </form>
     <p class="hint mt-8"><?= esc(t('Подтверждение уйдёт на новый адрес; на старый — уведомление с кнопкой «это не я» (она откатит смену и заморозит сессии).')) ?></p>
+    <?php endif; ?>
   </div>
 
   <div class="bento-card col-6" id="notifications">
@@ -93,6 +103,9 @@
     <div class="bc-title"><?= esc(t('Опасная зона')) ?></div>
     <div class="row-between">
       <p class="muted mb-0 mw-lg"><?= esc(t('Удаление помечает аккаунт на 14 дней (в письме будет кнопка отмены), затем данные анонимизируются безвозвратно: email превратится в хэш, имя и аватар исчезнут. Порталы получат событие удаления.')) ?></p>
+      <?php if ($needLogin): ?>
+      <?= $relogin ?>
+      <?php else: ?>
       <form method="post" action="/profile/settings/delete" class="row"
             data-confirm="<?= esc(t('Точно удалить аккаунт? Через 14 дней восстановить будет невозможно.')) ?>">
         <?= csrf_field() ?>
@@ -100,10 +113,13 @@
                  рядом стоит объяснение на всю ширину карточки, форме остаётся
                  358px, и фиксированное поле выдавливало кнопку на строку ниже —
                  на любом настольном экране. Замерено, а не на глаз. */ ?>
+        <?php if (!$noPassword): ?>
         <input class="input flex-1" type="password" name="password" placeholder="<?= esc(t('Пароль')) ?>" required
                aria-label="<?= esc(t('Пароль для подтверждения удаления')) ?>">
+        <?php endif; ?>
         <button class="btn btn-danger" type="submit"><?= esc(t('Удалить аккаунт')) ?></button>
       </form>
+      <?php endif; ?>
     </div>
   </div>
 </div>

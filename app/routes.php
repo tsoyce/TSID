@@ -169,6 +169,7 @@ $router->post('/email/confirm/{token}', [ProfileSettingsController::class, 'conf
 $router->post('/profile/settings/notifications', [ProfileSettingsController::class, 'saveNotifications'], ['auth']);
 $router->post('/profile/settings/export', [ProfileSettingsController::class, 'requestExport'], ['auth']);
 $router->get('/profile/export/{token}', [ProfileSettingsController::class, 'downloadExport'], ['auth']);
+$router->post('/profile/settings/relogin', [ProfileSettingsController::class, 'relogin'], ['auth']);
 $router->post('/profile/settings/delete', [ProfileSettingsController::class, 'requestDelete'], ['auth']);
 
 /* --- Командная палитра (Ctrl+K): доступна любому вошедшему, права внутри --- */

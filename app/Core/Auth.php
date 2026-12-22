@@ -112,6 +112,28 @@ final class Auth
         return password_verify($password, (string)$user['password_hash']);
     }
 
+    /** Сколько минут после входа действует «это точно я» у того, кому пароль ввести нечего. */
+    public const FRESH_MINUTES = 15;
+
+    /** Сессия начата только что (v5.45). */
+    public static function fresh(): bool
+    {
+        $at = (string)(self::sessionRecord()['created_at'] ?? '');
+        return $at !== '' && strtotime($at . ' UTC') > time() - self::FRESH_MINUTES * 60;
+    }
+
+    /**
+     * «Это точно вы» перед сменой почты и удалением (v5.45).
+     *
+     * Есть пароль — пароль. Нет (соцвход, ссылка из письма, ключ) — недавний
+     * вход: форма требовала пароль, которого у человека никогда не было, и
+     * удалить свой аккаунт он не мог вовсе.
+     */
+    public static function confirmed(array $user, #[\SensitiveParameter] string $password): bool
+    {
+        return empty($user['password_hash']) ? self::fresh() : self::passwordOk($user, $password);
+    }
+
     /** Вход: создаёт запись сессии, ставит cookie, регенерирует PHP-сессию. */
     public static function login(array $user, bool $remember): void
     {

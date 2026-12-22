@@ -312,9 +312,10 @@ final class SettingsController extends AdminBase
     {
         $this->requirePerm('keys.rotate');
         $this->requireSuperadmin();
-        $new = Keys::rotate();
-        Audit::log('admin.keys.rotate', ['meta' => ['new_kid' => $new]]);
-        Flash::success(t('Ключ ротирован: новый kid=:kid. Старый останется в JWKS 48 часов.', ['kid' => $new]));
+        $stolen = ($_POST['stolen'] ?? '') === '1';
+        $new = Keys::rotate($stolen);
+        Audit::log('admin.keys.rotate', ['meta' => ['new_kid' => $new] + ($stolen ? ['stolen' => true] : [])]);
+        Flash::success($stolen ? t('Старый ключ отключён, действует новый: :kid.', ['kid' => $new]) : t('Ключ ротирован: новый kid=:kid. Старый останется в JWKS 48 часов.', ['kid' => $new]));
         redirect('/admin/settings/section/keys');
     }
 }
