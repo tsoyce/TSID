@@ -2125,6 +2125,24 @@ function danger_gate(string $action, string $class = '', array $hidden = [], boo
        мимо объяснения, что именно произойдёт. */
     $fields = '';
     foreach ($hidden as $k => $v) $fields .= '<input type="hidden" name="' . esc((string)$k) . '" value="' . esc((string)$v) . '">';
+    /* v5.48: без пароля — недавний вход (Auth::confirmed). Свежая сессия
+       открывает зону одной кнопкой, старая — «Войти заново» с возвратом
+       сюда. Поле пароля такому человеку вводить было нечем. */
+    $me = \App\Core\Auth::realUser();
+    if ($me !== null && empty($me['password_hash'])) {
+        if (!\App\Core\Auth::fresh()) {
+            return '<form method="post" action="/profile/settings/relogin"'
+                . ($class !== '' ? ' class="' . esc($class) . '"' : '') . ' data-danger-relogin>'
+                . csrf_field() . back_field()
+                . '<p class="hint">' . esc(t('Пароля у аккаунта нет, поэтому подтвердите себя входом: после него есть :n минут.', ['n' => \App\Core\Auth::FRESH_MINUTES])) . '</p>'
+                . '<button class="btn btn-secondary" type="submit">' . esc(t('Войти заново')) . '</button></form>';
+        }
+        return '<form method="post" action="' . esc($action) . '"'
+            . ($class !== '' ? ' class="' . esc($class) . '"' : '') . ' data-danger-fresh>'
+            . csrf_field() . $fields
+            . '<button class="btn btn-secondary" type="submit">' . esc(t('Открыть опасную зону')) . '</button>'
+            . '<p class="hint mt-8">' . esc(t('Вы вошли меньше :n минут назад — этого достаточно. Зона откроется на 10 минут.', ['n' => \App\Core\Auth::FRESH_MINUTES])) . '</p></form>';
+    }
     return '<form method="post" action="' . esc($action) . '"'
         . ($class !== '' ? ' class="' . esc($class) . '"' : '') . '>'
         . csrf_field() . $fields

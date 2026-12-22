@@ -27,7 +27,13 @@ final class DangerZone
 
     public static function unlocked(string $scope): bool
     {
-        return (int)($_SESSION['danger_zone'][$scope] ?? 0) > time();
+        /* v5.48: открытая зона — за человеком, а не за браузером. PHP-сессия
+           переживает выход (Auth::logout меняет её id, данные остаются), и
+           второй, вошедший в том же браузере в эти десять минут, получал
+           зону открытой — без своего пароля. */
+        $z = $_SESSION['danger_zone'][$scope] ?? null;
+        return is_array($z) && (int)($z['uid'] ?? 0) === (int)(Auth::realUser()['id'] ?? -1)
+            && (int)($z['until'] ?? 0) > time();
     }
 
     /**
@@ -46,15 +52,20 @@ final class DangerZone
 
         $me = Auth::realUser();
         if (!$me) return ['ok' => false, 'error' => t('Сессия истекла — войдите заново.')];
-        if (empty($me['password_hash'])) {
-            return ['ok' => false, 'error' => t('У вашего аккаунта нет пароля — задайте его в профиле, без него опасную зону не открыть.')];
+        /* v5.48: тот же механизм, что у удаления аккаунта и смены почты
+           (Auth::confirmed, 5.45): нет пароля — подтверждает недавний вход.
+           Раньше админ, вошедший ключом или через соцсеть, получал «задайте
+           пароль»: пароль, который по правилам проекта необязателен, здесь
+           становился обязательным. */
+        if (empty($me['password_hash']) && !Auth::fresh()) {
+            return ['ok' => false, 'error' => t('Войдите заново — после входа есть :n минут.', ['n' => Auth::FRESH_MINUTES])];
         }
-        if (!password_verify($password, (string)$me['password_hash'])) {
+        if (!Auth::confirmed($me, $password)) {
             Audit::log('danger.denied', ['meta' => ['scope' => $scope]]);
             return ['ok' => false, 'error' => t('Пароль не подошёл.')];
         }
 
-        $_SESSION['danger_zone'][$scope] = time() + self::TTL;
+        $_SESSION['danger_zone'][$scope] = ['uid' => (int)$me['id'], 'until' => time() + self::TTL];
         Audit::log('danger.open', ['meta' => ['scope' => $scope]]);
         return ['ok' => true, 'error' => ''];
     }

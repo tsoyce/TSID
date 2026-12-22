@@ -4196,4 +4196,7 @@ return [
     'раз' => 'times',
     'раза' => 'times',
     'стр. :p из :n' => 'page :p of :n',
+    // v5.48: опасная зона без пароля
+    'Войдите заново — после входа есть :n минут.' => 'Sign in again — you then have :n minutes.',
+    'Вы вошли меньше :n минут назад — этого достаточно. Зона откроется на 10 минут.' => 'You signed in less than :n minutes ago — that is enough. The zone opens for 10 minutes.',
 ];

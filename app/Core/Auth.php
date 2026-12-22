@@ -160,7 +160,8 @@ final class Auth
         if ($sess) SessionModel::revoke((int)$sess['id']);
         self::setCookie('', -3600);
         session_regenerate_id(true);
-        unset($_SESSION['impersonate_user_id']);
+        /* v5.48: открытые опасные зоны уходят вместе с человеком. */
+        unset($_SESSION['impersonate_user_id'], $_SESSION['danger_zone']);
         self::$user = null;
         self::$session = null;
         self::$rolesCache = null;
