@@ -101,6 +101,17 @@
     highlight();
   }
 
+  /* v5.47: «Выйти» из поиска — тот же выход, что в меню, без второго экрана. */
+  function leaveByForm(e) {
+    var a = e.target.closest && e.target.closest('.palette-item[href="/logout"]');
+    var form = a && document.querySelector('.menu-panel form[action="/logout"]');
+    if (!form) return;
+    e.preventDefault();
+    e.stopPropagation();
+    form.submit();
+  }
+  document.addEventListener('click', leaveByForm, true);
+
   function highlight() {
     var els = list.querySelectorAll('.palette-item');
     els.forEach(function (el, i) {

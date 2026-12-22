@@ -15,9 +15,11 @@
   <input type="hidden" name="client_id" value="<?= esc($client['client_id'] ?? '') ?>">
   <?php /* «Выйти только здесь» с портала непонятно, где это «здесь»: человек уже
            на странице SSO. Называем портал по имени. */ ?>
-  <button class="btn btn-secondary btn-block" name="mode" value="here" type="submit"><?= esc($client
+  <?php /* v5.47: главная кнопка — та, за которой пришли: с портала это «из всех»
+           (из него человек уже вышел), в самом SSO — «только здесь». */ ?>
+  <button class="btn <?= $client ? 'btn-secondary' : 'btn-primary' ?> btn-block" name="mode" value="here" type="submit"><?= esc($client
       ? t('Выйти только из «:portal»', ['portal' => $client['name']]) : t('logout.here')) ?></button>
-  <button class="btn btn-primary btn-block" name="mode" value="everywhere" type="submit"><?= esc($client
+  <button class="btn <?= $client ? 'btn-primary' : 'btn-secondary' ?> btn-block" name="mode" value="everywhere" type="submit"><?= esc($client
       ? t('Выйти из всех сервисов') : t('logout.everywhere')) ?></button>
 </form>
 <?php /* «Отмена» ведёт туда, откуда пришли. Раньше — всегда в профиль SSO, и

@@ -814,8 +814,25 @@
       if (pane && pane.classList.contains('is-off-tab')) show(pane.getAttribute('data-tab'));
     }, true);
     var want = (location.hash.match(/^#look-([a-z]+)$/) || [])[1];
+    /* v5.47: ссылка на само поле (#f-…) открывает вкладку, где оно лежит:
+       браузер в скрытую вкладку прокрутить не может. */
+    var aim = !want && location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    var aimPane = aim && aim.closest('[data-tab]');
+    if (aimPane && root.contains(aimPane)) want = aimPane.getAttribute('data-tab'); else aim = null;
     if (!want) { try { want = sessionStorage.getItem(store); } catch (e) { want = null; } }
     show(want || keys[0]);
+    if (aim) { aim.scrollIntoView({ block: 'center' }); aim.focus({ preventScroll: true }); }
+  });
+
+  /* ---------- Лента разделов карточки (v5.47) ----------
+     На телефоне разделы — лентой, и открытый раздел оставался за краем:
+     в «Ролях» и «Журнале» портала видно было «Обзор · Реквизиты ·
+     Подключение» и ни одного выделенного. Двигаем только ленту. */
+  document.querySelectorAll('.set-rail').forEach(function (rail) {
+    var cur = rail.querySelector('.set-rail-link.is-current');
+    var strip = cur && (cur.closest('.set-rail-links') || rail);
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft += cur.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - cur.offsetWidth) / 2;
   });
 
   /* ---------- Подстановки в документах (v5.36) ----------

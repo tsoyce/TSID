@@ -273,11 +273,11 @@ echo "\n── v5.35: реквизиты разделами, подключен�
 /* Реквизиты были двумя неравными колонками: «кто он» вперемешку с адресами
    и узкие «Политики» с доступом, доверием, витриной и кнопкой сохранения. */
 $req = $src('templates/admin/client/req.php');
-ok(substr_count($req, '<section class="bento-card sect-card">') === 6 && !str_contains($req, 'col-8') && !str_contains($req, 'col-4'),
+ok(substr_count($req, '<section class="bento-card sect-card" data-tab="') === 6 && !str_contains($req, 'col-8') && !str_contains($req, 'col-4'),
     'реквизиты — шесть разделов одной колонкой, без двух колонок');
-$order = array_map(static fn(string $t) => strpos($req, "esc(t('$t'))"), ['Портал', 'Адреса', 'Кто входит', 'Доверие и токены', 'Витрина', 'Для разработчика']);
+$order = array_map(static fn(string $t) => strpos($req, "bc-title\"><?= esc(t('$t'))"), ['Портал', 'Адреса', 'Для разработчика', 'Кто входит', 'Доверие и токены', 'Витрина']);
 ok(!in_array(false, $order, true) && $order === array_values(array_unique($order)) && array_values($order) === (static function ($a) { sort($a); return $a; })($order),
-    'разделы идут по порядку: портал, адреса, кто входит, доверие, витрина, для разработчика');
+    'разделы идут по порядку: портал, адреса, для разработчика (v5.47 — на вкладке адресов), кто входит, доверие, витрина');
 ok(substr_count($req, 'form_actions()') === 1 && strpos($req, 'form_actions()') > strrpos($req, '</section>'),
     'сохранение одно — полосой после всех разделов, а не в узкой колонке');
 ok(str_contains($req, "], (string)\$c['access_policy'], ['cols' => 3]) ?>"),

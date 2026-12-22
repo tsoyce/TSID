@@ -19,7 +19,7 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
 ?>
 <div class="bento-card">
   <div class="bc-title"><?= esc(t('Люди организации')) ?></div>
-  <p class="muted"><?= esc(t('Участники и те, кто ходит в её сервисы. Роль на организацию действует во всех её сервисах, включая будущие; выдать её можно любому из списка — человек из сервиса при этом станет участником.')) ?></p>
+  <p class="muted"><?= esc(t('Роль на организацию действует во всех её сервисах, включая будущие. Кому выдадите — станет участником.')) ?></p>
 
   <?php if ($people === []): ?>
     <?= empty_state('users', t('В организации пока никого нет.'), '', 'pad-16') ?>
@@ -60,8 +60,8 @@ $statusMap = ['pending' => ['badge-warn', t('ждёт почту')], 'blocked' =
         <td data-label="<?= esc(t('Роли')) ?>"><?= role_cell($uid, user_name($p), $scope,
               '/admin/orgs/' . (int)$org['id'] . '/action',
               $rolesByUser[$uid] ?? [], $grantable, $mayRoles) ?></td>
-        <td data-label="<?= esc(t('Сервисов')) ?>" class="hint"><?= (int)($p['services'] ?? 0) ?></td>
-        <td>
+        <td data-label="<?= esc(t('Сервисов')) ?>" class="hint cell-when"><?= (int)($p['services'] ?? 0) ?></td>
+        <td class="cell-act">
           <?php if ($p['is_member'] && $mayMembers): ?>
           <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action"
                 data-confirm="<?= esc(t('Убрать из организации? Доступы, выданные через неё, пропадут.')) ?>">

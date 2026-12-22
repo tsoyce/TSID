@@ -35,6 +35,42 @@ $php = PHP_BINARY . ' -d extension=pdo_sqlite';
  */
 $mutations = [
     [
+        'why'   => '«Выйти» снова ведёт на второй экран',
+        'file'  => 'templates/layouts/base.php',
+        'from'  => '<form method="post" action="/logout">',
+        'to'    => '<a href="/logout">?</a><form method="post" action="/logout">',
+        'check' => 'tests/review_screens.php',
+    ],
+    [
+        'why'   => '«Выйти везде» снова главная кнопка',
+        'file'  => 'templates/auth/logout.php',
+        'from'  => '$client ? \'btn-secondary\' : \'btn-primary\'',
+        'to'    => '\'btn-secondary\'',
+        'check' => 'tests/review_screens.php',
+    ],
+    [
+        'why'   => 'одинаковые запросы снова отдельными строками',
+        'file'  => 'templates/admin/_activity_table.php',
+        'from'  => '[\'k\'] === $k)',
+        'to'    => '[\'k\'] === \'\')',
+        'check' => 'tests/review_screens.php',
+    ],
+    [
+        'why'   => '«Запросы» снова без подробностей по нажатию',
+        'file'  => 'templates/admin/_activity_table.php',
+        'from'  => '\'IP\' => ip_str($r[\'ip\']),
+',
+        'to'    => '',
+        'check' => 'tests/review_screens.php',
+    ],
+    [
+        'why'   => 'раздел реквизитов снова вне вкладок',
+        'file'  => 'templates/admin/client/req.php',
+        'from'  => ' data-tab="trust"',
+        'to'    => '',
+        'check' => 'tests/review_screens.php',
+    ],
+    [
         'why'   => 'события порталам снова уходят до ответа',
         'file'  => 'app/Oidc/EventDispatcher.php',
         'from'  => '        \\App\\Core\\Defer::after(static function () use ($id): void {
@@ -4517,7 +4553,7 @@ $mutations = [
     [
         'why'   => 'реквизиты снова в две колонки, доверие и витрина в узких «Политиках» (v5.35)',
         'file'  => 'templates/admin/client/req.php',
-        'from'  => '    <section class="bento-card sect-card">
+        'from'  => '    <section class="bento-card sect-card" data-tab="trust">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t(\'Доверие и токены\')) ?></div>',
         'to'    => '    <section class="bento-card col-4">
@@ -4530,6 +4566,7 @@ $mutations = [
         'file'  => 'templates/admin/client/req.php',
         'from'  => '      </div>
     </section>
+
     <?= form_actions() ?>
   </form>',
         'to'    => '      <?= form_actions() ?>

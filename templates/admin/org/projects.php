@@ -15,8 +15,7 @@
 <?php /* v5.41: при пустом списке кнопка стоит в пустом состоянии — вторая
          такая же сверху была лишней. */ ?>
 <?php if ($canCreate && $projects !== []): ?>
-<div class="row-between mb-16">
-  <p class="muted mb-0"><?= esc(t('Сервис, заведённый отсюда, сразу принадлежит этой организации.')) ?></p>
+<div class="row mb-16">
   <button class="btn btn-primary" type="button" data-modal-open="wizard">
     <?= icon('plus', 16) ?> <?= esc(t('Подключить сервис')) ?>
   </button>

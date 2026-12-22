@@ -2608,3 +2608,56 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
   table.table[data-merge-sides] th { overflow-wrap: normal; hyphens: auto; }
   table.table[data-merge-sides] thead th:first-child { width: 34%; }
 }
+
+/* ---------- v5.47: журналы и карточки на телефоне ---------- */
+.menu-panel form { margin: 0; }
+.sect-list > .bento-card { margin-top: 0; }
+@media (max-width: 640px) {
+  /* Запрос и событие порталу — две строки, остальное в панели по нажатию. */
+  .table-acts.table-cards .act-url, .table-acts.table-cards td.act-dev,
+  .table-acts.table-cards td.act-ip:not(.act-who),
+  .table-events.table-cards td.ev-tries { display: none; }
+  .table-acts.table-cards td.act-who, .table-events.table-cards td.ev-state { grid-column: 1; grid-row: 2; justify-content: flex-start; padding: 0; text-align: left; overflow-wrap: anywhere; }
+  .table-acts.table-cards td.act-code, .table-events.table-cards td.ev-act { grid-column: 2; grid-row: 2; justify-content: flex-end; padding: 0; }
+  .table-acts.table-cards td.act-who::before, .table-acts.table-cards td.act-code::before,
+  .table-events.table-cards td.ev-state::before, .table-events.table-cards td.ev-error::before { content: none; }
+  .table-events.table-cards td.ev-error { display: block; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Человек в списке портала и организации: последняя строка — подпись
+     слева и кнопка справа, а не две строки. */
+  .table-people.table-cards td.cell-when { grid-column: 1 / 3; justify-content: flex-start; padding: 0; }
+  .table-people.table-cards td.cell-act { grid-column: 3; padding: 0; text-align: right; }
+  .table-people.table-cards td.cell-none { display: none; }
+  .table-cards td.cell-status { justify-self: end; }
+  .table-log.table-cards td.cell-primary { padding-top: 0; }
+  .table-cards td.act-more:not([data-label]):not(.cell-avatar) { padding-top: 0; }
+  .table-people.table-cards td[data-label] { align-items: center; }
+}
+@media (max-width: 900px) {
+  /* Карточка объекта: пояснение раздела повторяло его название и содержимое,
+     а метки стояли столбиком — первое поле начиналось за половиной экрана. */
+  .set-rail.has-head ~ .set-body .page-lede { display: none; }
+  .set-rail.has-head ~ .set-body > .page-head { margin-bottom: 12px; }
+  .rail-marks { flex-direction: row; align-items: center; gap: 8px; }
+  .rail-marks > code { flex: none; }
+  .rail-mark-row { min-width: 0; }
+}
+@media (max-width: 760px) {
+  /* Заголовок раздела уже стоит на вкладке. */
+  .sect-list .look-tab { padding: 0 11px; } /* край пятой вкладки виден — ясно, что лента листается */
+  .look-tabs.is-live ~ .sect-card:not([data-tab] + [data-tab="urls"]) .bc-title { display: none; }
+}
+
+/* Зона пальца (v5.47): значок и маленькая кнопка выглядят как раньше, а
+   нажимаются квадратом 44px. Только на сенсорном экране: мышью соседние
+   кнопки перехватывали бы друг у друга щелчок. */
+@media (pointer: coarse) {
+  /* :where — без веса: у кого положение задано своё (глаз пароля, крестик), остаётся своё. */
+  :where(.rail-copy, .btn-icon, .btn-s, .badge-x, .breadcrumbs a, .ctx-chip, .lang-switch a, .look-tab,
+    .set-rail-link, .isle .wordmark) { position: relative; }
+  .rail-copy::after, .btn-icon::after, .btn-s:not(.is-loading)::after, .badge-x::after, .breadcrumbs a::after,
+  .ctx-chip::after, .lang-switch a::after, .look-tab::after, .set-rail-link::after, .isle .wordmark::after {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+  }
+  .lang-switch a { min-width: 44px; text-align: center; }
+}

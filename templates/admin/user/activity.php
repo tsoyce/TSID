@@ -10,14 +10,14 @@
     <p class="hint mb-0"><?= esc(t('Пока не видно ни одного: журнал пишется с версии 4.72.')) ?></p>
   <?php else: ?>
   <div class="table-wrap borderless">
-    <table class="table">
+    <table class="table table-cards table-log">
       <tbody>
       <?php foreach ($addresses as $a): $blocked = App\Core\IpBlock::match((string)$a['ip']) !== null; ?>
         <tr>
-          <td><?= ip_link((string)$a['ip']) ?>
+          <td class="cell-primary"><?= ip_link((string)$a['ip']) ?>
             <?php if ($blocked): ?> <span class="badge badge-danger"><?= esc(t('заблокирован')) ?></span><?php endif; ?></td>
-          <td class="hint"><?= (int)$a['n'] ?> <?= esc(plural((int)$a['n'], 'запрос', 'запроса', 'запросов')) ?></td>
-          <td class="hint nowrap"><?= esc(t('с :first по :last', ['first' => fmt_dt((string)$a['first'], 'd.m H:i'), 'last' => fmt_dt((string)$a['last'], 'd.m H:i')])) ?></td>
+          <td class="hint nowrap cell-status"><?= (int)$a['n'] ?> <?= esc(plural((int)$a['n'], 'запрос', 'запроса', 'запросов')) ?></td>
+          <td class="hint nowrap act-more"><?= esc(t('с :first по :last', ['first' => fmt_dt((string)$a['first'], 'd.m H:i'), 'last' => fmt_dt((string)$a['last'], 'd.m H:i')])) ?></td>
         </tr>
       <?php endforeach; ?>
       </tbody>
