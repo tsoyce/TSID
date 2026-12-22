@@ -35,6 +35,64 @@ $php = PHP_BINARY . ' -d extension=pdo_sqlite';
  */
 $mutations = [
     [
+        'why'   => 'события порталам снова уходят до ответа',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => '        \\App\\Core\\Defer::after(static function () use ($id): void {
+            try {
+                self::attempt($id);
+            } catch (\\Throwable $e) {
+                Log::warning(\'event_immediate_failed\', [\'event_id\' => $id, \'err\' => $e->getMessage()]);
+            }
+        });',
+        'to'    => '        self::attempt($id);',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'отложенное снова держит сессию запертой',
+        'file'  => 'app/Core/Defer.php',
+        'from'  => '        if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
+',
+        'to'    => '',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'опечатка в почте снова тратит регистрацию',
+        'file'  => 'app/Controllers/RegistrationController.php',
+        'from'  => 'RateLimiter::guard(\'register:try:\' . RateLimiter::ipKey(), 60, 3600);',
+        'to'    => 'RateLimiter::guard(\'register:try:\' . RateLimiter::ipKey(), 3, 3600);',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'лимит снова считает каждый адрес IPv6 отдельно',
+        'file'  => 'app/Core/RateLimiter.php',
+        'from'  => 'if ($bin !== false && strlen($bin) === 16)',
+        'to'    => 'if (false)',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'частные адреса (10.0.0.0/8, 192.168.0.0/16) снова считаются публичными',
+        'file'  => 'app/Core/Outbound.php',
+        'from'  => 'FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE',
+        'to'    => 'FILTER_FLAG_NO_RES_RANGE',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'события снова ходят во внутреннюю сеть',
+        'file'  => 'app/Oidc/EventDispatcher.php',
+        'from'  => '        if ($refused !== null) return [false, $refused];
+',
+        'to'    => '',
+        'check' => 'tests/review_events.php',
+    ],
+    [
+        'why'   => 'смена логина снова не доходит до порталов',
+        'file'  => 'app/Controllers/ProfileSettingsController.php',
+        'from'  => '        EventDispatcher::userEvent(User::find((int)$user[\'id\']), \'user.updated\', [\'fields\' => [\'profile\']]);
+',
+        'to'    => '',
+        'check' => 'tests/review_events.php',
+    ],
+    [
         'why'   => 'SCIM PUT снова пишет статус мимо общей блокировки',
         'file'  => 'app/Controllers/ScimController.php',
         'from'  => 'if ($block && \\App\\Core\\UserBlock::forbidden((int)$u[\'id\'])) {
@@ -1323,8 +1381,8 @@ $mutations = [
     [
         'why'   => 'обложка снова берётся с внутреннего адреса по ссылке со страницы портала',
         'file'  => 'app/Core/PortalCover.php',
-        'from'  => "                    if (!filter_var(\$ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {",
-        'to'    => "                    if (false) {",
+        'from'  => "Outbound::check(\$url, \$host !== \$sameHost ? false : null)",
+        'to'    => "Outbound::check(\$url, true)",
         'check' => 'tests/portal_cover.php',
     ],
     [

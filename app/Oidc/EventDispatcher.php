@@ -15,16 +15,24 @@ use App\Models\SessionModel;
  */
 final class EventDispatcher
 {
-    /** Поставить в очередь + сразу попытаться доставить (короткий таймаут). */
+    /**
+     * Поставить в очередь и сразу попытаться доставить — за ответом (v5.46).
+     *
+     * Попытка стояла прямо здесь, и человек ждал каждый портал по очереди:
+     * с тремя зависшими сохранение профиля занимало 15 секунд. Письма и
+     * вебхуки уходят за ответом с 4.38, события порталам забыли.
+     */
     public static function queue(array $client, string $event, array $payload): void
     {
         if (empty($client['backchannel_uri'])) return;
         $id = ClientEvent::enqueue((int)$client['id'], $event, $payload);
-        try {
-            self::attempt($id);
-        } catch (\Throwable $e) {
-            Log::warning('event_immediate_failed', ['event_id' => $id, 'err' => $e->getMessage()]);
-        }
+        \App\Core\Defer::after(static function () use ($id): void {
+            try {
+                self::attempt($id);
+            } catch (\Throwable $e) {
+                Log::warning('event_immediate_failed', ['event_id' => $id, 'err' => $e->getMessage()]);
+            }
+        });
     }
 
     /** Одна попытка доставки события из очереди. */
@@ -62,17 +70,16 @@ final class EventDispatcher
     /** POST event_token; портал отвечает 200 — и точка (§2.4). */
     private static function post(string $uri, string $token): array
     {
+        [$refused, $guard] = \App\Core\Outbound::check($uri); // v5.46: не во внутреннюю сеть
+        if ($refused !== null) return [false, $refused];
         $ch = curl_init($uri);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => http_build_query(['event_token' => $token, 'logout_token' => $token]),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 5,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_FOLLOWLOCATION => false, // редиректов в back-channel нет
-            /* v5.4: только http(s) — адрес задаёт админ портала, а libcurl
-               умеет gopher://, dict://, file://: нагрузка во внутреннюю сеть. */
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
         ]);
         curl_exec($ch);

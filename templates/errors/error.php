@@ -4,10 +4,7 @@
   <h1 class="fs-22"><?= esc(t($title)) ?></h1>
   <p class="muted"><?= esc(t($message)) ?></p>
   <?php if (!empty($retry_after)): ?>
-    <p class="muted"><?= esc(t('Попробуйте через :n :unit.', [
-      'n' => (int)$retry_after,
-      'unit' => plural((int)$retry_after, 'секунду', 'секунды', 'секунд'),
-    ])) ?></p>
+    <p class="muted"><?= esc(t('Попробуйте :when.', ['when' => App\Core\RateLimiter::waitText((int)$retry_after)])) ?></p>
   <?php endif; ?>
   <?php if (!empty($incident)): ?>
     <p class="hint"><?= esc(t('ID инцидента:')) ?> <code><?= esc($incident) ?></code>

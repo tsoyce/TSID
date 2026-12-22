@@ -162,6 +162,10 @@ final class ApiController
         $block = ($data['status'] ?? '') === 'blocked' && $user['status'] !== 'blocked';
         if ($block) unset($data['status']);
         if ($data !== []) User::update((int)$user['id'], $data);
+        // v5.46: правка программой доходит до порталов так же, как правка руками
+        if (array_diff_key($data, ['status' => 1]) !== []) {
+            EventDispatcher::userEvent(User::find((int)$user['id']), 'user.updated', ['fields' => ['profile']]);
+        }
         // Блокировка через API — та же, что в админке (UserBlock)
         if ($block) {
             \App\Core\UserBlock::apply($user, 'api');

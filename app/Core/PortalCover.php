@@ -314,18 +314,14 @@ final class PortalCover
                 CURLOPT_PROGRESSFUNCTION => static fn($c, $dlTotal, $dl): int => $dl > $max ? 1 : 0,
             ];
             if ($host !== $sameHost) {
-                /* Чужой хост: только https и только публичные адреса, и
-                   соединение — на тот адрес, что проверен. */
+                /* Чужой хост: только https и только публичные адреса. */
                 if ($scheme !== 'https') return self::none($url, t('только https'));
-                $ips = @gethostbynamel($host) ?: [];
-                if ($ips === []) return self::none($url, t('имя сайта не находится'));
-                foreach ($ips as $ip) {
-                    if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                        return self::none($url, t('адрес во внутренней сети'));
-                    }
-                }
-                $opts[CURLOPT_RESOLVE] = [$host . ':' . ($p['port'] ?? 443) . ':' . $ips[0]];
             }
+            /* v5.46: проверка адреса — общая. Чужому хосту внутрь нельзя и на
+               внутренней установке. */
+            [$refused, $guard] = Outbound::check($url, $host !== $sameHost ? false : null);
+            if ($refused !== null) return self::none($url, $refused);
+            $opts = $guard + $opts;
             $head = '';
             $opts[CURLOPT_HEADERFUNCTION] = static function ($c, string $line) use (&$head): int {
                 if (strlen($head) < 8192) $head .= $line;

@@ -145,13 +145,14 @@ final class PortalUsers
         $ts = (string)time();
         $sig = hash_hmac('sha256', $ts . '.' . $query, (string)$client['users_secret']);
 
+        [$refused, $guard] = Outbound::check($target); // v5.46: не во внутреннюю сеть
+        if ($refused !== null) return $fail(t('Адрес выгрузки ведёт во внутреннюю сеть.'));
         $ch = curl_init($target);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_RETURNTRANSFER => true,
             /* Редиректы не выполняем: иначе проверка хоста ничего не значит, а
                уходит запрос с подписью — увести его тем более нельзя. */
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_CONNECTTIMEOUT => 4,
             CURLOPT_TIMEOUT => 20,
             CURLOPT_USERAGENT => 'SSO/' . SSO_VERSION . ' (portal users)',

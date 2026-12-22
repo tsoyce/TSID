@@ -98,17 +98,16 @@ final class WebhookDispatcher
     {
         $ts = (string)time();
         $signature = hash_hmac('sha256', $ts . '.' . $body, $secret);
+        [$refused, $guard] = Outbound::check($url); // v5.46: не во внутреннюю сеть
+        if ($refused !== null) return [false, 0, $refused];
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $body,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 6,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_FOLLOWLOCATION => false,
-            /* v5.4: только http(s) — адрес задаёт админ портала, а libcurl
-               умеет gopher://, dict://, file://: нагрузка во внутреннюю сеть. */
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json; charset=utf-8',
                 'User-Agent: ' . Setting::appName() . '-webhook/1.0',

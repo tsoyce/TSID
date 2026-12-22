@@ -96,7 +96,7 @@ final class RegistrationController
     /** Шаг 1: почта. */
     public function doRegister(): never
     {
-        RateLimiter::guard('register:ip:' . RateLimiter::ipKey(), 3, 3600);
+        RateLimiter::guard('register:try:' . RateLimiter::ipKey(), 60, 3600);
         $email = mb_strtolower(trim((string)($_POST['email'] ?? '')));
         $fail = static fn(string $why) => self::render('email', ['old' => ['email' => $email], 'errors' => ['email' => $why]]);
         /* v4.95: боты регистрировались с браузеров, которых у людей давно нет, —
@@ -131,6 +131,17 @@ final class RegistrationController
            Приглашение, импорт, SCIM и API его не спрашивают: там аккаунт
            заводит хозяин установки, и он уже решил. */
         if (!\App\Core\EmailDomains::allows($email)) $fail(\App\Core\EmailDomains::refusal());
+        /* v5.46: считаем начатые регистрации, а не нажатия: опечатка в адресе
+           забирала одну из трёх на весь офис. С капчей людей больше — её бот
+           уже прошёл бы трижды и без нас. Отказ — в форме, адрес не теряется. */
+        $bucket = 'register:ip:' . RateLimiter::ipKey();
+        if (!RateLimiter::hit($bucket, \App\Core\Captcha::requiredForRegister() ? 15 : 3, 3600)) {
+            $after = RateLimiter::retryAfter($bucket, 3600);
+            http_response_code(429);
+            header('Retry-After: ' . $after);
+            self::render('email', ['old' => ['email' => $email], 'errors' => ['form' =>
+                t('С этого адреса уже начали несколько регистраций. Попробуйте :when.', ['when' => RateLimiter::waitText($after)])]]);
+        }
         unset($_SESSION['signup_retry']);
         $invite = (string)(\App\Core\Signup::inviteFromRequest()['token'] ?? '');
         $gated = \App\Core\EmailGate::active();

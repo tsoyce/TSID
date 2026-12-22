@@ -40,13 +40,13 @@ final class Probe
     {
         $t = microtime(true);
         $head = '';
+        /* v5.46: себя спрашиваем как есть, портал — не во внутренней сети. */
+        [$refused, $guard] = Outbound::check($url, $isSelf ? true : null);
+        if ($refused !== null) return ['name' => $name, 'ms' => 0, 'code' => 0, 'status' => 'fail', 'note' => $refused];
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => false,
-            /* v5.4: только http(s) — адрес задаёт админ портала, а libcurl
-               умеет gopher://, dict://, file://: нагрузка во внутреннюю сеть. */
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT => self::TIMEOUT,
             CURLOPT_USERAGENT => 'SSO/' . SSO_VERSION . ' (self probe)',
