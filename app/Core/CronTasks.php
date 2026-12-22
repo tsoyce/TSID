@@ -8,6 +8,7 @@ use App\Models\AuthCode;
 use App\Models\ClientEvent;
 use App\Models\OneTimeToken;
 use App\Models\RefreshToken;
+use App\Models\User;
 use App\Oidc\EventDispatcher;
 
 /**
@@ -219,29 +220,20 @@ final class CronTasks
      */
     public static function anonymizeDeleted(): int
     {
+        /* v5.45: `email NOT LIKE` на пустой почте — не «да», а NULL: люди без
+           почты не обезличивались никогда. */
         $rows = DB::all(
-            'SELECT * FROM {users} WHERE status = ? AND deleted_at IS NOT NULL AND deleted_at < ? AND email NOT LIKE ?',
-            ['deleted', now_plus(-EventDispatcher::DELETE_HOLD_DAYS * 86400), 'deleted-%']);
+            'SELECT * FROM {users} WHERE status = ? AND deleted_at IS NOT NULL AND deleted_at < ?
+              AND (email IS NULL OR email NOT LIKE ?)',
+            ['deleted', now_plus(-EventDispatcher::DELETE_HOLD_DAYS * 86400), '%@anonymized.invalid']);
         foreach ($rows as $u) {
-            $uid = (int)$u['id'];
             /* Затирание — одним куском (v4.45). Обрыв между затиранием данных
                и удалением кодов оставлял худший вариант: личные данные уже
                стёрты, а коды восстановления и одноразовые токены живы — то
                есть аккаунт, которого «нет», всё ещё можно восстановить. */
-            DB::tx(static function () use ($u, $uid): void {
-            DB::update('users', [
-                'email' => 'deleted-' . substr(hash('sha256', $u['email']), 0, 24) . '@anonymized.invalid',
-                'login' => null,
-                'phone' => null,
-                'password_hash' => null,
-                'last_name' => null, 'first_name' => null, 'middle_name' => null,
-                'display_name' => null, 'avatar_path' => null, 'birthdate' => null,
-                'totp_secret' => null, 'totp_enabled_at' => null,
-                'updated_at' => now(),
-            ], 'id = ?', [$uid]);
-            DB::run('DELETE FROM {recovery_codes} WHERE user_id = ?', [$uid]);
-            DB::run('DELETE FROM {one_time_tokens} WHERE user_id = ?', [$uid]);
-            Audit::log('account.delete_done', ['actor' => null, 'on' => $uid]);
+            DB::tx(static function () use ($u): void {
+                User::anonymize($u);
+                Audit::log('account.delete_done', ['actor' => null, 'on' => (int)$u['id']]);
             });
 
             /* Порталам — что удаление стало окончательным. Раньше обезличивание
@@ -261,6 +253,26 @@ final class CronTasks
             foreach ((array)glob($dir . '/*') as $f) @unlink((string)$f);
             @rmdir($dir);
         }
+        self::finishAnonymized();
         return count($rows);
+    }
+
+    /**
+     * Доделать обезличенных до 5.45: у них оставались ФИО латиницей, пол,
+     * вторая почта и профиль из соцсети. Порталам второй раз не говорим —
+     * «окончательно» они уже слышали. Чистым повторный проход ничего не стоит:
+     * выборка их не находит.
+     */
+    private static function finishAnonymized(): void
+    {
+        $left = ['EXISTS (SELECT 1 FROM {linked_identities} x WHERE x.user_id = u.id)'];
+        if (DB::tableExists('user_emails')) $left[] = 'EXISTS (SELECT 1 FROM {user_emails} x WHERE x.user_id = u.id)';
+        foreach (['latin_first_name', 'latin_last_name', 'gender', 'account_number'] as $c) {
+            if (DB::columnExists('users', $c)) $left[] = "u.$c IS NOT NULL";
+        }
+        foreach (DB::all('SELECT u.* FROM {users} u WHERE u.status = ? AND u.email LIKE ? AND (' . implode(' OR ', $left) . ')',
+                ['deleted', '%@anonymized.invalid']) as $u) {
+            User::anonymize($u);
+        }
     }
 }

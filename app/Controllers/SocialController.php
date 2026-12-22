@@ -26,6 +26,7 @@ final class SocialController
 {
     public function start(string $provider): never
     {
+        if (Auth::impersonating()) ErrorPage::render(403); // v5.45: иначе к чужому аккаунту привязался бы соцаккаунт админа
         $p = $this->provider($provider);
         RateLimiter::guard('social:ip:' . RateLimiter::ipKey(), 20, 3600);
 
@@ -57,6 +58,7 @@ final class SocialController
 
     public function callback(string $provider): never
     {
+        if (Auth::impersonating()) ErrorPage::render(403); // v5.45: иначе к чужому аккаунту привязался бы соцаккаунт админа
         $p = $this->provider($provider);
         RateLimiter::guard('social:ip:' . RateLimiter::ipKey(), 20, 3600);
 

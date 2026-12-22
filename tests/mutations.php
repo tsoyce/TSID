@@ -35,6 +35,72 @@ $php = PHP_BINARY . ' -d extension=pdo_sqlite';
  */
 $mutations = [
     [
+        'why'   => 'SCIM PUT снова пишет статус мимо общей блокировки',
+        'file'  => 'app/Controllers/ScimController.php',
+        'from'  => 'if ($block && \\App\\Core\\UserBlock::forbidden((int)$u[\'id\'])) {
+            $this->fail(403, \'mutability\', \'Суперадмина нельзя заблокировать\');
+        }
+        if ($block) unset',
+        'to'    => 'if ($block) unset',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'SCIM: строка «False» снова включает человека',
+        'file'  => 'app/Controllers/ScimController.php',
+        'from'  => 'if ($kk === \'active\') { $patch[\'status\'] = $this->truthy($v)',
+        'to'    => 'if ($kk === \'active\') { $patch[\'status\'] = $v',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'QR снова подтверждается под чужим именем',
+        'file'  => 'app/Controllers/QrLoginController.php',
+        'from'  => '        if (!Auth::impersonating()) return;',
+        'to'    => '        return;',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'привязка соцсети снова открыта под чужим именем',
+        'file'  => 'app/Controllers/SocialController.php',
+        'from'  => '    public function start(string $provider): never
+    {
+        if (Auth::impersonating()) ErrorPage::render(403);',
+        'to'    => '    public function start(string $provider): never
+    {',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'люди без почты снова не обезличиваются',
+        'file'  => 'app/Core/CronTasks.php',
+        'from'  => '(email IS NULL OR email NOT LIKE ?)',
+        'to'    => '(email NOT LIKE ?)',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'после обезличивания снова остаётся профиль соцсети',
+        'file'  => 'app/Models/User.php',
+        'from'  => '\'recovery_codes\', \'one_time_tokens\', \'linked_identities\', \'passkeys\', \'user_emails\',
+                \'user_photos\', \'notification_prefs\'',
+        'to'    => '\'recovery_codes\', \'one_time_tokens\', \'passkeys\',
+                \'user_photos\', \'notification_prefs\'',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'без пароля почту и удаление подтверждает любая старая сессия',
+        'file'  => 'app/Core/Auth.php',
+        'from'  => 'return $at !== \'\' && strtotime($at . \' UTC\') > time() - self::FRESH_MINUTES * 60;',
+        'to'    => 'return true;',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
+        'why'   => 'ушедший ключ подписи снова принимается без срока',
+        'file'  => 'app/Core/Keys.php',
+        'from'  => '        if (!in_array($kid, self::publishedKids(), true)) return null;
+        $file = self::dir() . "/$kid.pub.pem";',
+        'to'    => '        $file = self::dir() . "/$kid.pub.pem";
+        if (!is_file($file)) $file = self::dir() . "/archive/$kid.pub.pem";',
+        'check' => 'tests/review_bounds.php',
+    ],
+    [
         'why'   => 'удаление пользователя перестало быть одним куском',
         'file'  => 'app/Models/User.php',
         'from'  => '[$counts, $pub] = DB::tx(static function () use ($userId): array {',

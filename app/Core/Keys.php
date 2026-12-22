@@ -64,8 +64,11 @@ final class Keys
         return $kid;
     }
 
-    /** Ротация из админки: новый активный, старый — retiring на 48 ч. */
-    public static function rotate(): string
+    /**
+     * Ротация из админки: новый активный, старый — retiring на 48 ч.
+     * $stolen (v5.45) — ключ украден: старый перестаёт приниматься сразу.
+     */
+    public static function rotate(bool $stolen = false): string
     {
         $old = self::activeKid();
         $new = self::generate();
@@ -75,6 +78,12 @@ final class Keys
             $registry[$old]['retired_at'] = now();
         } else {
             $registry[$old] = ['created' => now(), 'retired_at' => now()];
+        }
+        if ($stolen) {
+            /* Украденным мог быть и предыдущий, ещё не отживший 48 часов. */
+            foreach ($registry as $kid => $info) {
+                if ($kid !== $new) $registry[$kid]['retired_at'] = now_plus(-49 * 3600);
+            }
         }
         Setting::set('keys.registry', $registry);
         Setting::set('keys.active_kid', $new);
@@ -125,12 +134,13 @@ final class Keys
     public static function publicPem(string $kid): ?string
     {
         if (!preg_match('~^k\d+$~', $kid)) return null;
+        /* v5.45: годен только опубликованный ключ — действующий или ушедший
+           меньше 48 часов назад. Раньше сюда подставлялся архив без срока, и
+           токен, подписанный украденным ключом, принимался и после ротации —
+           то есть ротация от кражи не спасала. */
+        if (!in_array($kid, self::publishedKids(), true)) return null;
         $file = self::dir() . "/$kid.pub.pem";
-        if (!is_file($file)) {
-            $file = self::dir() . "/archive/$kid.pub.pem"; // хвосты старых токенов
-            if (!is_file($file)) return null;
-        }
-        return (string)file_get_contents($file);
+        return is_file($file) ? (string)file_get_contents($file) : null;
     }
 
     /** JWKS-документ: {keys: [{kty,use,alg,kid,n,e}]}. */

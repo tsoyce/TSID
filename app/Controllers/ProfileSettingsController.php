@@ -164,8 +164,8 @@ final class ProfileSettingsController
         $this->denyOnImpersonation('/profile/settings');
         $newEmail = mb_strtolower(trim((string)($_POST['new_email'] ?? '')));
         $password = (string)($_POST['password'] ?? '');
-        if (!Auth::passwordOk($user, $password)) {
-            Flash::error('Пароль не подошёл.');
+        if (!Auth::confirmed($user, $password)) {
+            Flash::error(empty($user['password_hash']) ? 'Войдите заново — после входа есть 15 минут.' : 'Пароль не подошёл.');
             redirect('/profile/settings');
         }
         if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL) || $newEmail === $user['email']) {
@@ -246,13 +246,26 @@ final class ProfileSettingsController
 
     /* ---- Удаление: пароль → soft-delete, холд 14 дней (§5.1) ---- */
 
+    /**
+     * POST /profile/settings/relogin (v5.45) — выйти здесь и войти снова, с
+     * возвратом сюда: у кого нет пароля, тот подтверждает себя недавним входом.
+     */
+    public function relogin(): never
+    {
+        $this->denyOnImpersonation('/profile/settings');
+        Auth::logout();
+        Audit::log('logout', []);
+        $_SESSION['return_to'] = '/profile/settings';
+        redirect('/login');
+    }
+
     public function requestDelete(): never
     {
         $user = Auth::user();
         $this->denyOnImpersonation('/profile/settings');
         $password = (string)($_POST['password'] ?? '');
-        if (!Auth::passwordOk($user, $password)) {
-            Flash::error('Пароль не подошёл — аккаунт не тронут.');
+        if (!Auth::confirmed($user, $password)) {
+            Flash::error(empty($user['password_hash']) ? 'Войдите заново — после входа есть 15 минут.' : 'Пароль не подошёл — аккаунт не тронут.');
             redirect('/profile/settings');
         }
         if (Auth::isSuperadmin()) {
@@ -261,10 +274,15 @@ final class ProfileSettingsController
         }
         User::update((int)$user['id'], ['status' => 'deleted', 'deleted_at' => now()]);
         $cancel = OneTimeToken::issue((int)$user['id'], 'account_delete');
-        Mailer::sendLetter($user['email'], 'delete_hold', [
-            'name' => user_name($user),
-            'cancel_url' => base_url('/delete/cancel/' . $cancel),
-        ]);
+        $cancelUrl = base_url('/delete/cancel/' . $cancel);
+        /* v5.45: почты может не быть. Письмо «никуда» роняло запрос посередине:
+           аккаунт уже удалён, а сессии живы и порталы не знают. Ссылку отмены
+           тогда отдаём на последнем экране — больше её взять негде. */
+        if (!empty($user['email'])) {
+            Mailer::sendLetter($user['email'], 'delete_hold', ['name' => user_name($user), 'cancel_url' => $cancelUrl]);
+        } else {
+            $_SESSION['delete_cancel_url'] = $cancelUrl;
+        }
         /* Порталам — «удалён, но две недели можно отменить»: портал отключает
            человека и ничего не стирает (v4.62). Сессии и токены — под нож. */
         EventDispatcher::userDeleted($user, 'scheduled');

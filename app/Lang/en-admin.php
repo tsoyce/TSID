@@ -2930,6 +2930,21 @@ return [
     'Все сессии пользователя завершены.' => 'All of the user’s sessions have been ended.',
     'Вход через этот сервис выключен администратором.' => 'Signing in through this service is turned off by the administrator.',
     'Вы вышли.' => 'You have signed out.',
+    'почты нет' => 'no email',
+    'Войти заново' => 'Sign in again',
+    'Войдите заново — после входа есть 15 минут.' => 'Sign in again — you then have 15 minutes.',
+    'Пароля у аккаунта нет, поэтому подтвердите себя входом: после него есть :n минут.'
+        => 'This account has no password, so confirm it’s you by signing in: you then have :n minutes.',
+    'Здесь нельзя' => 'Not available here',
+    'Вы смотрите глазами другого человека. Вернитесь к себе и отсканируйте код снова.'
+        => 'You are viewing as another person. Switch back to yourself and scan the code again.',
+    'Всё будет окончательно удалено через 14 дней. Почты у аккаунта нет — сохраните ссылку отмены, больше она не появится.'
+        => 'Everything will be erased in 14 days. This account has no email — save the cancel link, it won’t be shown again.',
+    'Ссылка отмены' => 'Cancel link',
+    'Ключ украден' => 'Key was stolen',
+    'Старый ключ отключён, действует новый: :kid.' => 'The old key is off, the new one is active: :kid.',
+    'Отключить старый ключ сразу? Порталам, запомнившим прежние ключи, вход вернётся, когда они перечитают JWKS — до суток.'
+        => 'Turn off the old key right away? Portals that cached the previous keys will sign people in again once they re-read JWKS — within a day.',
     'Выгрузка готовится' => 'The export is being prepared',
     'Выгрузка уже заказана.' => 'The export has already been requested.',
     'Вы назначены администратором портала «:portal».' => 'You have been made administrator of the portal “:portal”.',

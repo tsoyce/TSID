@@ -107,7 +107,7 @@ final class ScimController
             'display_name' => $this->str($body['displayName'] ?? null, 150),
             /* active по умолчанию true: SCIM-провижининг заводит рабочие учётки,
                а не заготовки. Пароля нет — вход по ссылке, passkey или соцвходу. */
-            'status' => ($body['active'] ?? true) ? 'active' : 'blocked',
+            'status' => $this->truthy($body['active'] ?? true) ? 'active' : 'blocked',
         ]);
         Audit::log('scim.user.created', ['on' => $id,
             'meta' => ['token' => $this->token['name'] ?? '', 'email' => $email ?? ('@' . $login)]]);
@@ -122,13 +122,13 @@ final class ScimController
         $u = $this->mustUser($id);
         $body = $this->body();
         $name = (array)($body['name'] ?? []);
-        User::update((int)$u['id'], array_filter([
+        $patch = array_filter([
             'first_name' => $this->str($name['givenName'] ?? null, 100),
             'last_name' => $this->str($name['familyName'] ?? null, 100),
             'display_name' => $this->str($body['displayName'] ?? null, 150),
-            'status' => array_key_exists('active', $body)
-                ? ($body['active'] ? 'active' : 'blocked') : null,
-        ], static fn($v) => $v !== null));
+        ], static fn($v) => $v !== null);
+        if (array_key_exists('active', $body)) $patch['status'] = $this->truthy($body['active']) ? 'active' : 'blocked';
+        $this->applyPatch($u, $patch);
         Audit::log('scim.user.updated', ['on' => (int)$u['id'],
             'meta' => ['token' => $this->token['name'] ?? '', 'op' => 'replace']]);
         $this->ok($this->userResource(User::find((int)$u['id']) ?? []));
@@ -160,7 +160,7 @@ final class ScimController
             if ($path === '' && is_array($value)) {
                 foreach ($value as $k => $v) {
                     $kk = strtolower((string)$k);
-                    if ($kk === 'active') { $patch['status'] = $v ? 'active' : 'blocked'; continue; }
+                    if ($kk === 'active') { $patch['status'] = $this->truthy($v) ? 'active' : 'blocked'; continue; }
                     if (isset($map[$kk])) $patch[$map[$kk]] = $this->str($v, 150);
                 }
                 continue;
@@ -169,8 +169,22 @@ final class ScimController
             if (isset($map[$path])) $patch[$map[$path]] = $this->str($value, 150);
         }
         unset($patch['']);
-        /* v5.4: выключение — общей блокировкой: с сессиями, refresh-токенами
-           и оповещением порталов; суперадмина — никогда. */
+        $this->applyPatch($u, $patch);
+        Audit::log('scim.user.updated', ['on' => (int)$u['id'],
+            'meta' => ['token' => $this->token['name'] ?? '', 'fields' => array_keys($patch)]]);
+        $this->ok($this->userResource(User::find((int)$u['id']) ?? []));
+    }
+
+    /**
+     * Записать правку — одна дорога на PUT и PATCH (v5.45).
+     *
+     * v5.4 увела на общую блокировку только PATCH: с сессиями,
+     * refresh-токенами и оповещением порталов, а суперадмина — никогда. PUT
+     * писал статус в базу сам, и программа с токеном запирала последнего, кто
+     * может всё вернуть.
+     */
+    private function applyPatch(array $u, array $patch): void
+    {
         $block = ($patch['status'] ?? '') === 'blocked';
         if ($block && \App\Core\UserBlock::forbidden((int)$u['id'])) {
             $this->fail(403, 'mutability', 'Суперадмина нельзя заблокировать');
@@ -178,10 +192,6 @@ final class ScimController
         if ($block) unset($patch['status']);
         if ($patch !== []) User::update((int)$u['id'], $patch);
         if ($block && $u['status'] !== 'blocked') \App\Core\UserBlock::apply($u, 'scim');
-        if ($block) $patch['status'] = 'blocked';
-        Audit::log('scim.user.updated', ['on' => (int)$u['id'],
-            'meta' => ['token' => $this->token['name'] ?? '', 'fields' => array_keys($patch)]]);
-        $this->ok($this->userResource(User::find((int)$u['id']) ?? []));
     }
 
     /**

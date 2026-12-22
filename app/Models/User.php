@@ -363,6 +363,39 @@ final class User
         return ["$col != ?", ['deleted']];
     }
 
+    /**
+     * Обезличить удалённого: строка остаётся (на неё ссылаются журнал и
+     * доступы), всё личное — нет (v5.45).
+     *
+     * Список таблиц — рядом с purge() не случайно: до 5.45 обезличивание жило
+     * отдельно, и всё, что появлялось после него (вторая почта, соцсети, ФИО
+     * латиницей), оно не знало — экран обещал «безвозвратно», а данные лежали.
+     * Согласия с документами остаются: это доказательство, что они были даны.
+     */
+    public static function anonymize(array $u): void
+    {
+        $id = (int)$u['id'];
+        $email = (string)($u['email'] ?? '');
+        $wipe = array_fill_keys(['login', 'phone', 'phone_verified_at', 'password_hash',
+            'last_name', 'first_name', 'middle_name', 'display_name', 'latin_last_name', 'latin_first_name',
+            'gender', 'birthdate', 'avatar_path', 'avatar_photo_id', 'account_number',
+            'totp_secret', 'totp_enabled_at', 'pin_hash'], null);
+        /* Одним куском, как purge(): оборвись стирание на середине — почта уже
+           заменена, следующий прогон считал бы человека обезличенным, а сеансы
+           и привязки остались бы. */
+        DB::tx(static function () use ($id, $email, $wipe, $u): void {
+            /* Колонки берём из самой строки: на отставшей схеме части из них нет. */
+            DB::update('users', array_intersect_key($wipe, $u) + [
+                'email' => str_ends_with($email, '@anonymized.invalid') ? $email
+                    : 'deleted-' . substr(hash('sha256', $email !== '' ? $email : (string)$u['public_id']), 0, 24) . '@anonymized.invalid',
+                'updated_at' => now(),
+            ], 'id = ?', [$id]);
+            DB::sweep(['recovery_codes', 'one_time_tokens', 'linked_identities', 'passkeys', 'user_emails',
+                'user_photos', 'notification_prefs', 'known_devices', 'activity_log', 'sessions',
+                'auth_codes', 'refresh_tokens'], 'user_id', $id);
+        });
+    }
+
     public static function purge(int $userId): array
     {
         /* Удаление — одним куском (v4.45).
