@@ -272,7 +272,7 @@ final class CronTasks
         }
         foreach (DB::all('SELECT u.* FROM {users} u WHERE u.status = ? AND u.email LIKE ? AND (' . implode(' OR ', $left) . ')',
                 ['deleted', '%@anonymized.invalid']) as $u) {
-            DB::tx(static fn() => User::anonymize($u));
+            User::anonymize($u);
         }
     }
 }

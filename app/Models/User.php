@@ -380,15 +380,20 @@ final class User
             'last_name', 'first_name', 'middle_name', 'display_name', 'latin_last_name', 'latin_first_name',
             'gender', 'birthdate', 'avatar_path', 'avatar_photo_id', 'account_number',
             'totp_secret', 'totp_enabled_at', 'pin_hash'], null);
-        /* Колонки берём из самой строки: на отставшей схеме части из них нет. */
-        DB::update('users', array_intersect_key($wipe, $u) + [
-            'email' => str_ends_with($email, '@anonymized.invalid') ? $email
-                : 'deleted-' . substr(hash('sha256', $email !== '' ? $email : (string)$u['public_id']), 0, 24) . '@anonymized.invalid',
-            'updated_at' => now(),
-        ], 'id = ?', [$id]);
-        DB::sweep(['recovery_codes', 'one_time_tokens', 'linked_identities', 'passkeys', 'user_emails',
-            'user_photos', 'notification_prefs', 'known_devices', 'activity_log', 'sessions',
-            'auth_codes', 'refresh_tokens'], 'user_id', $id);
+        /* Одним куском, как purge(): оборвись стирание на середине — почта уже
+           заменена, следующий прогон считал бы человека обезличенным, а сеансы
+           и привязки остались бы. */
+        DB::tx(static function () use ($id, $email, $wipe, $u): void {
+            /* Колонки берём из самой строки: на отставшей схеме части из них нет. */
+            DB::update('users', array_intersect_key($wipe, $u) + [
+                'email' => str_ends_with($email, '@anonymized.invalid') ? $email
+                    : 'deleted-' . substr(hash('sha256', $email !== '' ? $email : (string)$u['public_id']), 0, 24) . '@anonymized.invalid',
+                'updated_at' => now(),
+            ], 'id = ?', [$id]);
+            DB::sweep(['recovery_codes', 'one_time_tokens', 'linked_identities', 'passkeys', 'user_emails',
+                'user_photos', 'notification_prefs', 'known_devices', 'activity_log', 'sessions',
+                'auth_codes', 'refresh_tokens'], 'user_id', $id);
+        });
     }
 
     public static function purge(int $userId): array

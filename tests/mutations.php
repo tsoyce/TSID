@@ -79,9 +79,9 @@ $mutations = [
         'why'   => 'после обезличивания снова остаётся профиль соцсети',
         'file'  => 'app/Models/User.php',
         'from'  => '\'recovery_codes\', \'one_time_tokens\', \'linked_identities\', \'passkeys\', \'user_emails\',
-            \'user_photos\', \'notification_prefs\'',
+                \'user_photos\', \'notification_prefs\'',
         'to'    => '\'recovery_codes\', \'one_time_tokens\', \'passkeys\',
-            \'user_photos\', \'notification_prefs\'',
+                \'user_photos\', \'notification_prefs\'',
         'check' => 'tests/review_bounds.php',
     ],
     [
