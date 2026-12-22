@@ -1252,7 +1252,12 @@ return [
     'ID инцидента:' => 'Incident ID:',
     '— назовите его администратору, событие найдётся в логах.'
         => '— give it to your administrator, the event will be found in the logs.',
-    'Попробуйте через :n :unit.' => 'Try again in :n :unit.',
+    'Попробуйте :when.' => 'Try again :when.',
+    'через :n сек' => 'in :n sec',
+    'через :n мин' => 'in :n min',
+    'через час' => 'in an hour',
+    'С этого адреса уже начали несколько регистраций. Попробуйте :when.' => 'Several sign-ups have already started from this address. Try again :when.',
+    'Адрес выгрузки ведёт во внутреннюю сеть.' => 'The export address points to an internal network.',
     'Мы не перенаправили вас обратно, потому что не смогли удостовериться в адресе возврата. Сообщите администратору портала, с которого вы пришли.'
         => 'We did not send you back because we could not verify the return address. Tell the administrator of the portal you came from.',
     /* Страница ошибки: присланный адрес возврата (v4.58). */
@@ -1336,9 +1341,6 @@ return [
     'Справочник ролей и эта самая таблица прав' => 'The role list and this very permissions table',
     'Журнал событий и безопасности' => 'The event and security log',
     'Брендинг, SMTP, политики, документы' => 'Branding, SMTP, policies, documents',
-    'Входить от имени' => 'Sign in as someone',
-    'Смотреть систему глазами человека. Действия пишутся в аудит от вашего имени'
-        => 'See the system through a person’s eyes. Actions are logged under your name',
     'Перевыпуск ключей подписи: порталы обязаны перечитать JWKS'
         => 'Reissuing signing keys: portals must refetch JWKS',
     'Скачивание архива с ключами и дампом базы' => 'Downloading the archive with keys and a database dump',
@@ -3276,7 +3278,6 @@ return [
     'участника' => 'members', 'участников' => 'members',
     'файл' => 'file', 'файла' => 'files', 'файлов' => 'files',
     'человек' => 'person', 'человека' => 'people', 'человеку' => 'person', 'людям' => 'people',
-    'секунду' => 'second',
     /* v4.74: строки app.js — словарь js_i18n() во всех раскладках */
     'Готово' => 'Done',
     'Контрольная цифра, считается сама' => 'Check digit, calculated automatically',

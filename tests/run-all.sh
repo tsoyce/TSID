@@ -163,6 +163,8 @@ step "Списки порталов и организаций" php $PHP_FLAGS te
 # Ревизия 22.12 (v5.45): блокировка через SCIM PUT, QR под чужим именем, остатки
 # после обезличивания, удаление без пароля и без почты, украденный ключ.
 step "Находки ревизии: блокировка, удаление, ключи" php $PHP_FLAGS tests/review_bounds.php
+# Ревизия 22.12 (v5.46): события за ответом, лимиты, внутренняя сеть.
+step "Находки ревизии: события, лимиты, адреса" php $PHP_FLAGS tests/review_events.php
 step "Документы по местам" php $PHP_FLAGS tests/legal_docs.php
 step "Экраны людей: роли, сессии, действия" php $PHP_FLAGS tests/admin_people.php
 step "Журналы: без статики и стуков сканеров" php $PHP_FLAGS tests/admin_logs.php

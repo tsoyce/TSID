@@ -51,6 +51,10 @@ final class Defer
            затея теряет смысл. `ignore_user_abort` — чтобы работа не оборвалась
            вместе с соединением. */
         @ignore_user_abort(true);
+        /* v5.46: и сессию отпускаем. PHP держит её файл запертым до конца
+           процесса, и следующая страница того же человека ждала бы отложенное —
+           то самое ожидание, от которого уходим. */
+        if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
         if (function_exists('fastcgi_finish_request')) {
             @fastcgi_finish_request();
         } else {

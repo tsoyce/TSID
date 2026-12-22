@@ -152,6 +152,8 @@ final class ProfileSettingsController
             'locale' => in_array($_POST['locale'] ?? '', ['ru', 'en'], true) ? $_POST['locale'] : 'ru',
         ]);
         Audit::log('profile.update', ['on' => (int)$user['id'], 'meta' => ['section' => 'account']]);
+        // v5.46: логин едет порталам в профиле — смена доходит сразу, а не со следующим входом
+        EventDispatcher::userEvent(User::find((int)$user['id']), 'user.updated', ['fields' => ['profile']]);
         Flash::success('Настройки сохранены.');
         redirect('/profile/settings');
     }

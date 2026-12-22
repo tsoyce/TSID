@@ -415,7 +415,6 @@ final class UsersController extends AdminBase
             'login_link' => 'users.write', 'account_number' => 'users.write',
             'logout_everywhere' => 'users.write', 'logout_sessions' => 'users.write',
             'delete' => 'users.delete', 'purge' => 'users.delete',
-            'impersonate' => 'impersonate',
         ];
         if (isset($needs[$action])) $this->requirePerm($needs[$action]);
         $this->assertJunior((int)$user['id']);

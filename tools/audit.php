@@ -89,13 +89,13 @@ foreach (array_merge((array)glob("$root/app/Controllers/*.php"), (array)glob("$r
     $appSrc .= (string)file_get_contents((string)$f);
 }
 /* Право спрашивают двумя способами, и оба законны: прямым вызовом и таблицей
-   перед `switch` — `['impersonate' => 'impersonate', …]` плюс
+   перед `switch` — `['purge' => 'users.delete', …]` плюс
    `requirePerm($needs[$action])`. Инструмент видел только первый и объявлял
-   `impersonate` неспрошенным, хотя проверка стоит и работает. Ложная тревога
+   право неспрошенным, хотя проверка стоит и работает. Ложная тревога
    про право доступа — худший вид шума: на неё либо зря тратят день, либо
    привыкают не верить. */
 preg_match_all("~(?:can|requirePerm)\(\s*'([\w.]+)'~", $appSrc, $cm);
-preg_match_all("~=>\s*'([a-z]+\.[a-z]+|impersonate|keys\.rotate|backup|housekeeping)'~", $appSrc, $tm);
+preg_match_all("~=>\s*'([a-z]+\.[a-z]+|keys\.rotate|backup|housekeeping)'~", $appSrc, $tm);
 $asked = array_unique(array_merge($cm[1], $tm[1]));
 $declared = \App\Core\Permission::all();
 $never = array_values(array_diff($declared, $asked));

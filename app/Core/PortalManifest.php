@@ -272,14 +272,15 @@ final class PortalManifest
     private static function download(string $url): array
     {
         $head = '';
+        [$refused, $guard] = Outbound::check($url); // v5.46: не во внутреннюю сеть
+        if ($refused !== null) return ['code' => 0, 'head' => '', 'body' => '', 'error' => $refused];
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_RETURNTRANSFER => true,
             /* Редиректы не выполняем: иначе проверка хоста ничего не значит —
                портал увёл бы нас первым же 302 куда угодно, в том числе во
                внутреннюю сеть. */
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT => 5,
             CURLOPT_USERAGENT => 'SSO/' . SSO_VERSION . ' (portal manifest)',

@@ -110,11 +110,12 @@ final class Bridge
             return null;
         }
 
+        [$refused, $guard] = Outbound::check($url); // v5.46: не во внутреннюю сеть
+        if ($refused !== null) return null;
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $guard + [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => false,   // см. PortalManifest::download()
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT => 5,
             CURLOPT_USERAGENT => 'SSO/' . SSO_VERSION . ' (portal logo)',

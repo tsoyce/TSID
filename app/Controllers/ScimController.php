@@ -191,6 +191,10 @@ final class ScimController
         }
         if ($block) unset($patch['status']);
         if ($patch !== []) User::update((int)$u['id'], $patch);
+        // v5.46: новое имя — порталам сразу, как при правке руками
+        if (array_diff_key($patch, ['status' => 1]) !== []) {
+            \App\Oidc\EventDispatcher::userEvent(User::find((int)$u['id']), 'user.updated', ['fields' => ['profile']]);
+        }
         if ($block && $u['status'] !== 'blocked') \App\Core\UserBlock::apply($u, 'scim');
     }
 

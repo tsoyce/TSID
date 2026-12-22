@@ -49,10 +49,26 @@ final class RateLimiter
         return max(1, $left);
     }
 
-    /** Хэш IP для bucket-имени (не хранить IP открыто в PK). */
-    public static function ipKey(): string
+    /**
+     * Хэш IP для bucket-имени (не хранить IP открыто в PK).
+     *
+     * v5.46: IPv6 — сетью /64: одному подключению выдают её целиком, и каждый
+     * новый адрес из неё был новым счётчиком — лимита не было вовсе.
+     */
+    public static function ipKey(?string $ip = null): string
     {
-        return substr(hash('sha256', request_ip()), 0, 16);
+        $ip ??= request_ip();
+        $bin = @inet_pton($ip);
+        if ($bin !== false && strlen($bin) === 16) $ip = bin2hex(substr($bin, 0, 8)) . '/64';
+        return substr(hash('sha256', $ip), 0, 16);
+    }
+
+    /** «через 40 секунд», «через 12 минут», «через час» (v5.46): «3599 секунд» никто не считает. */
+    public static function waitText(int $sec): string
+    {
+        if ($sec < 60) return t('через :n сек', ['n' => max(1, $sec)]);
+        $min = (int)ceil($sec / 60);
+        return $min >= 55 ? t('через час') : t('через :n мин', ['n' => $min]);
     }
 
     /** Проверка + фирменная страница 429 при превышении. */
