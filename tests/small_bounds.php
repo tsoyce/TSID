@@ -64,17 +64,15 @@ try {
     echo "── Вход: «нет такого» по времени как «неверный пароль» ──\n";
     $person("sb-$stamp@test.local");
     $tj = $jar('t');
-    $median = static function (string $identity) use ($tj): float {
-        $s = [];
-        for ($i = 0; $i < 5; $i++) {
-            DB::run('DELETE FROM {rate_limits}');
-            [, $lp] = http('GET', SSO . '/login', [], [], $tj);
-            $a = microtime(true);
-            http('POST', SSO . '/login', ['_csrf' => csrfOf($lp), 'identity' => $identity, 'password' => 'wrong-pass-' . $i], [], $tj);
-            $s[] = microtime(true) - $a;
-        }
-        sort($s);
-        return $s[2];
+    /* v5.45: замеры вперемешку и по быстрейшему. Шли двумя блоками подряд, и
+       всплеск на машине CI, попавший в один из них, давал ложный провал
+       (124 против 193 мс). Помеха умеет только замедлять: минимум её не видит. */
+    $once = static function (string $identity, int $i) use ($tj): float {
+        DB::run('DELETE FROM {rate_limits}');
+        [, $lp] = http('GET', SSO . '/login', [], [], $tj);
+        $a = microtime(true);
+        http('POST', SSO . '/login', ['_csrf' => csrfOf($lp), 'identity' => $identity, 'password' => 'wrong-pass-' . $i], [], $tj);
+        return microtime(true) - $a;
     };
     // v5.6: сравниваем разницу с ценой одной проверки хеша, а не доли: на быстром
     // процессоре CI накладные расходы запроса больше хеша, и доля «не видела» пропажу.
@@ -85,11 +83,14 @@ try {
         $cost[] = microtime(true) - $a;
     }
     sort($cost);
-    $known = $median("sb-$stamp@test.local");
-    $unknown = $median("nobody-$stamp@test.local");
+    $known = $unknown = INF;
+    for ($i = 0; $i < 6; $i++) {
+        $known = min($known, $once("sb-$stamp@test.local", $i));
+        $unknown = min($unknown, $once("nobody-$stamp@test.local", $i));
+    }
     DB::run('UPDATE {users} SET failed_logins = 0, locked_until = NULL WHERE email = ?', ["sb-$stamp@test.local"]);
-    ok($known - $unknown < $cost[1] * 0.5, 'нет аккаунта — отвечаем не быстрее, чем на неверный пароль',
-        sprintf('%.0f мс против %.0f мс, хеш %.0f мс', $unknown * 1000, $known * 1000, $cost[1] * 1000));
+    ok($known - $unknown < $cost[0] * 0.5, 'нет аккаунта — отвечаем не быстрее, чем на неверный пароль',
+        sprintf('%.0f мс против %.0f мс, хеш %.0f мс', $unknown * 1000, $known * 1000, $cost[0] * 1000));
 
     echo "\n── Пароль внутри сессии: лимит и трассировки ──\n";
     $j2 = $jar('reauth');
