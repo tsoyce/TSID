@@ -135,6 +135,7 @@ try {
     ok(str_contains($look, 'name="app_icon"') && str_contains($look, 'name="app_icon_delete"'), 'поле и «убрать» — в «Оформлении»');
     upload(SSO . '/admin/settings/save', $form + ['app_icon_delete' => '1'], []);
     Setting::flush();
+    clearstatcache(); // файл убрал сервер, а не этот процесс
     ok(!is_file($own . '.png') && AppIcon::source() === branding_favicon_file(), 'убрали — снова из значка вкладки');
 } finally {
     Image::remove($own);
