@@ -59,7 +59,8 @@
     /* Повторный щелчок обрывает прошлый круг: отметку снимает только последний. */
     var run = ++themeRun;
     var done = function () { if (run === themeRun) root.removeAttribute('data-theme-vt'); };
-    document.startViewTransition(function () { applyTheme(themeGet()); }).finished.then(done, done);
+    /* Тему спрашиваем заново: до снимка могли щёлкнуть ещё раз. */
+    document.startViewTransition(function () { var chosen = themeGet(); applyTheme(chosen); }).finished.then(done, done);
   }
   /* Предпросмотр экрана входа показывает ту схему, которую выбрали в
      редакторе, а не тему администратора (v4.74). Раньше app.js во фрейме
