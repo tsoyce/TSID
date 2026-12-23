@@ -33,6 +33,35 @@
       delete document.documentElement.dataset.theme;
     }
   }
+  /* Смена темы щелчком раскрывается кругом от кнопки (v5.50): новая тема
+     накрывает прежнюю, а не подменяет её рывком. Без круга — сразу — там, где:
+       · вид не меняется («авто» и «тёмная» при тёмной системе): круг по
+         неизменной странице выглядел бы сбоем;
+       · просили меньше движения или браузер не умеет View Transitions;
+       · страница во фрейме: там startViewTransition роняет Chrome (v5.3.1). */
+  var themeRun = 0;
+  function revealTheme(theme, btn) {
+    var root = document.documentElement;
+    var was = root.dataset.theme;
+    applyTheme(theme);
+    var now = root.dataset.theme;
+    if (was === now || window.parent !== window || !document.startViewTransition
+      || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* Снимок «до» браузер делает уже после этого обработчика — возвращаем
+       прежнюю тему, новую ставит сам переход. */
+    if (was) root.dataset.theme = was; else delete root.dataset.theme;
+    var r = btn.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty('--vt-x', x + 'px');
+    root.style.setProperty('--vt-y', y + 'px');
+    root.style.setProperty('--vt-r', Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px');
+    root.setAttribute('data-theme-vt', '');
+    /* Повторный щелчок обрывает прошлый круг: отметку снимает только последний. */
+    var run = ++themeRun;
+    var done = function () { if (run === themeRun) root.removeAttribute('data-theme-vt'); };
+    /* Тему спрашиваем заново: до снимка могли щёлкнуть ещё раз. */
+    document.startViewTransition(function () { var chosen = themeGet(); applyTheme(chosen); }).finished.then(done, done);
+  }
   /* Предпросмотр экрана входа показывает ту схему, которую выбрали в
      редакторе, а не тему администратора (v4.74). Раньше app.js во фрейме
      перекрашивал «светлый» предпросмотр в тёмный, пока редактор не подменит
@@ -67,7 +96,7 @@
     var current = themeGet();
     var next = current === 'auto' ? 'dark' : (current === 'dark' ? 'light' : 'auto');
     themeSet(next);
-    applyTheme(next);
+    revealTheme(next, t);
     paintThemeIcon(t, next);
   });
 

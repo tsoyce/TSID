@@ -126,6 +126,22 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 /* Во фрейме на странице портала View Transitions нет (v5.3.1, см. app.js):
    новое содержимое окна входа проявляется само. */
 .auth-card.is-swapped-in { animation: fade var(--dur-base) var(--ease-out); }
+/* Смена темы кругом от кнопки (v5.50): app.js ставит корню data-theme-vt и
+   центр с радиусом. Имена частей на это время сняты — иначе островок, док и
+   карточка входа меняли бы цвет отдельно от круга; плавные цвета выключены —
+   иначе внутри круга ещё полсекунды проступала бы прежняя тема. Щелчки
+   проходят сквозь снимок: передумать можно, не дожидаясь конца. */
+/* Запасной центр — правый верхний угол; настоящий ставит app.js. */
+:root { --vt-x: 100%; --vt-y: 0px; --vt-r: 150vmax; }
+:root[data-theme-vt] *, :root[data-theme-vt] *::before, :root[data-theme-vt] *::after { transition: none !important; }
+:root[data-theme-vt] * { view-transition-name: none !important; }
+:root[data-theme-vt]::view-transition { pointer-events: none; }
+:root[data-theme-vt]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+:root[data-theme-vt]::view-transition-new(root) { animation: theme-reveal 0.6s cubic-bezier(.16, 1, .3, 1); mix-blend-mode: normal; }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); }
+  to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); }
+}
 /* Просили меньше движения — значит меньше движения, а не «чуть-чуть». */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {

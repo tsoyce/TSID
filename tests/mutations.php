@@ -5137,6 +5137,35 @@ $mutations = [
         'to'    => '$_SESSION[\'return_to\'] = \'/profile/settings\';',
         'check' => 'tests/ui_fixes.php',
     ],
+    /* v5.50: смена темы кругом от кнопки. */
+    [
+        'why'   => 'смена темы во фрейме снова зовёт startViewTransition — окно входа падает',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "if (was === now || window.parent !== window || !document.startViewTransition",
+        'to'    => "if (was === now || !document.startViewTransition",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'тема снова меняется рывком',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "revealTheme(next, t);",
+        'to'    => "applyTheme(next);",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'быстрый повторный щелчок обрывает круг',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "if (run === themeRun) root.removeAttribute('data-theme-vt');",
+        'to'    => "root.removeAttribute('data-theme-vt');",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'островок и док меняют цвет отдельно от круга',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => ":root[data-theme-vt] * { view-transition-name: none !important; }",
+        'to'    => "",
+        'check' => 'tests/frame.php',
+    ],
     /* v5.49: вход окном у всех порталов. */
     [
         'why'   => 'новый портал снова заводится без окна входа',
