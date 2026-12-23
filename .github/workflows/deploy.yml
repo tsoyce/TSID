@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Выложить, даже если на сервере та же версия'
+        description: 'Выложить, даже если на сервере та же версия или новее'
         type: boolean
         default: false
 
@@ -117,6 +117,13 @@ jobs:
           was=$(printf '%s' "$out" | grep -oE "на сайте [0-9]+\.[0-9]+\.[0-9]+" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" || true)
           if [ -n "$was" ] && [ "$was" = "$VERSION" ] && [ -z "$FORCE" ]; then
             echo "::notice title=Уже выложено::На сервере уже $VERSION — выкладывать нечего"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+          # v5.51: CI двух слияний подряд кончается не по порядку. 5.51.0 уже стояла, когда
+          # дошёл прогон 5.50.0, и он откатил сайт назад. Старее — только вручную, с «force».
+          if [ -n "$was" ] && [ "$was" != "$VERSION" ] && [ -z "$FORCE" ] \
+             && [ "$(printf '%s\n%s\n' "$was" "$VERSION" | sort -V | tail -1)" = "$was" ]; then
+            echo "::notice title=На сервере новее::На сервере $was, а этот прогон — $VERSION; назад не откатываю"
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
 
