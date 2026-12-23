@@ -5,6 +5,15 @@
  *         data-client-id="cli_…" data-start-url="/auth/sso/start" defer></script>
  * <button data-sso-login>Войти через SSO</button>
  *
+ * Вход с любой страницы (v5.49) — без правки кнопок. Портал один раз пишет на
+ * <script>, какие ссылки ведут ко входу:
+ *   data-links="/login /register"        — путь ссылки этого же сайта;
+ *   data-links="/index.php?r=login"      — путь и параметр в адресе.
+ * Щелчок по любой такой ссылке открывает вход, человек возвращается на
+ * страницу, где был. Ссылки, появившиеся позже (Livewire, SPA, подгрузка), —
+ * тоже. Без скрипта ссылка остаётся ссылкой. Из своего кода —
+ * window.ssoLogin('/login?back=/cart').
+ *
  * Клик → fetch(start-url) на СВОЙ бэкенд → тот отвечает {"authorize_url": "…"}
  * (state/nonce/verifier остаются в серверной сессии портала и в JS не утекают).
  *
@@ -20,8 +29,9 @@
  *     ним затемняется карточкой «Окно входа открыто»: окно легко потерять за
  *     основным;
  *   • «всей страницей» — обычный переход на SSO и обратно;
- *   • «как решил портал» (или SSO недоступен) — как было до v4.72: окно на
- *     компьютере, страница на телефоне.
+ *   • «как решил портал» (или SSO недоступен) — как портал написал в
+ *     data-display="popup|window|page" (v5.49); не написал — как было до
+ *     v4.72: окно на компьютере, страница на телефоне.
  * На телефоне — всегда страница.
  *
  * Для окна на странице порталу с CSP нужен frame-src <адрес SSO>.
@@ -29,7 +39,9 @@
  * data-overlay="off" — отдельное окно без затемнения страницы.
  *
  * Кнопка внутри формы — на старт входа уходят поля этой формы (например,
- * CSRF-токен портала), строкой application/x-www-form-urlencoded.
+ * CSRF-токен портала), строкой application/x-www-form-urlencoded. Туда же —
+ * параметры ссылки, по которой щёлкнули, и back — страница, где человек был
+ * (v5.49); то, что портал назвал сам, скрипт не перебивает.
  */
 (function () {
   'use strict';
@@ -39,6 +51,9 @@
   var reloadOn = (script && script.dataset.done) || 'reload';
   var clientId = (script && script.dataset.clientId) || '';
   var overlayOn = !(script && script.dataset.overlay === 'off');
+  var wanted = (script && script.dataset.display) || '';
+  if (['popup', 'window', 'page'].indexOf(wanted) === -1) wanted = '';
+  var links = ((script && script.dataset.links) || '').split(/\s+/).filter(Boolean);
   var issuer = '';
   try { issuer = new URL(script.src).origin; } catch (e) { /* без адреса — без настроек */ }
 
@@ -47,6 +62,14 @@
      здесь, и окно открывается без лишней паузы. Минуту держится в
      sessionStorage — переход по страницам портала не спрашивает заново. */
   var ui = { display: null, texts: null, accent: null };
+  /* Один запрос на страницу, сколько бы раз ни спросили; ждём его не дольше
+     полутора секунд — молчащий SSO не должен держать кнопку «Войти». */
+  var uiReady = null;
+  function ready() {
+    if (!uiReady) uiReady = Promise.race([loadUi(), new Promise(function (ok) { setTimeout(ok, 1500); })]);
+    return uiReady;
+  }
+  function display() { return ui.display || wanted; }
   function loadUi() {
     if (!issuer || !clientId || !window.fetch) return Promise.resolve();
     var key = 'sso-ui:' + clientId;
@@ -151,6 +174,7 @@
     if (!modal) return;
     clearTimeout(modal.slow);
     document.removeEventListener('keydown', modal.esc);
+    if (modal.wrap.close) modal.wrap.close(); /* фокус возвращается на «Войти» */
     if (modal.wrap.parentNode) modal.wrap.parentNode.removeChild(modal.wrap);
     document.documentElement.style.overflow = modal.overflow;
     modal.btn.disabled = false;
@@ -174,6 +198,15 @@
     closeModal();
     location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + 'idp_hint=' + hint;
   }
+  /* Уже вошёл в SSO (v5.49): фрейм на чужом сайте этого входа не видит — его
+     cookie отдельная, — а вся вкладка видит. Там человек войдёт без пароля. */
+  function toTab() {
+    if (!modal) return;
+    var url = modal.url;
+    closeModal();
+    /* display=page: SSO отличает уход из окна от портала, где окна нет вовсе. */
+    location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + 'display=page';
+  }
   function openModal(url, btn) {
     closeModal();
     var t = ui.texts || {};
@@ -184,7 +217,12 @@
        вкладке входа прыгало вверх-вниз на сотни пикселей — высота у вкладок
        разная (замер в Chrome: вход 830, регистрация 400, «Не помню» 360). */
     var top = Math.max(16, Math.round(innerHeight * 0.08));
-    var wrap = set(document.createElement('div'), {
+    /* <dialog> (v5.49) — в верхнем слое браузера: на портале, где уже открыт
+       свой <dialog>, окно входа оказывалось под ним при любом z-index. Заодно
+       фокус не уходит на страницу под окном. */
+    var native = typeof HTMLDialogElement === 'function' && !!HTMLDialogElement.prototype.showModal;
+    var wrap = set(document.createElement(native ? 'dialog' : 'div'), {
+      boxSizing: 'border-box', width: '100%', height: '100%', maxWidth: 'none', maxHeight: 'none', margin: '0', border: '0',
       position: 'fixed', inset: '0', zIndex: '2147483646', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'flex-start', gap: '12px', padding: top + 'px 16px 16px',
       background: 'rgba(10,12,16,.55)', backdropFilter: 'blur(8px)', webkitBackdropFilter: 'blur(8px)'
@@ -230,6 +268,7 @@
     wrap.appendChild(slowBox);
     var esc = function (ev) { if (ev.key === 'Escape') closeModal(); };
     document.addEventListener('keydown', esc);
+    wrap.addEventListener('cancel', function (ev) { ev.preventDefault(); closeModal(); });
     /* Щелчок мимо окна закрывает его (v4.77) — как на mangalib: раньше окно
        закрывали только крестик и Esc. Только если и нажатие, и отпускание
        пришлись на затемнение: выделение в поле, отпущенное за краем
@@ -248,7 +287,15 @@
     };
     document.documentElement.style.overflow = 'hidden';
     document.body.appendChild(wrap);
+    if (native) wrap.showModal();
     close.focus();
+    /* Появление (v5.49): сайт гаснет, карточка приподнимается. Через
+       animate(), а не CSS: таблицу стилей на чужой сайт скрипт не вставляет. */
+    if (wrap.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      card.animate([{ transform: 'translateY(12px) scale(.98)' }, { transform: 'none' }],
+        { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
   }
 
   /* Фрейм говорит с нами только с адреса SSO и только из нашего фрейма. */
@@ -266,12 +313,18 @@
     if (d.state === 'ready') {
       modal.ready = true;
       modal.slowBox.style.display = 'none';
+      /* Курсор — сразу в поле логина (v5.49): autofocus во фрейме с чужого
+         сайта браузер не исполняет, пока фокус не отдаст страница. */
+      if (modal.wrap.contains(document.activeElement)) modal.frame.focus();
+    } else if (d.state === 'close') {
+      closeModal();
     } else if (d.state === 'size' && d.h > 0) {
       /* Окно — по содержимому, от 360px (v4.87; было от 480 и только росло). */
       modal.card.style.height = Math.min(Math.max(d.h, 360), innerHeight - modal.top - 16) + 'px';
     } else if (d.state === 'window') {
       /* В адрес — только имя сервиса из латинских букв. */
-      if (typeof d.social === 'string' && /^[a-z]{2,20}$/.test(d.social)) toService(d.social);
+      if (d.tab === true) toTab();
+      else if (typeof d.social === 'string' && /^[a-z]{2,20}$/.test(d.social)) toService(d.social);
       else toWindow();
     }
   });
@@ -280,22 +333,66 @@
     if (modal && !modal.ready && issuer && String(e.blockedURI || '').indexOf(issuer) === 0) toWindow();
   });
 
+  /* Ведёт ли этот адрес ко входу — по списку data-links. Путь — точно,
+     параметры из списка — должны быть в адресе, лишние не мешают. */
+  function isDoor(url) {
+    return url.origin === location.origin && links.some(function (l) {
+      var want;
+      try { want = new URL(l, location.origin); } catch (err) { return false; }
+      if (want.pathname.replace(/\/$/, '') !== url.pathname.replace(/\/$/, '')) return false;
+      var ok = true;
+      want.searchParams.forEach(function (v, k) { if (url.searchParams.get(k) !== v) ok = false; });
+      return ok;
+    });
+  }
+  function doorOf(target) {
+    if (!target || !target.closest) return null;
+    var btn = target.closest('[data-sso-login]');
+    if (btn) return btn;
+    var a = links.length ? target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return null;
+    try { return isDoor(new URL(a.href, location.href)) ? a : null; } catch (err) { return null; }
+  }
+
+  var last = null;
+  /* e.currentTarget — кнопка или ссылка, e.href — адрес из ssoLogin(). */
   function start(e) {
     e.preventDefault();
-    var btn = e.currentTarget;
+    var btn = e.currentTarget || {};
+    /* У ссылки disabled ничего не выключает сам — второй щелчок гасим здесь. */
+    if (btn.disabled) return;
     btn.disabled = true;
+    last = btn;
     /* Кнопка внутри формы — её поля уходят со стартом входа (v4.72.2). У портала
        POST бывает под CSRF-защитой, токен лежит в скрытом поле формы, а пустой
        POST получал отказ: Архив упёрся в это первым. Только строки — файл
        из случайно попавшего поля на старт входа отправлять незачем. */
     var body = new URLSearchParams();
-    var form = btn.form || btn.closest('form');
+    var form = btn.hasAttribute && btn.hasAttribute('data-sso-login') ? btn.form || btn.closest('form') : null;
     if (form) {
       new FormData(form).forEach(function (v, k) { if (typeof v === 'string') body.append(k, v); });
     }
-    fetch(startUrl, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'sso.js' }, body: form ? body : undefined })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
+    /* Параметры ссылки (v5.49): «/login?to=/banks/x» знает, куда вернуть, лучше нас. */
+    var link = e.href || (btn.tagName === 'A' && btn.getAttribute('href')) || '';
+    try {
+      var url = new URL(link, location.href);
+      if (link && url.origin === location.origin) {
+        url.searchParams.forEach(function (v, k) { if (!body.has(k)) body.append(k, v); });
+      }
+    } catch (err) { link = ''; }
+    /* Вернуть туда, где человек был. Со страницы входа — нет: вошедшему там делать нечего. */
+    if (!body.has('back') && !isDoor(location)) {
+      body.append('back', location.pathname + location.search + location.hash);
+    }
+    /* Настройка и старт — разом: щелчок раньше ответа /portal/ui открывал бы
+       не то окно, что выбрал владелец (v5.49). */
+    Promise.all([
+      fetch(startUrl, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'sso.js' }, body: body })
+        .then(function (r) { return r.json(); }),
+      ready()
+    ])
+      .then(function (res) {
+        var j = res[0], how = display();
         if (!j.authorize_url) throw new Error('no authorize_url');
         /* Алиас (v4.97): сайт открыт по другому адресу, а портал возвращает
            на основной. Здесь вход не завершится: окно SSO на этой странице
@@ -311,12 +408,20 @@
         }
         /* Вход, начатый сам после перехода, — без щелчка: отдельное окно
            браузер не откроет, поэтому вместо него страница. */
-        if (ui.display === 'page' || isMobile() || (e.auto && ui.display !== 'popup')) { location.href = j.authorize_url; return; }
-        if (ui.display === 'popup' && issuer) { openModal(j.authorize_url, btn); return; }
-        openWindow(j.authorize_url, btn, ui.display === 'window' && overlayOn);
+        if (how === 'page' || isMobile() || (e.auto && how !== 'popup')) { location.href = j.authorize_url; return; }
+        if (how === 'popup' && issuer) { openModal(j.authorize_url, btn); return; }
+        openWindow(j.authorize_url, btn, how === 'window' && overlayOn);
       })
-      .catch(function () { btn.disabled = false; location.href = startUrl; });
+      .catch(function () {
+        btn.disabled = false;
+        location.href = link && link.charAt(0) !== '#' ? link : startUrl;
+      });
   }
+  /* Для своего кода портала: ssoLogin() или ssoLogin('/login?back=/cart') —
+     адрес берётся как у ссылки: его параметры и запасной путь. */
+  window.ssoLogin = function (href) {
+    start({ preventDefault: function () {}, currentTarget: null, href: href || '' });
+  };
 
   window.addEventListener('message', function (e) {
     /* Источник проверяем первым. Сообщение приходит со страницы-заглушки
@@ -332,22 +437,34 @@
     else location.href = reloadOn;
   });
 
+  /* Один слушатель на документ (v5.49), а не по одному на кнопку: ловит и то,
+     что появилось после загрузки. На погружении — раньше скриптов сайта,
+     которые увели бы ссылку своим переходом. Ctrl, средняя кнопка — «открыть
+     в новой вкладке»: ссылку не трогаем. */
+  document.addEventListener('click', function (e) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var btn = doorOf(e.target);
+    if (btn) start({ preventDefault: function () { e.preventDefault(); }, currentTarget: btn });
+  }, true);
+
+  /* «Назад» со страницы входа отдаёт эту страницу из памяти, какой она была, —
+     с выключенной кнопкой «Войти» (v5.49). */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && last) last.disabled = false;
+  });
+
   function bind() {
-    var found = false;
-    document.querySelectorAll('[data-sso-login]').forEach(function (btn) {
-      found = true;
-      if (btn.dataset.ssoBound) return;
-      btn.dataset.ssoBound = '1';
-      btn.addEventListener('click', start);
-    });
+    var buttons = document.querySelectorAll('[data-sso-login]');
+    /* Метка «кнопка живая»: по ней порталы узнают, что скрипт загрузился. */
+    buttons.forEach(function (btn) { btn.dataset.ssoBound = '1'; });
+    var first = buttons[0] || Array.prototype.filter.call(links.length ? document.links : [], doorOf)[0];
     /* Настройку спрашиваем, только если есть чем входить: вошедшему она не нужна. */
-    if (!found) return;
-    var ready = loadUi();
+    if (!first) return;
     /* Пришли с алиаса за входом (#sso-login) — продолжаем, когда настройка здесь. */
+    var asked = ready();
     if (location.hash === '#sso-login') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* останется в адресе */ }
-      var first = document.querySelector('[data-sso-login]');
-      ready.then(function () { start({ preventDefault: function () {}, currentTarget: first, auto: true }); });
+      asked.then(function () { start({ preventDefault: function () {}, currentTarget: first, auto: true }); });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

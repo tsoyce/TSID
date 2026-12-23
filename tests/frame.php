@@ -21,6 +21,7 @@ require __DIR__ . '/lib.php';
 use App\Core\Bridge;
 use App\Core\DB;
 use App\Core\Setting;
+use App\Core\View;
 use App\Models\Client;
 use App\Models\User;
 
@@ -90,6 +91,7 @@ $loginUrl = str_starts_with($loc, 'http') ? $loc : SSO . $loc;
 ok($st === 200 && str_contains($page, 'name="password"'), 'во фрейме — экран входа', "status=$st");
 ok($ancestors($h) === PORTAL, 'встраивать может только этот портал', $ancestors($h));
 ok(!preg_match('~^X-Frame-Options~mi', $h), 'X-Frame-Options не запрещает то, что разрешил CSP');
+ok(str_contains($page, 'data-frame-tab'), 'уже вошедшему в SSO — «Продолжить без пароля» всей вкладкой (v5.49)');
 ok(str_contains($page, 'data-frame-origin="' . PORTAL . '"') && str_contains($page, 'class="popup"'),
     'компактная раскладка, сообщения — только на адрес портала');
 
@@ -237,13 +239,44 @@ $pkJs = (string)file_get_contents(SSO_ROOT . '/public/assets/js/passkey.js');
 ok(str_contains($pkJs, '(window.ssoGo || function (u) { location.href = u; })(j.redirect)'),
     'passkey.js: после входа во фрейме — подмена, а не новый документ');
 
+ok(str_contains($appJs, "tab: out.hasAttribute('data-frame-tab')")
+    && str_contains((string)file_get_contents(SSO_ROOT . '/public/assets/js/sso.js'), 'if (d.tab === true) toTab();'),
+    'app.js просит, sso.js уводит всю вкладку');
+
+ok(str_contains($appJs, "if (e.key === 'Escape' && !e.defaultPrevented) toPortal({ state: 'close' });")
+    && str_contains((string)file_get_contents(SSO_ROOT . '/public/assets/js/sso.js'), 'if (modal.wrap.contains(document.activeElement)) modal.frame.focus();'),
+    'курсор сразу в поле логина, Esc из поля закрывает окно');
+
+echo "\n── Выбрано окно, а портал входит страницей (v5.49) ──\n";
+/* Только что входили и окном, и страницей (display=page — так уходит само окно). */
+$entry = 'portal.entry.' . $cid;
+Setting::flush();
+$seen = Setting::getJson($entry);
+ok(!empty($seen['window']) && empty($seen['page']), 'вход окном записан, уход из окна на вкладку — не «страница»', json_encode($seen));
+ok(!App\Core\EntryMode::ignored(Client::find($cid)), 'окном входили — предупреждать не о чем');
+Setting::delete($entry);
+$desk = ['User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/153.0'];
+http('GET', str_replace('&display=frame', '', $authUrl()), [], ['User-Agent: Mozilla/5.0 (iPhone) Mobile'], $njar);
+Setting::flush();
+ok(Setting::getJson($entry) === [], 'вход страницей с телефона — не признак: там так и задумано');
+http('GET', str_replace('&display=frame', '', $authUrl()), [], $desk, $njar);
+Setting::flush();
+ok(!empty(Setting::getJson($entry)['page']) && App\Core\EntryMode::ignored(Client::find($cid)),
+    'входят простой ссылкой — карточка знает, что выбор не действует', json_encode(Setting::getJson($entry)));
+$look = static fn(): string => View::fetch('admin/client/look', ['c' => Client::find($cid), 'mode' => 'off', 'portalTheme' => [],
+    'customTheme' => [], 'siteTheme' => [], 'methods' => null, 'canWrite' => true]);
+ok(str_contains($look(), 'data-entry-ignored') && str_contains($look(), $clientId), '«Экран входа» говорит об этом и даёт готовый скрипт');
+Client::update($cid, ['login_display' => 'page']);
+ok(!str_contains($look(), 'data-entry-ignored'), 'выбрана страница — предупреждения нет');
+Setting::delete($entry);
+
 echo "\n── Настройка портала ──\n";
 Client::update($cid, ['login_display' => 'window']);
 $ui = json_decode(http('GET', SSO . '/portal/ui?client_id=' . $clientId)[1], true) ?: [];
 ok(($ui['display'] ?? null) === 'window' && !empty($ui['texts']['close']) && !empty($ui['texts']['window']),
     'отдельное окно — свой режим, подписи для окна на странице есть');
 $js = (string)file_get_contents(SSO_ROOT . '/public/assets/js/sso.js');
-ok(str_contains($js, "'display=frame'") && str_contains($js, "if (ui.display === 'popup' && issuer) { openModal(j.authorize_url, btn); return; }"),
+ok(str_contains($js, "'display=frame'") && str_contains($js, "if (how === 'popup' && issuer) { openModal(j.authorize_url, btn); return; }"),
     'sso.js: «окном поверх сайта» — окно на странице с фреймом');
 ok(str_contains($js, "'height .2s ease'"), 'sso.js: окно меняет высоту плавно');
 ok(str_contains($js, "justifyContent: 'flex-start', gap: '12px', padding: top + 'px 16px 16px',"),

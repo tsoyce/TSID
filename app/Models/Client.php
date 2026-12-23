@@ -184,6 +184,14 @@ final class Client
         if (!empty($data['org_id']) && DB::columnExists('clients', 'org_id')) {
             $row['org_id'] = (int)$data['org_id'];
         }
+        /* Новый портал сразу открывает вход окном поверх своей страницы (v5.49):
+           владелец увидел это на одном портале и попросил так на всех новых.
+           Уже заведённые не трогаем — у них остаётся, как было. Портал без
+           sso.js или с CSP без frame-src входит по-прежнему, страницей или
+           отдельным окном. */
+        if (DB::columnExists('clients', 'login_display')) {
+            $row['login_display'] = array_key_exists('login_display', $data) ? $data['login_display'] : 'popup';
+        }
         $id = DB::insert('clients', $row);
         return [$id, $clientId, $secret];
     }

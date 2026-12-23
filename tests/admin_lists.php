@@ -58,12 +58,12 @@ echo "\n── Плитка портала ──\n";
 $base = ['id' => 1, 'slug' => 'p', 'icon_path' => null, 'is_active' => 1, 'is_trusted' => 1, 'access_policy' => 'open',
     'require_2fa' => 0, 'same_site_family' => 0, 'login_display' => null, 'last_activity' => null, 'events_stuck' => 0, 'org_name' => null];
 $list = View::fetch('admin/clients', ['canCreate' => false, 'wizardOrgId' => null, 'clients' => [
-    ['name' => 'Портфолио', 'base_url' => 'https://portfolio.example/', 'login_display' => 'popup', 'users_count' => 4,
+    ['name' => 'Портфолио', 'base_url' => 'https://portfolio.example/', 'login_display' => 'window', 'users_count' => 4,
         'last_activity' => $ago(3 * 86400), 'events_stuck' => 2, 'org_name' => 'Комбинат Заря', 'is_trusted' => 0] + $base,
     ['name' => 'Пустой', 'base_url' => 'https://empty.example', 'users_count' => 0] + $base,
 ]]);
 ok(str_contains($list, '<div class="hint list-card-sub">portfolio.example · Комбинат Заря</div>'), 'под именем — адрес без протокола и владелец');
-ok(str_contains($list, 'вход окном поверх сайта') && str_contains($list, 'сторонний'), 'метки — как входят и чем отличается');
+ok(str_contains($list, 'вход отдельным окном') && str_contains($list, 'сторонний'), 'метки — как входят и чем отличается');
 ok(str_contains($list, '4 человека') && str_contains($list, 'вход 3 дня назад') && str_contains($list, '2 события не доставлены'),
     'внизу — люди, последний вход и застрявшие события');
 ok(str_contains($list, 'пока никого') && !str_contains($list, '0 пользователей'), 'пустой портал — «пока никого»');
