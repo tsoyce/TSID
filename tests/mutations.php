@@ -2624,8 +2624,8 @@ $mutations = [
     [
         'why'   => 'фрейм снова не говорит, какой сервис выбран, — в окне выбирать заново',
         'file'  => 'public/assets/js/app.js',
-        'from'  => "toPortal({ state: 'window', social: out.getAttribute('data-social') || '' });",
-        'to'    => "toPortal({ state: 'window' });",
+        'from'  => "toPortal({ state: 'window', social: out.getAttribute('data-social') || '',",
+        'to'    => "toPortal({ state: 'window',",
         'check' => 'tests/social_buttons.php',
     ],
     [
