@@ -5251,6 +5251,13 @@ $mutations = [
         'to'    => 'if (false):',
         'check' => 'tests/frame.php',
     ],
+    [
+        'why'   => 'в окне входа под формой снова размытый прямоугольник с жёсткими краями',
+        'file'  => 'app/Core/Bridge.php',
+        'from'  => 'body.popup.has-backdrop .auth-wrap::before{',
+        'to'    => '.nowhere::before{',
+        'check' => 'tests/look_builder.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

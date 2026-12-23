@@ -136,6 +136,9 @@ ok(str_contains($css, '--pattern:repeating-linear-gradient(-45deg,var(--pat)') &
 ok(str_contains($css, '.bento-card,.auth-card,.pass-trigger{background-color:')
     && str_contains($css, 'border-top-color:color-mix(in srgb,var(--line) 40%,rgba(255,255,255,.35))'),
     'стекло — и у плитки «кто вы» в кабинете, цветом, а не сокращённым свойством; блик кромки сверху (v5.29)');
+ok(str_contains($css, '.auth-shell.is-popup>.auth-card{-webkit-backdrop-filter:none;backdrop-filter:none}')
+    && str_contains($css, 'body.popup.has-backdrop .auth-wrap::before{content:"";position:fixed;inset:0;'),
+    'v5.51.1: в окне входа стекло — во всё окно, а не прямоугольником под формой');
 Setting::set('look.theme', (string)json_encode(['accent' => '#A53718']));
 Setting::flush();
 $css = Bridge::themeStyle(null);
