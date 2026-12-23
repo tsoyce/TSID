@@ -793,7 +793,15 @@ final class Bridge
                как вырез, а не как пластина. */
             'glass' => '.bento-card,.auth-card,.pass-trigger{background-color:color-mix(in srgb,var(--surface) 72%,transparent);'
                 . '-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);'
-                . 'border-top-color:color-mix(in srgb,var(--line) 40%,rgba(255,255,255,.35))}',
+                . 'border-top-color:color-mix(in srgb,var(--line) 40%,rgba(255,255,255,.35))}'
+                /* v5.51.1: в окне входа карточка — само окно, а форма стоит с
+                   отступом от его краёв. Размытие под формой ложилось там
+                   прямоугольником с жёсткими краями, вокруг торчала чёткая
+                   картинка. Поэтому в окне стекло — слой во весь его размер,
+                   и только при картинке: без неё размывать нечего. */
+                . '.auth-shell.is-popup>.auth-card{-webkit-backdrop-filter:none;backdrop-filter:none}'
+                . 'body.popup.has-backdrop .auth-wrap::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;'
+                . '-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}',
             default => '',
         };
         return [$light, $dark, $rules];
