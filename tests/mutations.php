@@ -35,6 +35,20 @@ $php = PHP_BINARY . ' -d extension=pdo_sqlite';
  */
 $mutations = [
     [
+        'why'   => 'выкладка удаляет новейшие копии вместо старых',
+        'file'  => '.github/deploy/sso-deploy.sh',
+        'from'  => '"${files[@]:0:$extra}"',
+        'to'    => '"${files[@]:$keep}"',
+        'check' => 'tests/deploy_backups.php',
+    ],
+    [
+        'why'   => 'выкладка удаляет чужие файлы из каталога копий',
+        'file'  => '.github/deploy/sso-deploy.sh',
+        'from'  => 'files=("$dir/$name"-$d$d$d$d-$d$d$d.tar.gz)',
+        'to'    => 'files=("$dir/$name"-*)',
+        'check' => 'tests/deploy_backups.php',
+    ],
+    [
         'why'   => 'знак в цвет акцента снова сливается с плашкой значка (v5.51)',
         'file'  => 'app/Core/AppIcon.php',
         'from'  => '\'recolor\' => $hidden / $solid > 0.2,',

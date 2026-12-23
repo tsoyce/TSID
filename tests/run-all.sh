@@ -62,6 +62,7 @@ step "Инсталлятор (e2e)" bash tests/install_e2e.sh > tests/tmp/instal
 tail -1 tests/tmp/install.log
 
 step "Целостность шаблонов и статики" php tests/templates_test.php
+step "Старые копии при выкладке" php tests/deploy_backups.php
 step "Покрытие английского словаря" php tools/i18n_coverage.php
 # Проводка: каталог обещает переключатель — код обязан его слушать. Дефект
 # этого жанра прожил в проекте два года: тумблер включался и не делал ничего.
