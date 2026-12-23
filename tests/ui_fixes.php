@@ -490,5 +490,39 @@ ok(str_contains($lm, '<table class="table table-cards table-log">') && str_conta
 ok(str_contains($app, '.code-block.code-scroll { white-space: pre-wrap; overflow-wrap: anywhere; }'),
     'текст письма в журнале переносится, а не уезжает за край');
 
+echo "\n── v5.48: опасная зона ──\n";
+$authR = new ReflectionClass(App\Core\Auth::class);
+$setUser = static function (?array $u) use ($authR): void {
+    $authR->setStaticPropertyValue('resolved', true);
+    $authR->setStaticPropertyValue('user', $u);
+};
+$_SESSION = $_SESSION ?? [];
+$setUser(['id' => 7, 'password_hash' => 'x']);
+$_SESSION['danger_zone']['client:1'] = ['uid' => 7, 'until' => time() + 60];
+ok(App\Core\DangerZone::unlocked('client:1'), 'открытая зона открыта тому, кто её открыл');
+$setUser(['id' => 8, 'password_hash' => 'x']);
+ok(!App\Core\DangerZone::unlocked('client:1'), 'вошедший следом в том же браузере не получает чужую открытую зону');
+$_SESSION['danger_zone']['client:1'] = time() + 60;
+ok(!App\Core\DangerZone::unlocked('client:1'), 'зона старого вида (без хозяина) считается закрытой');
+$setUser(['id' => 9, 'password_hash' => null]);
+$authR->setStaticPropertyValue('session', ['id' => 1, 'created_at' => gmdate('Y-m-d H:i:s')]);
+$g = danger_gate('/admin/clients/1/danger');
+ok(str_contains($g, 'data-danger-fresh') && !str_contains($g, 'type="password"'), 'без пароля и сразу после входа — одна кнопка, без поля пароля', $g);
+$authR->setStaticPropertyValue('session', ['id' => 1, 'created_at' => gmdate('Y-m-d H:i:s', time() - 7200)]);
+$g = danger_gate('/admin/clients/1/danger');
+ok(str_contains($g, 'data-danger-relogin') && str_contains($g, 'action="/profile/settings/relogin"'), 'без пароля и давно вошёл — «Войти заново»', $g);
+$authR->setStaticPropertyValue('session', null);
+$setUser(null);
+unset($_SESSION['danger_zone']);
+$authSrc = $src('app/Core/Auth.php');
+ok(str_contains($authSrc, "unset(\$_SESSION['impersonate_user_id'], \$_SESSION['danger_zone']);"), 'выход закрывает открытые опасные зоны');
+$dz = $src('app/Core/DangerZone.php');
+ok(str_contains($dz, "if (!Auth::confirmed(\$me, \$password)) {") && !str_contains($dz, 'задайте его в профиле'),
+    'опасную зону без пароля открывает недавний вход, как удаление аккаунта');
+$hl = $src('app/helpers.php');
+ok(str_contains($hl, "' data-danger-relogin>'") && str_contains($hl, "' data-danger-fresh>'")
+    && str_contains($src('app/Controllers/ProfileSettingsController.php'), "\$_SESSION['return_to'] = back_to('/profile/settings');"),
+    'без пароля: «Войти заново» с возвратом в зону или одна кнопка сразу после входа');
+
 echo "\n" . ($failed === 0 ? "✓ все $passed проверок" : "✗ провалов: $failed из " . ($passed + $failed)) . "\n";
 exit($failed === 0 ? 0 : 1);

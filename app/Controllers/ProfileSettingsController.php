@@ -257,7 +257,9 @@ final class ProfileSettingsController
         $this->denyOnImpersonation('/profile/settings');
         Auth::logout();
         Audit::log('logout', []);
-        $_SESSION['return_to'] = '/profile/settings';
+        /* v5.48: возврат туда, откуда нажали, — так «Войти заново» служит и
+           опасной зоне админки, а не только настройкам аккаунта. */
+        $_SESSION['return_to'] = back_to('/profile/settings');
         redirect('/login');
     }
 

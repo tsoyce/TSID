@@ -5102,6 +5102,41 @@ $mutations = [
         'to'    => '',
         'check' => 'tests/ui_fixes.php',
     ],
+    [
+        'why'   => 'открытая опасная зона снова за браузером, а не за человеком (v5.48)',
+        'file'  => 'app/Core/DangerZone.php',
+        'from'  => 'is_array($z) && (int)($z[\'uid\'] ?? 0) === (int)(Auth::realUser()[\'id\'] ?? -1)',
+        'to'    => 'is_array($z)',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'выход снова оставляет опасные зоны открытыми (v5.48)',
+        'file'  => 'app/Core/Auth.php',
+        'from'  => 'unset($_SESSION[\'impersonate_user_id\'], $_SESSION[\'danger_zone\']);',
+        'to'    => 'unset($_SESSION[\'impersonate_user_id\']);',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'опасная зона снова требует пароль у того, у кого его нет (v5.48)',
+        'file'  => 'app/Core/DangerZone.php',
+        'from'  => 'if (!Auth::confirmed($me, $password)) {',
+        'to'    => 'if (!password_verify($password, (string)$me[\'password_hash\'])) {',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'без пароля снова поле пароля вместо «Войти заново» (v5.48)',
+        'file'  => 'app/helpers.php',
+        'from'  => '    if ($me !== null && empty($me[\'password_hash\'])) {',
+        'to'    => '    if (false) {',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => '«Войти заново» снова всегда в настройки аккаунта (v5.48)',
+        'file'  => 'app/Controllers/ProfileSettingsController.php',
+        'from'  => '$_SESSION[\'return_to\'] = back_to(\'/profile/settings\');',
+        'to'    => '$_SESSION[\'return_to\'] = \'/profile/settings\';',
+        'check' => 'tests/ui_fixes.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
