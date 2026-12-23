@@ -33,6 +33,35 @@
       delete document.documentElement.dataset.theme;
     }
   }
+  /* Смена темы щелчком раскрывается кругом от кнопки (v5.50): новая тема
+     накрывает прежнюю, а не подменяет её рывком. Без круга — сразу — там, где:
+       · вид не меняется («авто» и «тёмная» при тёмной системе): круг по
+         неизменной странице выглядел бы сбоем;
+       · просили меньше движения или браузер не умеет View Transitions;
+       · страница во фрейме: там startViewTransition роняет Chrome (v5.3.1). */
+  var themeRun = 0;
+  function revealTheme(theme, btn) {
+    var root = document.documentElement;
+    var was = root.dataset.theme;
+    applyTheme(theme);
+    var now = root.dataset.theme;
+    if (was === now || window.parent !== window || !document.startViewTransition
+      || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* Снимок «до» браузер делает уже после этого обработчика — возвращаем
+       прежнюю тему, новую ставит сам переход. */
+    if (was) root.dataset.theme = was; else delete root.dataset.theme;
+    var r = btn.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty('--vt-x', x + 'px');
+    root.style.setProperty('--vt-y', y + 'px');
+    root.style.setProperty('--vt-r', Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px');
+    root.setAttribute('data-theme-vt', '');
+    /* Повторный щелчок обрывает прошлый круг: отметку снимает только последний. */
+    var run = ++themeRun;
+    var done = function () { if (run === themeRun) root.removeAttribute('data-theme-vt'); };
+    /* Тему спрашиваем заново: до снимка могли щёлкнуть ещё раз. */
+    document.startViewTransition(function () { var chosen = themeGet(); applyTheme(chosen); }).finished.then(done, done);
+  }
   /* Предпросмотр экрана входа показывает ту схему, которую выбрали в
      редакторе, а не тему администратора (v4.74). Раньше app.js во фрейме
      перекрашивал «светлый» предпросмотр в тёмный, пока редактор не подменит
@@ -67,7 +96,7 @@
     var current = themeGet();
     var next = current === 'auto' ? 'dark' : (current === 'dark' ? 'light' : 'auto');
     themeSet(next);
-    applyTheme(next);
+    revealTheme(next, t);
     paintThemeIcon(t, next);
   });
 
@@ -1464,6 +1493,15 @@
      запрещают) и ссылка из письма (откроется в новой вкладке, а не здесь).
      Щелчок во фрейме даёт право открыть окно и странице портала. */
   if (framed) {
+    /* Страница портала отдала фокус (v5.49) — ставим его в поле, если человек
+       ещё ничего не выбрал. Esc из поля закрывает окно, как и снаружи. */
+    window.addEventListener('focus', function () {
+      var field = document.querySelector('[autofocus]');
+      if (field && document.activeElement === document.body) field.focus();
+    }, { once: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !e.defaultPrevented) toPortal({ state: 'close' });
+    });
     toPortal({ state: 'ready' });
     reportSize();
     if (window.ResizeObserver) {
@@ -1473,12 +1511,14 @@
       document.addEventListener('sso:page', watchSize);
     }
     document.addEventListener('click', function (e) {
-      var out = e.target.closest('a[href^="/social/"], [data-frame-window]');
+      var out = e.target.closest('a[href^="/social/"], [data-frame-window], [data-frame-tab]');
       if (!out) return;
       e.preventDefault();
       /* Какой сервис выбран (v4.86) — окно откроется сразу на нём, без
          второго выбора там. */
-      toPortal({ state: 'window', social: out.getAttribute('data-social') || '' });
+      toPortal({ state: 'window', social: out.getAttribute('data-social') || '',
+        /* Уже вошёл в SSO (v5.49) — вся вкладка; прежний sso.js откроет окно. */
+        tab: out.hasAttribute('data-frame-tab') });
     }, true);
     document.addEventListener('submit', function (e) {
       if (!e.target.matches('form[action="/login/link"]')) return;

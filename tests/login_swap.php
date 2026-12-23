@@ -64,8 +64,23 @@ ok(str_contains($sso, "if (back && back !== 'null' && back !== location.origin &
 ok(str_contains($sso, "if (location.hash === '#sso-login') {")
     && str_contains($sso, "start({ preventDefault: function () {}, currentTarget: first, auto: true });"),
     'sso.js: там вход начинается сам, без второго щелчка');
-ok(str_contains($sso, "(e.auto && ui.display !== 'popup')"),
+ok(str_contains($sso, "(e.auto && how !== 'popup')"),
     'sso.js: начатый без щелчка — страницей, а не окном, которое браузер не откроет');
+
+echo "\n── Вход с любой страницы портала (v5.49) ──\n";
+ok(str_contains($sso, "if (want.pathname.replace(/\\/$/, '') !== url.pathname.replace(/\\/$/, '')) return false;")
+    && str_contains($sso, "return url.origin === location.origin && links.some(function (l) {"),
+    'data-links: ссылка узнаётся по пути и только своего сайта');
+ok(str_contains($sso, "    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;\n    var btn = doorOf(e.target);"),
+    'один слушатель на документ: ловит и поздние ссылки, а Ctrl и среднюю кнопку не трогает');
+ok(str_contains($sso, "function display() { return ui.display || wanted; }"),
+    'data-display — только пока владелец SSO не выбрал сам');
+ok(str_contains($sso, "if (!body.has('back') && !isDoor(location)) {"),
+    'на старт входа уходит страница, где человек был; со страницы входа — нет');
+ok(str_contains($sso, "if (e.persisted && last) last.disabled = false;"), '«Назад» со страницы входа — кнопка снова живая');
+ok(str_contains($sso, 'if (native) wrap.showModal();'), 'окно — в верхнем слое: открытый <dialog> портала его не закрывает');
+ok(str_contains($src('templates/kit/login.php.tpl'), "\$back = (string)(\$_POST['back'] ?? \$_GET['back'] ?? '');"),
+    'набор портала берёт back и из POST');
 
 /* Набор портала: класс из шаблона, плейсхолдеры — пустыми словами. */
 $tpl = str_replace(['{{APP_NAME}}', '{{CLIENT_NAME}}'], ['SSO', 'Проба'], $src('templates/kit/SsoClient.php.tpl'));

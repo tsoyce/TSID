@@ -68,6 +68,12 @@ final class Framed
             && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site';
     }
 
+    /** Фрейм на чужом сайте: вход в SSO, сделанный напрямую, отсюда не виден. */
+    public static function isPartitioned(): bool
+    {
+        return self::$partitioned;
+    }
+
     /** Имя cookie: служебная сессия (_s) или вход (''), у фрейма на чужом сайте — свои. */
     public static function cookieName(string $suffix): string
     {

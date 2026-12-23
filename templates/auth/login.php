@@ -128,3 +128,10 @@ $mainForm = $mPassword || $magicOpen;
 <script src="<?= esc(asset('assets/js/qrcode.js')) ?>" defer></script>
 <script src="<?= esc(asset('assets/js/qr-login.js')) ?>" defer></script>
 <?php endif; ?>
+
+<?php if (App\Core\Framed::isPartitioned()): ?>
+<?php /* v5.49: во фрейме на чужом сайте своя cookie, и вошедшего в SSO форма
+         снова просит пароль. Вся вкладка его вход видит — там он пройдёт сразу. */ ?>
+<p class="hint mt-16 mb-0 text-center"><?= esc(t('Уже вошли в :app?', ['app' => App\Core\Setting::appName()])) ?>
+  <a href="/login" data-frame-tab><?= esc(t('Продолжить без пароля')) ?></a></p>
+<?php endif; ?>

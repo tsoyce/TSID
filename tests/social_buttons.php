@@ -149,7 +149,7 @@ try {
     echo "\n── Из фрейма — сразу на сервисе ──\n";
     $app = $src('public/assets/js/app.js');
     $sso = $src('public/assets/js/sso.js');
-    ok(str_contains($app, "toPortal({ state: 'window', social: out.getAttribute('data-social') || '' });"),
+    ok(str_contains($app, "toPortal({ state: 'window', social: out.getAttribute('data-social') || '',"),
         'фрейм говорит странице портала, какой сервис выбран (куда уходит вкладка — в login_window)');
     ok(substr_count($sso, "backdropFilter: 'blur(8px)'") === 2, 'сайт под окном входа размыт заметно — как у X');
     $kit = $src('templates/kit/integration.md');

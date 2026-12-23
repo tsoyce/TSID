@@ -2659,8 +2659,8 @@ $mutations = [
     [
         'why'   => 'фрейм снова не говорит, какой сервис выбран, — в окне выбирать заново',
         'file'  => 'public/assets/js/app.js',
-        'from'  => "toPortal({ state: 'window', social: out.getAttribute('data-social') || '' });",
-        'to'    => "toPortal({ state: 'window' });",
+        'from'  => "toPortal({ state: 'window', social: out.getAttribute('data-social') || '',",
+        'to'    => "toPortal({ state: 'window',",
         'check' => 'tests/social_buttons.php',
     ],
     [
@@ -5171,6 +5171,85 @@ $mutations = [
         'from'  => '$_SESSION[\'return_to\'] = back_to(\'/profile/settings\');',
         'to'    => '$_SESSION[\'return_to\'] = \'/profile/settings\';',
         'check' => 'tests/ui_fixes.php',
+    ],
+    /* v5.50: смена темы кругом от кнопки. */
+    [
+        'why'   => 'смена темы во фрейме снова зовёт startViewTransition — окно входа падает',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "if (was === now || window.parent !== window || !document.startViewTransition",
+        'to'    => "if (was === now || !document.startViewTransition",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'тема снова меняется рывком',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "revealTheme(next, t);",
+        'to'    => "applyTheme(next);",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'быстрый повторный щелчок обрывает круг',
+        'file'  => 'public/assets/js/app.js',
+        'from'  => "if (run === themeRun) root.removeAttribute('data-theme-vt');",
+        'to'    => "root.removeAttribute('data-theme-vt');",
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'островок и док меняют цвет отдельно от круга',
+        'file'  => 'public/assets/css/app.css',
+        'from'  => ":root[data-theme-vt] * { view-transition-name: none !important; }",
+        'to'    => "",
+        'check' => 'tests/frame.php',
+    ],
+    /* v5.49: вход окном у всех порталов. */
+    [
+        'why'   => 'новый портал снова заводится без окна входа',
+        'file'  => 'app/Models/Client.php',
+        'from'  => '$data[\'login_display\'] : \'popup\';',
+        'to'    => '$data[\'login_display\'] : null;',
+        'check' => 'tests/guard.php',
+    ],
+    [
+        'why'   => 'набор портала снова теряет страницу, с которой входили',
+        'file'  => 'templates/kit/login.php.tpl',
+        'from'  => '$_POST[\'back\'] ?? ',
+        'to'    => '',
+        'check' => 'tests/login_swap.php',
+    ],
+    [
+        'why'   => 'sso.js снова открывает окно вместо Ctrl-щелчка «в новой вкладке»',
+        'file'  => 'public/assets/js/sso.js',
+        'from'  => "    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;\n    var btn",
+        'to'    => '    var btn',
+        'check' => 'tests/login_swap.php',
+    ],
+    [
+        'why'   => 'код портала снова сильнее выбора в карточке',
+        'file'  => 'public/assets/js/sso.js',
+        'from'  => 'return ui.display || wanted;',
+        'to'    => 'return wanted || ui.display;',
+        'check' => 'tests/login_swap.php',
+    ],
+    [
+        'why'   => 'карточка снова молчит, что выбранное окно на портале не работает',
+        'file'  => 'app/Oidc/AuthorizeFlow.php',
+        'from'  => "        \\App\\Core\\EntryMode::record((int)\$client['id'], \$q);\n",
+        'to'    => '',
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'вход с телефона снова считается признаком неподключённого окна',
+        'file'  => 'app/Core/EntryMode.php',
+        'from'  => ' && !is_mobile_ua()',
+        'to'    => '',
+        'check' => 'tests/frame.php',
+    ],
+    [
+        'why'   => 'вошедшего в SSO окно снова заставляет вводить пароль',
+        'file'  => 'templates/auth/login.php',
+        'from'  => 'if (App\\Core\\Framed::isPartitioned()):',
+        'to'    => 'if (false):',
+        'check' => 'tests/frame.php',
     ],
 ];
 

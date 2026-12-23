@@ -307,7 +307,7 @@ DB::run('DELETE FROM {clients} WHERE slug = ?', ['guard']);
 $cid = (int)$cid;
 [$st, $body, , , $hdr] = http('GET', SSO . '/portal/ui?client_id=' . $clientId, [], [], sys_get_temp_dir() . '/guard-anon.txt');
 $ui = json_decode($body, true) ?: [];
-ok($st === 200 && array_key_exists('display', $ui) && $ui['display'] === null, 'не настроено — «как решил портал»', $body);
+ok($st === 200 && array_key_exists('display', $ui) && $ui['display'] === 'popup', 'новый портал сразу открывает вход окном поверх сайта (v5.49)', $body);
 ok((bool)preg_match('~^Access-Control-Allow-Origin: \*~mi', $hdr), 'ответ читается со страницы портала (CORS)');
 [, $lookPage] = http('GET', SSO . '/admin/clients/' . $cid . '/look');
 ok(str_contains($lookPage, 'name="login_display"') && str_contains($lookPage, 'name="login_welcome"'),
@@ -325,12 +325,12 @@ ok(Client::find($cid)['login_display'] === null, 'незнакомое знач�
 $ui = json_decode(http('GET', SSO . '/portal/ui?client_id=cli_nobody')[1], true) ?: [];
 ok(array_key_exists('display', $ui) && $ui['display'] === null && !isset($ui['app']), 'неизвестный портал — ничего о нём');
 $js = (string)file_get_contents(SSO_ROOT . '/public/assets/js/sso.js');
-ok(str_contains($js, "/portal/ui?client_id=") && str_contains($js, "ui.display === 'page'")
+ok(str_contains($js, "/portal/ui?client_id=") && str_contains($js, "how === 'page'")
     && !preg_match('~setAttribute\(\s*[\'"]style~', $js), 'sso.js спрашивает настройку и не пишет атрибут style');
 /* Архив 24.09: старт входа под CSRF, токен — в форме кнопки, а скрипт слал
    пустой POST. Поля формы обязаны уходить вместе со стартом. */
 ok(str_contains($js, "new FormData(form).forEach(function (v, k) { if (typeof v === 'string') body.append(k, v); });")
-    && str_contains($js, "headers: { 'X-Requested-With': 'sso.js' }, body: form ? body : undefined"),
+    && str_contains($js, "headers: { 'X-Requested-With': 'sso.js' }, body: body"),
     'sso.js отправляет со стартом входа поля формы кнопки (CSRF-токен портала)');
 
 echo "\n── «Вы вошли» перед возвратом ──\n";
