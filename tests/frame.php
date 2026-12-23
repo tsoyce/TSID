@@ -233,6 +233,21 @@ ok((int)strpos($anim, 'if (framed) {') > 0 && (int)strpos($anim, 'if (framed) {'
 ok(str_contains($swap, "if (shown && !reduced()) shown.classList.add('is-swapped-in');")
     && str_contains((string)file_get_contents(SSO_ROOT . '/public/assets/css/app.css'), '.auth-card.is-swapped-in { animation: fade'),
     'app.js: во фрейме новое содержимое проявляется CSS-анимацией');
+/* v5.50: смена темы кругом от кнопки — тот же вызов, та же осторожность. */
+$reveal = substr($appJs, (int)strpos($appJs, 'function revealTheme('), 1700);
+$css = (string)file_get_contents(SSO_ROOT . '/public/assets/css/app.css');
+ok(str_contains($reveal, 'if (was === now || window.parent !== window || !document.startViewTransition')
+    && (int)strpos($reveal, 'window.parent !== window') < (int)strpos($reveal, 'document.startViewTransition(function'),
+    'тема: во фрейме и когда вид не меняется — сразу, без круга');
+ok(str_contains($reveal, "matchMedia('(prefers-reduced-motion: reduce)').matches) return;"),
+    'тема: просили меньше движения — без круга');
+ok(str_contains($appJs, 'revealTheme(next, t);') && str_contains($css, '@keyframes theme-reveal')
+    && str_contains($css, ':root[data-theme-vt]::view-transition-new(root) { animation: theme-reveal'),
+    'тема: щелчок раскрывает новую кругом от кнопки');
+ok(str_contains($reveal, "if (run === themeRun) root.removeAttribute('data-theme-vt');"),
+    'тема: повторный щелчок не обрывает второй круг');
+ok(str_contains($css, ':root[data-theme-vt] * { view-transition-name: none !important; }'),
+    'тема: островок, док и карточка входа меняют цвет вместе с кругом, а не отдельно');
 $pkJs = (string)file_get_contents(SSO_ROOT . '/public/assets/js/passkey.js');
 ok(str_contains($pkJs, '(window.ssoGo || function (u) { location.href = u; })(j.redirect)'),
     'passkey.js: после входа во фрейме — подмена, а не новый документ');
