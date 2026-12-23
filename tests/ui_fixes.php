@@ -177,7 +177,7 @@ ok(str_contains($conn, '/client-icon/7?v=') && !str_contains($conn, '/brand/7.we
 ok(str_contains((string)$logoUrl, '/brand/7.webp?v='), 'логотип портала — с меткой версии');
 $pwa = $src('app/Controllers/PwaController.php');
 ok(substr_count($pwa, ".png' . \$v,") === 4 && str_contains($pwa, "\$v = '?v=' . self::iconVersion();")
-    && str_contains(pwa_head(), 'apple-touch-icon" href="/pwa/icon-192.png?v=' . \App\Controllers\PwaController::iconVersion() . '"'),
+    && str_contains(pwa_head(), 'apple-touch-icon" href="/pwa/apple-180.png?v=' . \App\Controllers\PwaController::iconVersion() . '"'),
     'иконки приложения — с версией в адресе: сменился знак — домашний экран берёт новый');
 
 echo "\n── Без скачков: фильтры на телефоне (v5.20) ──\n";

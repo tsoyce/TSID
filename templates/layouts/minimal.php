@@ -6,8 +6,6 @@ $appName = 'SSO';
 try { $appName = \App\Core\Setting::appName(); } catch (\Throwable) {}
 $htmlLang = 'ru';
 try { $htmlLang = lang(); } catch (\Throwable) {}
-$themeColor = '#2C68F9';
-try { $themeColor = branding_theme_color(); } catch (\Throwable) {}
 /* Оформление на весь сайт (v4.77) — и на страницах ошибок; без базы — родное. */
 $look = '';
 $themeDefault = null;
@@ -19,7 +17,7 @@ try { if (\App\Core\Appearance::lookEverywhere()) { $look = \App\Core\Bridge::th
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="<?= esc($themeColor) ?>">
+<?= theme_color_meta() ?>
 <title><?= esc(t($pageTitle ?? 'Ошибка') . ' — ' . $appName) ?></title>
 <?= styles_head() ?>
 <?= $look ?>

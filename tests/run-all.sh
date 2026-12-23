@@ -198,6 +198,8 @@ step "Вход и токены: 2FA соцвхода, замок, FedCM, refresh
 step "Инфраструктура: журнал почты, cron, хранение, установщик" php $PHP_FLAGS tests/infra_bounds.php
 # Картинки (v5.20): svg как есть и чистым, растр без обязательного webp.
 step "Картинки: svg, растр без webp" php $PHP_FLAGS tests/images.php
+# Значок приложения (v5.51): знак в цвет акцента терялся на плашке, у iPhone — чёрные углы.
+step "Значок приложения и манифест" php $PHP_FLAGS tests/app_icon.php
 step "Мелкие находки: время входа, пароль в сессии, вход по ключу, админ портала" php $PHP_FLAGS tests/small_bounds.php
 # Мост со стражем сервера (v5.28): события, мнение об адресе, fail-open.
 step "Страж сервера: события и мнение" php $PHP_FLAGS tests/aegis_bridge.php
