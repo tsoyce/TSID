@@ -5164,6 +5164,7 @@ $mutations = [
         'file'  => 'public/assets/css/app.css',
         'from'  => ":root[data-theme-vt] * { view-transition-name: none !important; }",
         'to'    => "",
+        'check' => 'tests/frame.php',
     ],
     /* v5.49: вход окном у всех порталов. */
     [
