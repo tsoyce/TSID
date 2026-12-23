@@ -31,6 +31,7 @@ CONF=${SSO_DEPLOY_CONF:-/etc/sso-deploy.conf}
 : "${PHP_BIN:?не задан PHP_BIN}" "${SITE_URL:?не задан SITE_URL}"
 SITE_URL=${SITE_URL%/}
 MAX_ZIP_BYTES=${MAX_ZIP_BYTES:-52428800}
+KEEP_BACKUPS=${KEEP_BACKUPS:-5}
 
 ver() { grep -oE "(SSO|TSOY)_VERSION', '[0-9]+\.[0-9]+\.[0-9]+" "$1/app/bootstrap.php" 2>/dev/null | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" | head -1; }
 retry() {
@@ -40,6 +41,22 @@ retry() {
     echo "  $what оборвался (попытка $try)"; sleep 2
   done
   echo "$what не удался трижды — дальше не иду"; return 1
+}
+# Старые копии: остаются KEEP новейших. Без этого каждая выкладка добавляла архив
+# навсегда. Маска строгая — имя установки и метка времени: рядом в каталоге
+# копий могут лежать чужие файлы, их не трогаем. Метка сортируется как время.
+prune_backups() {
+  local dir="$1" name="$2" keep="$3" d='[0-9]' files
+  [[ "$keep" =~ ^[1-9][0-9]*$ ]] || { echo "== старые копии: KEEP_BACKUPS — целое число от 1, ничего не удаляю"; return 0; }
+  d="$d$d"
+  shopt -s nullglob
+  # shellcheck disable=SC2206
+  files=("$dir/$name"-$d$d$d$d-$d$d$d.tar.gz)
+  shopt -u nullglob
+  local extra=$(( ${#files[@]} - keep ))
+  [ "$extra" -gt 0 ] || return 0
+  rm -f -- "${files[@]:0:$extra}" || { echo "== старые копии: удалить не вышло"; return 0; }
+  echo "== старые копии: удалено $extra, осталось $keep"
 }
 code() { curl -s -o /dev/null -m 10 -w "%{http_code}" "$1"; }
 
@@ -148,4 +165,7 @@ if [ $FAIL -ne 0 ]; then
   echo "== ВНИМАНИЕ: живая установка отвечает не так, как ждали. Откат — копия с меткой $TS"
   exit 1
 fi
+# Только после удачной проверки: неудачные выкладки подряд не должны вытеснить
+# последнюю копию рабочей версии.
+prune_backups "$BACKUP_DIR" "$NAME" "$KEEP_BACKUPS"
 echo "== готово: $WAS → $WANT"
