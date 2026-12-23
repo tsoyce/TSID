@@ -24,8 +24,10 @@
 <div class="bento">
 <?php foreach ($clients as $c):
     $tags = [];
-    $display = ['popup' => t('вход окном поверх сайта'), 'window' => t('вход отдельным окном'), 'page' => t('вход страницей')];
+    /* v5.49: окно поверх сайта — теперь обычный вход, метка — когда оно не работает. */
+    $display = ['window' => t('вход отдельным окном'), 'page' => t('вход страницей')];
     if (isset($display[(string)($c['login_display'] ?? '')])) $tags[] = ['badge-ink', $display[(string)$c['login_display']]];
+    if (App\Core\EntryMode::ignored($c)) $tags[] = ['badge-warning', t('окно входа не подключено')];
     if ($c['access_policy'] !== 'open') $tags[] = ['badge-muted', \App\Models\Client::policyLabel((string)$c['access_policy'])];
     if ($c['require_2fa']) $tags[] = ['badge-muted', t('нужен 2FA')];
     if (!$c['is_trusted']) $tags[] = ['badge-muted', t('сторонний')];

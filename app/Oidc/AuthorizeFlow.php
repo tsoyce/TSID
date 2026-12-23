@@ -211,6 +211,7 @@ final class AuthorizeFlow
         );
         Access::recordLogin((int)$user['id'], (int)$client['id']);
         Audit::log('code.issued', ['actor' => (int)$user['id'], 'on' => (int)$user['id'], 'client' => (int)$client['id']]);
+        \App\Core\EntryMode::record((int)$client['id'], $q);
         $sep = str_contains((string)$q['redirect_uri'], '?') ? '&' : '?';
         /* iss — чей это ответ (RFC 9207, v4.70): портал с несколькими
            провайдерами сверяет его и не понесёт чужой код не туда. */

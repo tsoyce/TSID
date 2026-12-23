@@ -1464,6 +1464,15 @@
      запрещают) и ссылка из письма (откроется в новой вкладке, а не здесь).
      Щелчок во фрейме даёт право открыть окно и странице портала. */
   if (framed) {
+    /* Страница портала отдала фокус (v5.49) — ставим его в поле, если человек
+       ещё ничего не выбрал. Esc из поля закрывает окно, как и снаружи. */
+    window.addEventListener('focus', function () {
+      var field = document.querySelector('[autofocus]');
+      if (field && document.activeElement === document.body) field.focus();
+    }, { once: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !e.defaultPrevented) toPortal({ state: 'close' });
+    });
     toPortal({ state: 'ready' });
     reportSize();
     if (window.ResizeObserver) {
@@ -1473,12 +1482,14 @@
       document.addEventListener('sso:page', watchSize);
     }
     document.addEventListener('click', function (e) {
-      var out = e.target.closest('a[href^="/social/"], [data-frame-window]');
+      var out = e.target.closest('a[href^="/social/"], [data-frame-window], [data-frame-tab]');
       if (!out) return;
       e.preventDefault();
       /* Какой сервис выбран (v4.86) — окно откроется сразу на нём, без
          второго выбора там. */
-      toPortal({ state: 'window', social: out.getAttribute('data-social') || '' });
+      toPortal({ state: 'window', social: out.getAttribute('data-social') || '',
+        /* Уже вошёл в SSO (v5.49) — вся вкладка; прежний sso.js откроет окно. */
+        tab: out.hasAttribute('data-frame-tab') });
     }, true);
     document.addEventListener('submit', function (e) {
       if (!e.target.matches('form[action="/login/link"]')) return;
