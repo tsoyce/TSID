@@ -979,8 +979,10 @@ preg_match('~--ink-text:\s*(#[0-9A-Fa-f]{6})~', $yellowLogin, $inkTextM);
 $inkText = $inkTextM[1] ?? '';
 $onPage = $inkText !== '' ? \App\Core\Palette::contrast($inkText, '#F5F5F4') : 0.0;
 ok($onPage >= 4.5, sprintf('ссылка на светлом акценте читаема на фоне страницы (%s — %.2f:1)', $inkText, $onPage));
-ok(preg_match('~<meta name="theme-color" content="#FACC15">~', $yellowLogin) === 1,
-    'theme-color следует за акцентом, а не прибит константой');
+/* v5.51: полоса браузера — цветом страницы: акцентная спорила с тёмной темой. */
+ok(preg_match('~<meta name="theme-color" content="#FACC15"~', $yellowLogin) === 0
+    && str_contains($yellowLogin, 'media="(prefers-color-scheme: dark)"'),
+    'theme-color — цвет страницы в обеих темах, а не акцент');
 ok(str_contains($yellowLogin, 'rect width=\'100\' height=\'100\' rx=\'22\' fill=\'%23FACC15\'')
     || str_contains($yellowLogin, 'fill=%27%23FACC15%27') || str_contains($yellowLogin, '%23FACC15'),
     'favicon по умолчанию перекрашивается акцентом');
