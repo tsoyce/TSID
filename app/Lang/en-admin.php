@@ -2784,7 +2784,7 @@ return [
     'Записей нет. Журнал пишется с версии 4.72 и хранится по сроку из «Политик входа».' => 'No entries. The log is written since version 4.72 and kept for the period set in “Sign-in policies”.',
     'Запросы' => 'Requests',
     'Исправлен неподтверждённый адрес' => 'Unconfirmed address corrected',
-    'Как задано в коде портала' => 'As set in the portal’s code',
+    'Как задано в коде портала: data-display у sso.js' => 'As set in the portal’s code: data-display on sso.js',
     'Как открывается вход' => 'How sign-in opens',
     'Как открывается и выглядит вход в этот сервис: окно или страница, цвета, шрифты, способы входа' => 'How signing in to this service opens and looks: window or page, colours, fonts, sign-in methods',
     'Как решил портал' => 'As the portal decides',
@@ -2886,6 +2886,11 @@ return [
     'Вход откроется отдельным окном' => 'Sign-in will open in a separate window',
     'Маленькое окно браузера, страница портала затемняется' => 'A small browser window; the portal page is dimmed',
     'Не открывается?' => 'Not opening?',
+    /* v5.49 */
+    'Выбрано окно, но портал открывает вход всей страницей: его кнопки «Войти» не подключены к sso.js. Добавьте скрипт в общий шаблон портала, в data-links — адреса его ссылок на вход.' => 'A window is selected, but the portal opens sign-in as a full page: its “Sign in” buttons are not connected to sso.js. Add the script to the portal’s shared template and list its sign-in links in data-links.',
+    'окно входа не подключено' => 'sign-in window not connected',
+    'Уже вошли в :app?' => 'Already signed in to :app?',
+    'Продолжить без пароля' => 'Continue without a password',
     'Окна умеют порталы, подключённые скриптом sso.js из набора. Вход через сервисы и ссылкой из письма из окна на странице продолжается отдельным окном. На телефоне вход всегда открывается страницей.' => 'Windows work on portals connected with sso.js from the kit. Signing in through services or with an email link continues from the on-page window in a separate window. On phones sign-in always opens as a page.',
     'Отдельным окном браузера' => 'In a separate browser window',
     'Открыть окно входа' => 'Open the sign-in window',
@@ -3509,7 +3514,6 @@ return [
     /* v4.90: списки порталов и организаций */
     'Что выдано организации, получают все её участники. Роли внутри неё управляют составом, а не правами в сервисах.'
         => 'Whatever is granted to an organization, all its members get. Roles inside it manage membership, not permissions in services.',
-    'вход окном поверх сайта' => 'sign-in in a window over the site',
     'вход отдельным окном' => 'sign-in in a separate window',
     'вход страницей' => 'sign-in as a page',
     'не ушло' => 'not sent',

@@ -65,8 +65,15 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
            выключенный «Вы вошли» оставляют всё как было. */ ?>
   <div class="bento-card look-card">
     <div class="bc-title"><?= esc(t('Как открывается вход')) ?></div>
+    <?php if (App\Core\EntryMode::ignored($c)): ?>
+    <div class="callout callout-warning mb-16" data-entry-ignored>
+      <div class="flex-1"><?= esc(t('Выбрано окно, но портал открывает вход всей страницей: его кнопки «Войти» не подключены к sso.js. Добавьте скрипт в общий шаблон портала, в data-links — адреса его ссылок на вход.')) ?>
+        <div class="code-block mt-8 pre-wrap">&lt;script src="<?= esc(base_url('/assets/js/sso.js')) ?>" data-client-id="<?= esc((string)$c['client_id']) ?>"
+        data-start-url="/sso/login.php" data-links="/login /register" defer&gt;&lt;/script&gt;</div></div>
+    </div>
+    <?php endif; ?>
     <?= field_choices('login_display', '', [
-          'auto' => ['title' => t('Как решил портал'), 'hint' => t('Как задано в коде портала')],
+          'auto' => ['title' => t('Как решил портал'), 'hint' => t('Как задано в коде портала: data-display у sso.js')],
           'popup' => ['title' => t('Окном поверх сайта'), 'hint' => t('Форма входа во всплывающем окне прямо на странице портала')],
           'window' => ['title' => t('Отдельным окном браузера'), 'hint' => t('Маленькое окно браузера, страница портала затемняется')],
           'page' => ['title' => t('Всей страницей'), 'hint' => t('Переход на страницу входа и обратно')],
