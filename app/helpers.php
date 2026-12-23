@@ -775,6 +775,23 @@ function branding_theme_color(): string
     return $accent !== '' ? App\Core\Palette::normalize($accent) : '#2C68F9';
 }
 
+/** Фон страницы (--bg из tokens.css) — для манифеста и полосы браузера (v5.51). */
+function branding_page_color(bool $dark): string
+{
+    return $dark ? '#0E0D16' : '#EEF0F4';
+}
+
+/**
+ * Полоса браузера и окна приложения — цветом страницы (v5.51). До загрузки
+ * скрипта — по теме устройства, дальше app.js ставит настоящий фон: тему
+ * человек выбирает сам, а палитру — владелец.
+ */
+function theme_color_meta(): string
+{
+    return '<meta name="theme-color" content="' . branding_page_color(false) . '" media="(prefers-color-scheme: light)">'
+        . '<meta name="theme-color" content="' . branding_page_color(true) . '" media="(prefers-color-scheme: dark)">';
+}
+
 /**
  * Путь к загруженному favicon или null.
  *
@@ -875,14 +892,14 @@ function pwa_short_name(string $name): string
  * Мета для установки на домашний экран. Один вызов на все layout'ы, иначе
  * набор тегов расползётся по трём файлам и разойдётся.
  *
- * apple-touch-icon отдельной строкой: Safari не читает манифест и берёт иконку
- * только оттуда. Оба -capable указаны потому, что Apple свой вариант не
+ * apple-touch-icon отдельной строкой: Safari берёт иконку оттуда. С 5.51 это
+ * свой файл без прозрачности: углы iOS скругляет сама, а прозрачные красит чёрным. Оба -capable указаны потому, что Apple свой вариант не
  * переименовала, а стандарт назвал тег иначе.
  */
 function pwa_head(): string
 {
     return '<link rel="manifest" href="/manifest.webmanifest">'
-        . '<link rel="apple-touch-icon" href="/pwa/icon-192.png?v=' . esc(\App\Controllers\PwaController::iconVersion()) . '">'
+        . '<link rel="apple-touch-icon" href="/pwa/apple-180.png?v=' . esc(\App\Controllers\PwaController::iconVersion()) . '">'
         . '<meta name="mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="default">'

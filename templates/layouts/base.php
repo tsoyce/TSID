@@ -17,7 +17,7 @@ $backdrop = \App\Core\Backdrop::layer($isAdminArea ? 'admin' : 'cabinet');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="<?= esc(branding_theme_color()) ?>">
+<?= theme_color_meta() ?>
 <?php /* Заголовок и тосты переводятся при выводе (v4.74): контроллеры передают
          их строкой, и в английском интерфейсе они шли по-русски. */ ?>
 <title><?= esc(($pageTitle ?? '') !== '' ? t($pageTitle) . ' — ' . $appName : $appName) ?></title>

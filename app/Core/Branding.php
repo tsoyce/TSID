@@ -42,6 +42,8 @@ final class Branding
             'logo' => ['Логотип', 2 * 1024 * 1024, fn(\GdImage $i) => Image::fitHeight($i, 96, 600), true],
             /* favicon растром — всегда png: webp-иконку понимают не все браузеры. */
             'favicon' => ['Favicon', 1024 * 1024, fn(\GdImage $i) => Image::square($i, 192), false],
+            /* v5.51: свой значок приложения; без него он собирается из значка вкладки. */
+            'app_icon' => ['Значок приложения', 2 * 1024 * 1024, fn(\GdImage $i) => Image::square($i, 1024), false],
         ];
         foreach ($parts as $key => [$label, $max, $fit, $webp]) {
             if (!empty($post[$key . '_delete'])) {

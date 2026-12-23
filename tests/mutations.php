@@ -35,6 +35,41 @@ $php = PHP_BINARY . ' -d extension=pdo_sqlite';
  */
 $mutations = [
     [
+        'why'   => 'знак в цвет акцента снова сливается с плашкой значка (v5.51)',
+        'file'  => 'app/Core/AppIcon.php',
+        'from'  => '\'recolor\' => $hidden / $solid > 0.2,',
+        'to'    => '\'recolor\' => false,',
+        'check' => 'tests/app_icon.php',
+    ],
+    [
+        'why'   => 'у значка для iPhone снова прозрачные углы (v5.51)',
+        'file'  => 'app/Core/AppIcon.php',
+        'from'  => 'if ($shape === \'icon\') self::roundCorners',
+        'to'    => 'if ($shape !== \'maskable\') self::roundCorners',
+        'check' => 'tests/app_icon.php',
+    ],
+    [
+        'why'   => 'готовая плитка снова садится на плашку (v5.51)',
+        'file'  => 'app/Core/AppIcon.php',
+        'from'  => '        if ($look[\'tile\']) {',
+        'to'    => '        if (false) {',
+        'check' => 'tests/app_icon.php',
+    ],
+    [
+        'why'   => 'свой значок приложения не берётся (v5.51)',
+        'file'  => 'app/Core/AppIcon.php',
+        'from'  => 'if ($own !== null) return $own;',
+        'to'    => '',
+        'check' => 'tests/app_icon.php',
+    ],
+    [
+        'why'   => 'заставка приложения снова белая при тёмной теме (v5.51)',
+        'file'  => 'app/Controllers/PwaController.php',
+        'from'  => '\'background_color\' => $page,',
+        'to'    => '\'background_color\' => \'#FFFFFF\',',
+        'check' => 'tests/app_icon.php',
+    ],
+    [
         'why'   => '«Выйти» снова ведёт на второй экран',
         'file'  => 'templates/layouts/base.php',
         'from'  => '<form method="post" action="/logout">',

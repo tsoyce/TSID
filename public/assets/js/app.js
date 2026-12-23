@@ -1558,6 +1558,19 @@
     });
   }
 
+  /* Полоса браузера и окна приложения — цветом страницы (v5.51). Цвет берём
+     у самой страницы: он зависит и от темы, и от палитры владельца. */
+  function paintBar() {
+    var clear = /^(transparent|rgba\(.*,\s*0\))$/;
+    var bg = getComputedStyle(document.body).backgroundColor;
+    if (clear.test(bg)) bg = getComputedStyle(document.documentElement).backgroundColor;
+    if (clear.test(bg)) return;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+  }
+  document.addEventListener('DOMContentLoaded', paintBar);
+  if (document.readyState !== 'loading') paintBar();
+  new MutationObserver(paintBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   /* Кнопка «Установить» показывается только когда браузер сам подтвердил,
      что установка возможна. Иначе это была бы кнопка в никуда: критерии у
      Chrome, Safari и Firefox разные и меняются. */

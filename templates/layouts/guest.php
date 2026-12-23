@@ -23,7 +23,7 @@ $portals = $portals ?? [];
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="<?= esc(branding_theme_color()) ?>">
+<?= theme_color_meta() ?>
 <title><?= esc($appName) ?></title>
 <?= styles_head() ?>
 <link rel="icon" href="<?= esc(branding_favicon_href()) ?>">
