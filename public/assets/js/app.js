@@ -100,6 +100,31 @@
     paintThemeIcon(t, next);
   });
 
+  /* ---------- Чат поддержки на экранах входа (v5.52) ----------
+     Рамка заводится по первому нажатию и остаётся: закрыл и открыл — разговор
+     на месте. Тема страницы уходит в адрес: скрипта чата здесь нет, сказать
+     рамке больше нечем. */
+  document.addEventListener('click', function (e) {
+    var box = document.querySelector('[data-support]');
+    if (!box) return;
+    if (e.target.closest('[data-support-open]')) {
+      if (!box.querySelector('iframe')) {
+        var f = document.createElement('iframe');
+        f.title = box.getAttribute('aria-label');
+        f.setAttribute('sandbox', box.dataset.sandbox);
+        f.referrerPolicy = 'origin';
+        var u = new URL(box.dataset.src);
+        u.searchParams.set('frame', '1');
+        u.searchParams.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+        f.src = u.href;
+        box.appendChild(f);
+      }
+      box.showModal();
+    } else if (e.target === box || e.target.closest('[data-support-close]')) {
+      box.close();
+    }
+  });
+
   /* Мобильный бургер удалён в v4.3.8: планку `.topbar` в макете заменил
      островок, а разделы, которые бургер разворачивал, живут в нижнем доке.
      Обработчик молча ничего не делал — `.topbar nav` в разметке больше нет. */

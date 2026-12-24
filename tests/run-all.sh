@@ -203,6 +203,7 @@ step "Картинки: svg, растр без webp" php $PHP_FLAGS tests/images
 step "Значок приложения и манифест" php $PHP_FLAGS tests/app_icon.php
 step "Мелкие находки: время входа, пароль в сессии, вход по ключу, админ портала" php $PHP_FLAGS tests/small_bounds.php
 # Мост со стражем сервера (v5.28): события, мнение об адресе, fail-open.
+step "Чат поддержки на экранах входа" php $PHP_FLAGS tests/support_chat.php
 step "Страж сервера: события и мнение" php $PHP_FLAGS tests/aegis_bridge.php
 
 # Письма и интерфейс на одном языке (v4.74): английское письмо без русских

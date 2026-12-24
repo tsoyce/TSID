@@ -4207,4 +4207,13 @@ return [
     // v5.48: опасная зона без пароля
     'Войдите заново — после входа есть :n минут.' => 'Sign in again — you then have :n minutes.',
     'Вы вошли меньше :n минут назад — этого достаточно. Зона откроется на 10 минут.' => 'You signed in less than :n minutes ago — that is enough. The zone opens for 10 minutes.',
+    // v5.52: чат поддержки
+    'Помощь' => 'Help',
+    'Чат поддержки на экранах входа' => 'Support chat on the sign-in screens',
+    'Чат на экранах входа' => 'Chat on the sign-in screens',
+    'Код рамки или адрес чата' => 'Frame code or chat address',
+    'Пусто — кнопки «Помощь» нет. В настройках чата разрешите адрес :host.' => 'Empty — no Help button. Allow :host in the chat settings.',
+    '«Помощь» стоит в подвале входа, регистрации и восстановления.' => 'Help is in the footer of sign-in, sign-up and recovery.',
+    'Скрипт на страницу входа не ставим: он видел бы пароль. Возьмите в настройках чата код «Рамка».' => 'No scripts on the sign-in page: they would see the password. Take the Frame code in the chat settings.',
+    'Нужен адрес чата с https:// или код рамки.' => 'A chat address with https:// or a frame code is needed.',
 ];

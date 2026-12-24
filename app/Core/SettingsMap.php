@@ -66,6 +66,10 @@ final class SettingsMap
              'title' => 'Вход через сервисы', 'route' => '/admin/settings/section/social',
              'desc' => 'Telegram, VK, Яндекс, GitHub',
              'perm' => 'settings.read', 'owner' => false],
+            ['key' => 'support', 'group' => 'auth', 'icon' => 'message',
+             'title' => 'Помощь', 'route' => '/admin/settings/section/support',
+             'desc' => 'Чат поддержки на экранах входа',
+             'perm' => 'settings.read', 'owner' => false],
             /* Блокировки (v4.72): адреса, с которых не открывается ни одна страница. */
             ['key' => 'blocks', 'group' => 'auth', 'icon' => 'lock',
              'title' => 'Блокировки', 'route' => '/admin/blocks',

@@ -32,7 +32,7 @@ final class SettingsController extends AdminBase
 
     /** Разделы, живущие в этом контроллере: ключ → файл шаблона. */
     private const SECTIONS = ['branding', 'smtp', 'policies', 'signup', 'timeouts',
-                              'social', 'keys', 'docs', 'letters', 'alerts', 'maintenance'];
+                              'social', 'keys', 'docs', 'letters', 'alerts', 'maintenance', 'support'];
 
     /**
      * Раздел настроек — свой адрес у каждого.
@@ -199,6 +199,20 @@ final class SettingsController extends AdminBase
                         Setting::set('social.' . $id . '.secret', (string)$_POST['secret_' . $id]);
                     }
                 }
+                break;
+
+            /* v5.52: чат поддержки рамкой. Скрипт или кривой адрес не сохраняем и
+               говорим почему: молча пустая кнопка хуже, чем прежняя. */
+            case 'support':
+                $chat = trim((string)($_POST['chat'] ?? ''));
+                $chatUrl = $chat === '' ? '' : \App\Core\SupportChat::parse($chat);
+                if ($chatUrl === null) {
+                    Flash::error(stripos($chat, '<script') !== false
+                        ? t('Скрипт на страницу входа не ставим: он видел бы пароль. Возьмите в настройках чата код «Рамка».')
+                        : t('Нужен адрес чата с https:// или код рамки.'));
+                    redirect('/admin/settings/section/support');
+                }
+                Setting::set('support.chat', $chatUrl);
                 break;
 
             case 'maintenance':
