@@ -5272,6 +5272,27 @@ $mutations = [
         'to'    => '.nowhere::before{',
         'check' => 'tests/look_builder.php',
     ],
+    [
+        'why'   => 'код со скриптом снова годится для страницы входа (v5.52)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "if (stripos(\$raw, '<script') !== false) return null;",
+        'to'    => "if (false) return null;",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'рамка чата снова может увести страницу входа (v5.52)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "allow-scripts allow-same-origin allow-forms",
+        'to'    => "allow-scripts allow-top-navigation allow-same-origin allow-forms",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'рамке чата снова не открыт frame-src (v5.52)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "if (\$url !== '') Csp::allow('frame-src', (string)Csp::origin(\$url));",
+        'to'    => "",
+        'check' => 'tests/support_chat.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {

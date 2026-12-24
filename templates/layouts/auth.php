@@ -31,6 +31,10 @@ $themeDefault = $preview === null ? App\Core\Bridge::defaultTheme($portal) : nul
    подключает (YouTube — вложенный документ, на котором Chrome 153 с
    блокировщиками и падал, 4.73), а в узком окне — сам по ширине экрана. */
 $backdrop = App\Core\Backdrop::layer('auth');
+/* Чат поддержки (v5.52). Во фрейме портала его нет: чат пускает к себе только
+   свои адреса, а там над ним стоит ещё и адрес портала. */
+$support = $preview === null && $frameOrigin === null ? App\Core\SupportChat::onScreen() : '';
+$supportButton = $support !== '' ? '<button class="support-open" type="button" data-support-open>' . icon('message', 16) . esc(t('Помощь')) . '</button>' : '';
 ?>
 <!DOCTYPE html>
 <html lang="<?= esc(lang()) ?>"<?= $themeDefault !== null ? ' data-theme-default="' . esc($themeDefault) . '"' : '' ?><?= $preview !== null && $preview['scheme'] === 'dark' ? ' data-theme="dark"' : '' ?><?= $frameOrigin !== null ? ' data-frame-origin="' . esc($frameOrigin) . '"' : '' ?>>
@@ -80,6 +84,7 @@ if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))
       </div>
       <?php endif; ?>
       <?= $content ?>
+      <?= $supportButton !== '' ? '<div class="auth-footer-bar mt-16">' . $supportButton . '</div>' : '' ?>
     </main>
   </div>
 </div>
@@ -120,6 +125,7 @@ $layout = App\Core\Bridge::layout($portal); ?>
            контейнер, и флекс-раскладку задаёт именно он. Здесь контейнера нет,
            поэтому ссылки, переключатель языка и тема валились друг под друга. */ ?>
   <div class="page-footer auth-footer-bar">
+    <?= $supportButton ?>
     <?php $legal = legal_links(); if ($legal !== []): ?>
     <span class="footer-legal">
       <?php foreach ($legal as $legalTitle => $legalHref): ?>
@@ -139,6 +145,12 @@ $layout = App\Core\Bridge::layout($portal); ?>
 </div>
 <?php endif; ?>
 
+<?php if ($support !== ''): ?>
+<?php /* Рамка появляется по нажатию: до него чужой сайт о странице входа не знает. */ ?>
+<dialog class="support" data-support data-src="<?= esc($support) ?>" data-sandbox="<?= esc(App\Core\SupportChat::SANDBOX) ?>" aria-label="<?= esc(t('Помощь')) ?>">
+  <button class="btn-icon support-close" type="button" data-support-close aria-label="<?= esc(t('Закрыть')) ?>"><?= icon('x', 20) ?></button>
+</dialog>
+<?php endif; ?>
 <div class="toasts" aria-live="polite">
 <?php foreach ($preview === null ? Flash::pull() : [] as $f): ?>
   <div class="toast toast-<?= esc($f['type']) ?>"><?= esc(t($f['message'])) ?></div>
