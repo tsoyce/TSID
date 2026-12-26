@@ -839,6 +839,25 @@ function branding_group_script(): string
         . ($config !== '' ? ' data-config="' . esc($config) . '"' : '') . ' defer></script>';
 }
 
+/**
+ * Чат поддержки (v5.53): кнопка в углу и окно. $src — от SupportChat, '' — нет.
+ *
+ * Рамка появляется по нажатию: до него чужой сайт о странице не знает. Кнопку
+ * может не нарисовать экран, где для неё есть своё место ($tab = false).
+ */
+function support_chat(string $src, bool $tab = true): string
+{
+    if ($src === '') return '';
+    $label = esc(t('Помощь'));
+    return ($tab ? '<button class="support-tab" type="button" data-support-open aria-label="' . $label . '" title="' . $label . '">'
+            . icon('message', 24) . '<i data-support-unread hidden></i></button>' : '')
+        . '<dialog class="support" data-support data-src="' . esc($src) . '"'
+        . ' data-live="' . (\App\Core\SupportChat::key() !== '' ? '1' : '') . '"'
+        . ' data-sandbox="' . esc(\App\Core\SupportChat::SANDBOX) . '" aria-label="' . $label . '">'
+        . '<button class="btn-icon support-close" type="button" data-support-close aria-label="' . esc(t('Закрыть')) . '">' . icon('x', 20) . '</button>'
+        . '<p class="support-wait" data-support-wait>' . esc(t('Открываем чат…')) . '</p></dialog>';
+}
+
 /** Пустой слот, в который скрипт группы положит кнопку или подпись. */
 function branding_group_slot(string $look, string $name = ''): string
 {
@@ -1602,6 +1621,7 @@ function js_i18n(): string
 {
     $strings = [
         /* Вход по QR-коду (v5.13) */
+        'supportGone' => t('Чат сейчас недоступен'),
         'qrStale' => t('Код устарел.'),
         'qrRefresh' => t('Показать новый код'),
         'qrGone' => t('Код отклонён или устарел. Покажите новый.'),

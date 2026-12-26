@@ -5273,10 +5273,10 @@ $mutations = [
         'check' => 'tests/look_builder.php',
     ],
     [
-        'why'   => 'код со скриптом снова годится для страницы входа (v5.52)',
+        'why'   => 'любой код со скриптом снова годится для страницы входа (v5.52)',
         'file'  => 'app/Core/SupportChat.php',
-        'from'  => "if (stripos(\$raw, '<script') !== false) return null;",
-        'to'    => "if (false) return null;",
+        'from'  => "self::fromScript(\$raw) ?? '';",
+        'to'    => "self::fromScript(\$raw) ?? \$raw;",
         'check' => 'tests/support_chat.php',
     ],
     [
@@ -5291,6 +5291,27 @@ $mutations = [
         'file'  => 'app/Core/SupportChat.php',
         'from'  => "if (\$url !== '') Csp::allow('frame-src', (string)Csp::origin(\$url));",
         'to'    => "",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'билет чату называет неподтверждённую почту (v5.53)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "(\$user['email_verified_at'] ?? null) !== null",
+        'to'    => "true",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'чат без секрета снова получает билет (v5.53)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "|| \$secret === '' ",
+        'to'    => "",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'чат в кабинете не выключается (v5.53)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "Setting::get('support.cabinet', '1') === '1'",
+        'to'    => "true",
         'check' => 'tests/support_chat.php',
     ],
 ];

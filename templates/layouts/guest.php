@@ -13,6 +13,7 @@ use App\Core\Setting;
 
 $appName = Setting::appName();
 $portals = $portals ?? [];
+$support = App\Core\SupportChat::onScreen();
 ?>
 <!DOCTYPE html>
 <?php $themeDefault = App\Core\Bridge::defaultTheme(null);
@@ -131,6 +132,7 @@ if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))
 <?php endforeach; ?>
 </div>
 
+<?= support_chat($support) ?>
 <?= js_i18n() ?>
 <script src="<?= esc(asset('assets/js/app.js')) ?>" defer></script>
 </body>

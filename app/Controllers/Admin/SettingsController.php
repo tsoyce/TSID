@@ -201,18 +201,26 @@ final class SettingsController extends AdminBase
                 }
                 break;
 
-            /* v5.52: чат поддержки рамкой. Скрипт или кривой адрес не сохраняем и
-               говорим почему: молча пустая кнопка хуже, чем прежняя. */
+            /* v5.52: чат поддержки рамкой. Непонятный код или кривой адрес не
+               сохраняем и говорим почему: молча пустая кнопка хуже, чем прежняя. */
             case 'support':
                 $chat = trim((string)($_POST['chat'] ?? ''));
                 $chatUrl = $chat === '' ? '' : \App\Core\SupportChat::parse($chat);
                 if ($chatUrl === null) {
-                    Flash::error(stripos($chat, '<script') !== false
-                        ? t('Скрипт на страницу входа не ставим: он видел бы пароль. Возьмите в настройках чата код «Рамка».')
-                        : t('Нужен адрес чата с https:// или код рамки.'));
+                    Flash::error(t('Адрес чата из этого кода не взять. Вставьте код чата целиком или адрес с https://.'));
                     redirect('/admin/settings/section/support');
                 }
+                $secret = trim((string)($_POST['secret'] ?? ''));
+                if ($secret !== '' && !preg_match('/^[\x21-\x7e]{16,255}$/D', $secret)) {
+                    Flash::error(t('Вставьте секрет чата целиком, без пробелов.'));
+                    redirect('/admin/settings/section/support');
+                }
+                /* Другой чат — другой секрет: прежним подписывать нельзя (v5.53). */
+                $keyWas = \App\Core\SupportChat::key();
                 Setting::set('support.chat', $chatUrl);
+                if (\App\Core\SupportChat::key() !== $keyWas || $chatUrl === '') Setting::delete('support.secret');
+                if ($chatUrl !== '' && $secret !== '') Setting::set('support.secret', $secret);
+                Setting::set('support.cabinet', !empty($_POST['cabinet']) ? '1' : '0');
                 break;
 
             case 'maintenance':

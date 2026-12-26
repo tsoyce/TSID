@@ -9,6 +9,9 @@ $appName = Setting::appName();
 $isAdminArea = str_starts_with((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/admin');
 /* Фон страниц (v4.84) — до <!DOCTYPE>: YouTube на фоне дописывает frame-src в политику. */
 $backdrop = \App\Core\Backdrop::layer($isAdminArea ? 'admin' : 'cabinet');
+/* Чат поддержки (v5.53). В админке стоит скрытым: переход в кабинет идёт без
+   перезагрузки, и политика страницы остаётся от первого экрана. */
+$support = $user && App\Core\SupportChat::inCabinet() ? App\Core\SupportChat::onScreen() : '';
 ?>
 <!DOCTYPE html>
 <?php $themeDefault = App\Core\Appearance::lookEverywhere() ? App\Core\Bridge::defaultTheme(null) : null; ?>
@@ -289,6 +292,7 @@ $navHome = $user ? ($isAdminArea ? '/admin' : '/profile') : '/login';
 <?php endforeach; ?>
 </div>
 
+<?= support_chat($support) ?>
 <script src="<?= esc(asset('assets/js/app.js')) ?>" defer></script>
 <?= branding_group_script() ?>
 <?php if ($user): ?><script src="<?= esc(asset('assets/js/palette.js')) ?>" defer></script><?php endif; ?>

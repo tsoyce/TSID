@@ -1147,25 +1147,50 @@ body.popup .page-footer { display: none; }
   /* Подвал экрана входа прижат к низу: снизу и так поля страницы. */
   padding-bottom: 0;
 }
-/* Чат поддержки на экранах входа (v5.52): окно в углу, на телефоне — весь экран. */
+/* Чат поддержки (v5.52, кнопка в углу — v5.53): окно над кнопкой, на телефоне — весь экран. */
 .support-open {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
   color: var(--text); font: inherit; cursor: pointer;
 }
 .support-open:hover { background: var(--surface-2); }
-.support {
-  position: fixed; inset: auto 20px 20px auto; width: 400px; height: min(660px, calc(100dvh - 40px));
-  max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 24px;
-  background: var(--surface); box-shadow: var(--shadow-3); overflow: hidden;
+:root { --support-space: 0px; --support-top: 0px; --support-high: 100dvh; }
+:root:has(.support-tab:not([hidden])) { --support-space: 72px; }
+.support-tab {
+  position: fixed; z-index: var(--z-sticky); right: 20px; bottom: calc(20px + var(--dock-space));
+  display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ink); color: var(--on-ink); box-shadow: var(--shadow-3); cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
+.support-tab[hidden] { display: none; }
+.support-tab:hover { transform: translateY(-2px); }
+.support-tab:active { transform: scale(.96); }
+.support-tab i {
+  position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  background: var(--danger); color: #fff; font: 600 var(--fs-12)/20px var(--font-ui); text-align: center;
+}
+.support {
+  position: fixed; z-index: var(--z-drawer); inset: auto 20px calc(88px + var(--dock-space)) auto;
+  width: 400px; height: min(660px, calc(100dvh - 108px - var(--dock-space)));
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 24px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); overflow: hidden;
+}
+body.popup .support { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
 .support[open] { animation: fade var(--dur-fast) var(--ease-out); }
-.support::backdrop { background: rgb(0 0 0 / .28); }
-.support iframe { display: block; width: 100%; height: 100%; border: 0; }
+.support iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; opacity: 0; }
+.support.is-ready iframe { opacity: 1; }
+.support-wait { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--text-2); }
+.support.is-ready .support-wait { display: none; }
 .support-close { position: absolute; top: 12px; right: 12px; z-index: 1; }
+/* У живого чата в шапке свой крестик: второй поверх него не нужен. */
+.support[data-live="1"].is-ready .support-close { display: none; }
 @media (max-width: 560px) {
-  .support { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  .support { inset: auto 0 auto 0; top: var(--support-top); width: 100%; height: var(--support-high); border: 0; border-radius: 0; }
   .support-open { min-height: 44px; }
+  .support-tab { right: 16px; bottom: calc(16px + var(--dock-space)); }
+  /* Подвал остаётся доступен: кнопка не лежит на его последней строке. */
+  body:has(.dock):has(.support-tab:not([hidden])) { padding-bottom: calc(var(--dock-space) + var(--support-space)); }
+  :root.has-support { overflow: hidden; }
 }
 /* Код ошибки крупно и приглушённо: цифра, а не заголовок — читать её незачем,
    она нужна тем, кто пишет в поддержку. */
@@ -1482,14 +1507,14 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
    Снизу — запас под док: на телефоне облачко ложилось прямо на навигацию. */
 .toasts {
   position: fixed; z-index: var(--z-toast);
-  bottom: calc(20px + var(--dock-space)); right: 20px;
+  bottom: calc(20px + var(--dock-space) + var(--support-space)); right: 20px;
   display: flex; flex-direction: column-reverse; gap: 8px; max-width: 360px;
   pointer-events: none;
 }
 /* v5.38: пока внизу плывёт полоса «Сохранить», тосты встают над ней. На
    телефоне тост ошибки (он не гаснет сам) ложился прямо на кнопку, и
    сохранить исправленное было нельзя, пока не закроешь сообщение. */
-:root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }
+:root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space) + var(--support-space)); }
 .toast {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 12px 16px 12px 14px; border-radius: 999px;

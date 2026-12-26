@@ -21,6 +21,12 @@ use App\Oidc\EventDispatcher;
 /** Профиль: карточка, редактирование, аватары, сессии, сервисы (§5.1). */
 final class ProfileController
 {
+    /** Билет чату поддержки (v5.53). Чужой сайт его не прочтёт: CORS здесь нет. */
+    public function supportTicket(): never
+    {
+        json_response(['ticket' => \App\Core\SupportChat::ticket(Auth::check() ? Auth::user() : null)]);
+    }
+
     public function index(): never
     {
         $user = Auth::user();

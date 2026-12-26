@@ -51,6 +51,9 @@ $router->get('/fedcm/accounts', [FedCmController::class, 'accounts'], ['api']);
 $router->get('/fedcm/client-metadata', [FedCmController::class, 'clientMetadata'], ['api']);
 $router->post('/fedcm/assertion', [FedCmController::class, 'assertion'], ['api']);
 
+/* --- Чат поддержки (v5.53): билет вошедшего. Без флага auth: гостю — пустой билет, а не вход. --- */
+$router->get('/support/ticket', [ProfileController::class, 'supportTicket']);
+
 /* --- Аутентификация (§5.1) --- */
 $router->get('/', [AuthController::class, 'home']);
 $router->get('/login', [AuthController::class, 'showLogin']);
