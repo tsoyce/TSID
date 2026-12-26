@@ -78,8 +78,8 @@ function sso_on_user_restored(string $sub, array $payload): bool
 /**
  * Профиль изменился: имя, почта, аватар.
  *
- * Свежие данные брать из /userinfo — в событии их нет намеренно, чтобы
- * подпись не таскала персональные данные по сети лишний раз.
+ * Свежие данные приходят вместе с событием: $payload['claims'], те же, что при
+ * входе (с 5.15). Нет в них picture — аватар удалён.
  */
 function sso_on_user_updated(string $sub, array $payload): bool
 {
