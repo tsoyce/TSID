@@ -4692,7 +4692,7 @@ $mutations = [
     [
         'why'   => 'тосты снова ложатся на полосу «Сохранить» (v5.38)',
         'file'  => 'public/assets/css/app.css',
-        'from'  => ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }
+        'from'  => ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space) + var(--support-space)); }
 ',
         'to'    => '',
         'check' => 'tests/ui_fixes.php',
