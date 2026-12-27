@@ -318,7 +318,7 @@ ok(str_contains($req, '<button class="btn btn-secondary btn-s" type="submit" nam
 ok(str_contains($cc, "        \$errors = array_filter([\$urlError, \$backError, \$slugError]);")
     && str_contains($cc, "        foreach (\$errors as \$err) Flash::error((string)\$err);"),
     'неверные адрес, приёмник и машинное имя называются все, а не только первое');
-ok(str_contains($app, ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space)); }'),
+ok(str_contains($app, ':root:has(.form-actions:not(.is-rest)) .toasts { bottom: calc(84px + var(--dock-space) + var(--support-space)); }'),
     'тосты встают над плывущей полосой «Сохранить», а не на неё');
 ok(str_contains($cc, "Flash::info(t('Портал пока не отвечает манифестом — причина под кнопкой.'));"),
     'причина молчания портала — одной строкой под кнопкой, без повтора во всплывашке');

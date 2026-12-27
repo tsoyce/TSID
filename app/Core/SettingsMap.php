@@ -68,7 +68,7 @@ final class SettingsMap
              'perm' => 'settings.read', 'owner' => false],
             ['key' => 'support', 'group' => 'auth', 'icon' => 'message',
              'title' => 'Помощь', 'route' => '/admin/settings/section/support',
-             'desc' => 'Чат поддержки на экранах входа',
+             'desc' => 'Чат поддержки на экранах входа и в кабинете',
              'perm' => 'settings.read', 'owner' => false],
             /* Блокировки (v4.72): адреса, с которых не открывается ни одна страница. */
             ['key' => 'blocks', 'group' => 'auth', 'icon' => 'lock',

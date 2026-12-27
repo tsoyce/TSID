@@ -100,30 +100,102 @@
     paintThemeIcon(t, next);
   });
 
-  /* ---------- Чат поддержки на экранах входа (v5.52) ----------
+  /* ---------- Чат поддержки (v5.52, кнопка в углу и разговор с окном — v5.53) ----------
      Рамка заводится по первому нажатию и остаётся: закрыл и открыл — разговор
-     на месте. Тема страницы уходит в адрес: скрипта чата здесь нет, сказать
-     рамке больше нечем. */
-  document.addEventListener('click', function (e) {
+     на месте. Скрипта чата здесь нет; окно, которое понимает сообщения
+     (data-live), узнаёт из них тему, страницу и билет вошедшего. */
+  (function () {
     var box = document.querySelector('[data-support]');
     if (!box) return;
-    if (e.target.closest('[data-support-open]')) {
-      if (!box.querySelector('iframe')) {
-        var f = document.createElement('iframe');
-        f.title = box.getAttribute('aria-label');
-        f.setAttribute('sandbox', box.dataset.sandbox);
-        f.referrerPolicy = 'origin';
-        var u = new URL(box.dataset.src);
-        u.searchParams.set('frame', '1');
-        u.searchParams.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-        f.src = u.href;
-        box.appendChild(f);
-      }
-      box.showModal();
-    } else if (e.target === box || e.target.closest('[data-support-close]')) {
-      box.close();
+    var tab = document.querySelector('.support-tab');
+    var live = box.dataset.live === '1';
+    var wait = box.querySelector('[data-support-wait]');
+    var src = new URL(box.dataset.src);
+    var frame = null, ready = false, late = 0;
+    var theme = function () { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; };
+    /* Без строки запроса: в ней бывают одноразовые ключи входа. */
+    var page = function () { return { url: location.origin + location.pathname, title: document.title }; };
+    var tell = function (type, data) {
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ sitechat: type }, data), src.origin);
+    };
+    function load() {
+      frame = document.createElement('iframe');
+      frame.title = box.getAttribute('aria-label');
+      frame.setAttribute('sandbox', box.dataset.sandbox);
+      frame.referrerPolicy = 'origin';
+      if (live) src.search = '';
+      else src.searchParams.set('theme', theme());
+      if (!live) frame.addEventListener('load', function () { box.classList.add('is-ready'); });
+      frame.src = src.href;
+      box.appendChild(frame);
+      late = live ? setTimeout(function () {
+        frame.remove();
+        frame = null;
+        wait.textContent = (window.ssoI18n || {}).supportGone || wait.textContent;
+      }, 12000) : 0;
     }
-  });
+    function show(on) {
+      if (on === box.open) return;
+      if (on) {
+        if (!frame) load();
+        box.show();
+        fit();
+      } else {
+        box.close();
+        var from = document.querySelector('[data-support-open]');
+        if (from) from.focus({ preventScroll: true });
+      }
+      if (tab) tab.setAttribute('aria-expanded', String(on));
+      document.documentElement.classList.toggle('has-support', on);
+      if (on) unread(0);
+      if (ready) tell(on ? 'open' : 'close', { page: page(), theme: theme() });
+    }
+    function unread(n) {
+      var dot = tab && tab.querySelector('[data-support-unread]');
+      if (!dot) return;
+      dot.hidden = !n;
+      dot.textContent = n > 99 ? '99+' : String(n || '');
+    }
+    /* Телефон: окно стоит над клавиатурой, поле ввода под неё не прячется. */
+    function fit() {
+      var v = window.visualViewport;
+      if (!v) return;
+      box.style.setProperty('--support-top', v.offsetTop + 'px');
+      box.style.setProperty('--support-high', v.height + 'px');
+    }
+    if (window.visualViewport) ['resize', 'scroll'].forEach(function (n) { window.visualViewport.addEventListener(n, fit); });
+    /* В админке отвечают, а не спрашивают; переход между экранами — без перезагрузки. */
+    function place() {
+      if (!tab) return;
+      tab.hidden = /^\/admin(\/|$)/.test(location.pathname);
+      if (tab.hidden) show(false);
+    }
+    place();
+    document.addEventListener('sso:page', place);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-support-open]')) show(!box.open);
+      else if (e.target.closest('[data-support-close]')) show(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.open) show(false); });
+    new MutationObserver(function () { tell('theme', { theme: theme() }); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('message', function (e) {
+      if (!live || !frame || e.source !== frame.contentWindow || e.origin !== src.origin || !e.data) return;
+      var said = e.data.sitechat, mine = frame;
+      if (said === 'ready') {
+        clearTimeout(late);
+        ready = true;
+        box.classList.add('is-ready');
+        tell('init', { open: box.open, theme: theme(), page: page() });
+      } else if (said === 'ticket') {
+        fetch('/support/ticket', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function () { return {}; })
+          .then(function (d) { if (frame === mine) tell('ticket', { ticket: String(d.ticket || '') }); });
+      } else if (said === 'close') show(false);
+      else if (said === 'state') unread(box.open ? 0 : Number(e.data.unread) || 0);
+    });
+  })();
 
   /* Мобильный бургер удалён в v4.3.8: планку `.topbar` в макете заменил
      островок, а разделы, которые бургер разворачивал, живут в нижнем доке.
