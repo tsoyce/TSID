@@ -104,10 +104,22 @@ ok(json_decode($guest[1], true) === ['ticket' => ''], 'гостю — пусто
 \App\Core\DB::run('DELETE FROM {rate_limits}');
 [, $lp] = http('GET', SSO . '/login');
 http('POST', SSO . '/login', ['_csrf' => csrfOf($lp), 'identity' => 'admin@test.local', 'password' => 'correct-horse-battery']);
+$policy = static function (string $path): string {
+    file_get_contents(SSO . $path, false, stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => 10]]));
+    $all = array_values(array_filter($http_response_header ?? [], static fn(string $h): bool => stripos($h, 'Permissions-Policy:') === 0));
+    return count($all) === 1 ? trim(substr($all[0], 19)) : 'заголовков: ' . count($all);
+};
 $mine = static fn(string $path): string => http('GET', SSO . $path)[1];
 $cabinet = $mine('/profile');
 ok(str_contains($cabinet, 'class="isle"') && str_contains($cabinet, 'data-support-open') && str_contains($cabinet, 'data-live="1"'), 'кнопка в кабинете, окно понимает сообщения');
 ok(!str_contains($cabinet, $secret) && !str_contains($cabinet, 'chat.js'), 'на странице нет ни секрета, ни скрипта чата');
+ok(str_contains($policy('/login'), 'microphone=(self "https://chat.example.com")'), 'окну чата открыты камера и микрофон (v5.55)');
+ok(strpos($js, 'if (live) frame.allow =') < strpos($js, 'frame.src = src.href') && str_contains($js, 'if (live) frame.allow ='), 'рамке право дано до адреса (v5.55)');
+$set('https://chat.example.com/other/window');
+ok(str_contains($policy('/login'), 'microphone=()'), 'обычной рамке чужого чата нет (v5.55)');
+$set('');
+ok(str_contains($policy('/login'), 'microphone=()'), 'без чата никому (v5.55)');
+$set($live);
 $me = \App\Core\DB::row('SELECT * FROM {users} WHERE email = ?', ['admin@test.local']);
 $ticket = (string)(json_decode($mine('/support/ticket'), true)['ticket'] ?? '');
 [$h, $p, $sig] = explode('.', $ticket) + ['', '', ''];

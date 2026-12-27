@@ -123,6 +123,7 @@
       frame.title = box.getAttribute('aria-label');
       frame.setAttribute('sandbox', box.dataset.sandbox);
       frame.referrerPolicy = 'origin';
+      if (live) frame.allow = 'microphone; camera; display-capture; autoplay; fullscreen; screen-wake-lock';
       if (live) src.search = '';
       else src.searchParams.set('theme', theme());
       if (!live) frame.addEventListener('load', function () { box.classList.add('is-ready'); });

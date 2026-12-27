@@ -5342,6 +5342,20 @@ $mutations = [
         'to'    => "true",
         'check' => 'tests/support_chat.php',
     ],
+    [
+        'why'   => 'окну чата снова закрыты камера и микрофон (v5.55)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "header(\"Permissions-Policy: camera=\$allow",
+        'to'    => "header(\"X-Off: camera=\$allow",
+        'check' => 'tests/support_chat.php',
+    ],
+    [
+        'why'   => 'камера открыта и чужой рамке (v5.55)',
+        'file'  => 'app/Core/SupportChat.php',
+        'from'  => "        if (self::key() !== '') {\n            \$allow",
+        'to'    => "        if (\$url !== '') {\n            \$allow",
+        'check' => 'tests/support_chat.php',
+    ],
 ];
 
 if (in_array('--list', $argv, true)) {
