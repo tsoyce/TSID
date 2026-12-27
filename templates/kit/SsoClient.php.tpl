@@ -126,6 +126,21 @@ class SsoClient
             ['Authorization: Bearer ' . $accessToken]);
     }
 
+    /**
+     * Свежие данные людей портала, до 100 sub за раз (v5.54): sub => claims,
+     * те же, что при входе. Кого в ответе нет, тот недоступен порталу.
+     */
+    public function people(array $subs): array
+    {
+        $answer = $this->post($this->cfg['issuer'] . '/people', [
+            'sub' => implode(' ', $subs),
+            'client_id' => $this->cfg['client_id'],
+            'client_secret' => $this->cfg['client_secret'],
+        ]);
+        if (!isset($answer['people'])) throw new RuntimeException('people: ' . ($answer['error'] ?? 'нет ответа'));
+        return array_column($answer['people'], null, 'sub');
+    }
+
     /** Обновление токенов (offline_access). */
     public function refresh(string $refreshToken): array
     {

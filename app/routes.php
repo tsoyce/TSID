@@ -34,6 +34,7 @@ $router->post('/token', [OidcController::class, 'token'], ['api']);
 $router->get('/userinfo', [OidcController::class, 'userinfo'], ['api']);
 $router->post('/userinfo', [OidcController::class, 'userinfo'], ['api']);
 $router->post('/introspect', [OidcController::class, 'introspect'], ['api']);
+$router->post('/people', [OidcController::class, 'people'], ['api']);
 $router->post('/revoke', [OidcController::class, 'revoke'], ['api']);
 
 /* --- Установка моста (v4.22): портал приходит с билетом и забирает реквизиты

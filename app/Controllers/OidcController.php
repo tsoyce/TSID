@@ -22,6 +22,9 @@ use App\Oidc\TokenFlow;
 /** OIDC endpoints (§3.1). Тяжёлая логика — в App\Oidc\*. */
 final class OidcController
 {
+    /** Больше за раз не отдаём: ответ собирается по человеку, с ролями. */
+    private const PEOPLE_MAX = 100;
+
     public function discovery(): never
     {
         header('Cache-Control: public, max-age=3600');
@@ -110,6 +113,42 @@ final class OidcController
             $this->unauthorized('Token subject is no longer active');
         }
         json_response(IdToken::claims($user, $client, (string)$claims['scope']) + ['sub' => $user['public_id']]);
+    }
+
+    /**
+     * POST /people: client-auth + sub (до 100, через пробел) → claims людей (v5.54).
+     *
+     * Карточка человека на портале показывала то, что приехало при входе, а
+     * вход бывает раз в месяцы. /userinfo требует живого токена этого человека,
+     * Admin API отдаёт всех и потому порталу не выдаётся. Здесь портал своим
+     * секретом спрашивает только своих: тех, кто сам на него входил и чей
+     * доступ открыт. Набор claims — тот же, что при входе, по scope портала.
+     * Кого нет в ответе, того портал не видит: удалён, заблокирован, чужой —
+     * без объяснений, иначе по ответу искали бы людей.
+     */
+    public function people(): never
+    {
+        $client = TokenFlow::authenticateClient();
+        \App\Core\RateLimiter::guard('people:' . $client['client_id'], 120, 60);
+        $subs = array_values(array_unique(preg_split('/\s+/', trim((string)($_POST['sub'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: []));
+        if ($subs === []) TokenFlow::error('invalid_request', 'sub is required');
+        if (count($subs) > self::PEOPLE_MAX) {
+            TokenFlow::error('invalid_request', 'At most ' . self::PEOPLE_MAX . ' subs per request');
+        }
+        $rows = \App\Core\DB::all(
+            'SELECT u.* FROM {users} u JOIN {user_client_access} a ON a.user_id = u.id
+             WHERE a.client_id = ? AND a.status = ? AND a.last_login_at IS NOT NULL
+               AND u.public_id IN (' . implode(',', array_fill(0, count($subs), '?')) . ')',
+            [(int)$client['id'], 'active', ...$subs]);
+        $scope = implode(' ', array_merge(['openid'], $client['allowed_scopes']));
+        $people = [];
+        foreach ($rows as $user) {
+            if (User::canSignIn($user)) {
+                $people[] = IdToken::claims($user, $client, $scope);
+            }
+        }
+        header('Cache-Control: no-store');
+        json_response(['people' => $people]);
     }
 
     /** POST /introspect: client-auth + token → {active, …} (RFC 7662). */

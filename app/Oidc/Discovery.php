@@ -19,6 +19,8 @@ final class Discovery
             'end_session_endpoint' => $base . '/logout',
             'introspection_endpoint' => $base . '/introspect',
             'revocation_endpoint' => $base . '/revoke',
+            /* Нестандартное поле: свежие данные своих людей пачкой (v5.54). */
+            'people_endpoint' => $base . '/people',
             'scopes_supported' => ['openid', 'profile', 'email', 'phone', 'roles', 'offline_access'],
             'response_types_supported' => ['code'],
             'response_modes_supported' => ['query'],
