@@ -99,6 +99,13 @@ final class SupportChat
     {
         $url = self::url();
         if ($url !== '') Csp::allow('frame-src', (string)Csp::origin($url));
+        /* v5.55: звонок идёт внутри окна, а общий заголовок (index.php) запрещает
+           камеру и микрофон всем, рамке тоже. Открываем их адресу чата. `self`
+           обязателен: чего нет у страницы, того браузер не даст и рамке. */
+        if (self::key() !== '') {
+            $allow = '(self "' . Csp::origin($url) . '")';
+            header("Permissions-Policy: camera=$allow, microphone=$allow, display-capture=$allow, geolocation=()");
+        }
         return $url;
     }
 }
