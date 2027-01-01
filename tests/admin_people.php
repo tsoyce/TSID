@@ -84,7 +84,7 @@ try {
         "SELECT scope_id FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' ORDER BY scope_id", [$u, $caId]));
 
     [, $rp] = http('GET', SSO . "/admin/users/$u/roles");
-    ok(str_contains($rp, '<span class="cell-main">Админ портала</span>') && str_contains($rp, '<span class="mono">client_admin</span> · уровень 70'),
+    ok(str_contains($rp, '<span class="cell-main">Администратор портала</span>') && str_contains($rp, '<span class="mono">client_admin</span> · уровень 70'),
         'название роли впереди, машинное имя и уровень — строкой под ним');
     ok(str_contains($rp, '<a href="/admin/clients/' . $a . '">сервис Проба А ' . $stamp . '</a>'), 'область — ссылкой на сервис');
     ok(str_contains($rp, 'удалённый сервис #987654') && str_contains($rp, '>Убрать<') && !str_contains($rp, '>сервис #987654<'),
@@ -173,8 +173,8 @@ try {
         'удаление — не сплошной красной кнопкой; рядом — дорога в опасную зону');
     ok(pageClean($ac) && str_contains($ac, 'data-digits="account_number"'), 'номер аккаунта — клетками, страница целая');
     [, $acSuper] = http('GET', SSO . "/admin/users/$adminId/actions");
-    ok(str_contains($acSuper, 'Это суперадмин') && !str_contains($acSuper, 'value="block"') && !str_contains($acSuper, 'value="delete"'),
-        'суперадмину блокировку и удаление не предлагают — объясняют, почему');
+    ok(str_contains($acSuper, 'Это главный администратор') && !str_contains($acSuper, 'value="block"') && !str_contains($acSuper, 'value="delete"'),
+        'главному администратору блокировку и удаление не предлагают — объясняют, почему');
     DB::run("UPDATE {users} SET status = 'blocked' WHERE id = ?", [$u]);
     [, $acBlocked] = http('GET', SSO . "/admin/users/$u/actions");
     ok(str_contains($acBlocked, 'value="unblock"') && str_contains($acBlocked, 'Аккаунт заблокирован'), 'заблокированному — «Разблокировать»');

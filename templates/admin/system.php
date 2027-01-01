@@ -45,7 +45,7 @@ use App\Core\Housekeeping; ?>
 
   <div class="bento-card col-5">
     <div class="bc-title"><?= esc(t('Владелец инсталляции')) ?></div>
-    <p class="muted"><?= esc(t('Суперадминов может быть много: роль выдаётся в два клика, чтобы человек завёл портал. Владелец один, и только ему доступен этот раздел.')) ?></p>
+    <p class="muted"><?= esc(t('Главных администраторов может быть много: роль выдаётся в два клика, чтобы человек завёл портал. Владелец один, и только ему доступен этот раздел.')) ?></p>
     <?= kv_list([
       'Владелец сейчас' => $owner ? user_title($owner) : '—',
     ]) ?>
@@ -61,7 +61,7 @@ use App\Core\Housekeeping; ?>
     </form>
     <p class="hint mt-8"><?= esc(t('Владение переходит только после подтверждения получателем по ссылке из письма: отдать проект человеку, который в отпуске, не получится.')) ?></p>
     <?php else: ?>
-    <p class="hint mt-8"><?= esc(t('Передавать некому: суперадмин в системе один.')) ?></p>
+    <p class="hint mt-8"><?= esc(t('Передавать некому: главный администратор в системе один.')) ?></p>
     <?php endif; ?>
   </div>
 
@@ -173,7 +173,7 @@ use App\Core\Housekeeping; ?>
       <div class="row-between"><span><?= esc(t('Порталы: нужно поменять issuer в их конфиге')) ?></span>
         <span><?= count($consequences['clients']) ?></span></div>
       <?php if ($consequences['clients_no_admin'] !== []): ?>
-      <div class="row-between"><span class="text-danger"><?= esc(t('из них не с кем связаться (нет админа портала):')) ?>
+      <div class="row-between"><span class="text-danger"><?= esc(t('из них не с кем связаться (нет администратора портала):')) ?>
         <?= esc(implode(', ', array_column($consequences['clients_no_admin'], 'name'))) ?></span>
         <span><?= count($consequences['clients_no_admin']) ?></span></div>
       <?php endif; ?>

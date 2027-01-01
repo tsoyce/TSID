@@ -75,7 +75,7 @@ foreach ($files as $f) if (is_file($f)) $scan($f);
 
 /* Строки из КАТАЛОГОВ. Сканер выше ищет `t('…')` и потому их не видит: они
    лежат данными, а через t() проходят позже — в оболочке разделов
-   (`t($current['title'])`), в подписи уровня (`AccessLevel::title`), в сетке
+   (`t($current['title'])`), в подписи ступени (`Ladder::title`), в сетке
    прав (`t($title)`).
 
    Слепое пятно было настоящим: пятьдесят одна строка из ста девятнадцати не
@@ -84,7 +84,7 @@ foreach ($files as $f) if (is_file($f)) $scan($f);
    этом была зелёной. */
 $catalogFiles = array_merge(
     (array)glob('app/Core/*Map.php'),
-    ['app/Core/Permission.php', 'app/Core/AccessLevel.php',
+    ['app/Core/Permission.php', 'app/Core/Ladder.php',
      /* Каталог юридических документов: Legal::title() и titleAccusative()
         оборачивают эти строки в t(), а сканер их не видел — и заголовки
         «Политика конфиденциальности», «Пользовательское соглашение» числились
@@ -125,6 +125,8 @@ $catalogRe = [
    в истории объекта и не проверялся вовсе: английская карточка показывала
    историю по-русски, а отчёт был зелёным. */
 $fileRe = [
+    /* Девять ролей (v5.56): «ключ => название», выводятся через t(). */
+    'app/Core/RoleCatalog.php' => ["~^ {8}'[a-z]+' => '([^']+)',$~mu"],
     /* Подпись события и подпись группы событий для фильтра журнала (v4.71):
        ключ — машинное имя, значение — кириллица. Пар бывает по нескольку в
        строке, поэтому без привязки к началу. */
@@ -153,7 +155,8 @@ foreach ((array)glob('app/Core/*Map.php') as $mf) {
 foreach (array_merge($catalogFiles, array_keys($fileRe)) as $cf) {
     if (!is_file($cf)) continue;
     $src = (string)file_get_contents($cf);
-    foreach (array_merge($catalogRe, $fileRe[$cf] ?? []) as $re) {
+    /* Описания ролей лежат в базе и выводятся как есть — здесь только JOBS. */
+    foreach (array_merge($cf === 'app/Core/RoleCatalog.php' ? [] : $catalogRe, $fileRe[$cf] ?? []) as $re) {
         if (!preg_match_all($re, $src, $cm)) continue;
         foreach (array_slice($cm, 1) as $group) {
             foreach ($group as $raw) {

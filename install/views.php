@@ -8,7 +8,7 @@ function install_render(int $step, array $st, array $errors = []): void
     $e = 'install_esc';
     $csrf = $_SESSION['install_csrf'] ?? '';
     $d = $st['data'] ?? [];
-    $titles = ['Добро пожаловать', 'Проверка окружения', 'База данных', 'Миграции', 'Криптография', 'Суперадмин', 'Базовые настройки', 'Готово'];
+    $titles = ['Добро пожаловать', 'Проверка окружения', 'База данных', 'Миграции', 'Криптография', 'Главный администратор', 'Базовые настройки', 'Готово'];
     ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -48,7 +48,7 @@ function install_render_step(int $step, array $d, string $csrf, array $errors): 
         case 0: ?>
 <h2 style="text-align:center">Единая учётная запись экосистемы</h2>
 <p class="muted" style="text-align:center">Мастер поставит центральный SSO-сервер: проверит окружение,
-создаст базу, ключи подписи и аккаунт суперадмина. Обычно это занимает три минуты.</p>
+создаст базу, ключи подписи и аккаунт главного администратора. Обычно это занимает три минуты.</p>
 <form method="post" action="/install/?step=0">
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
   <button class="btn btn-primary btn-block" type="submit">Начать установку</button>
@@ -154,7 +154,7 @@ APP_KEY для шифрования секретов at rest, токен для 
 <?php endif; break;
 
         case 5: $a = $d['admin'] ?? []; ?>
-<h3>Шаг 5 — суперадмин</h3>
+<h3>Шаг 5 — главный администратор</h3>
 <form method="post" action="/install/?step=5">
   <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
   <div class="grid-2">
@@ -170,7 +170,7 @@ APP_KEY для шифрования секретов at rest, токен для 
       <button class="input-eye" type="button" data-pw-toggle="sa-pass">показать</button>
     </div>
   </div>
-  <button class="btn btn-primary btn-block" type="submit">Создать суперадмина</button>
+  <button class="btn btn-primary btn-block" type="submit">Создать главного администратора</button>
 </form>
 <?php break;
 
@@ -207,7 +207,7 @@ APP_KEY для шифрования секретов at rest, токен для 
   <div class="row mb-16">
     <input type="hidden" name="test_email" value="<?= $e($d['admin']['email'] ?? '') ?>">
     <button class="btn btn-secondary" type="button" data-ajax="smtp-out" data-ajax-action="smtp_test">Отправить тестовое письмо</button>
-    <span id="smtp-out" class="hint" style="white-space:pre-line">Письмо уйдёт на <?= $e($d['admin']['email'] ?? 'email суперадмина') ?></span>
+    <span id="smtp-out" class="hint" style="white-space:pre-line">Письмо уйдёт на <?= $e($d['admin']['email'] ?? 'email главного администратора') ?></span>
   </div>
   <label class="checkbox mb-16"><input type="checkbox" name="skip_mail" value="1"> Пропустить, настрою потом (письма лягут в очередь)</label>
   <button class="btn btn-primary btn-block" type="submit">Завершить установку</button>

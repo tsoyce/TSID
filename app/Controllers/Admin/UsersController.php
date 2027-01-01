@@ -353,7 +353,7 @@ final class UsersController extends AdminBase
         /* Вливаемый аккаунт исчезает. Последнего, кто может управлять
            системой, так не убрать — как и удалением. */
         if (in_array('superadmin', User::globalRoleSlugs((int)$dup['id']), true)) {
-            Flash::error(t('Вливаемый аккаунт — суперадмин. Оставьте его, а влейте другой, или сначала снимите роль.'));
+            Flash::error(t('Вливаемый аккаунт — главный администратор. Оставьте его, а влейте другой, или сначала снимите роль.'));
             redirect('/admin/users/' . (int)$user['id'] . '/merge?with=' . (int)$other['id']);
         }
         /* v5.4: и главный тоже. Влив свой аккаунт в суперадмина, admin
@@ -422,7 +422,7 @@ final class UsersController extends AdminBase
         switch ($action) {
             case 'block':
                 if (\App\Core\UserBlock::forbidden((int)$user['id'])) {
-                    Flash::error('Суперадмина нельзя заблокировать.');
+                    Flash::error('Главного администратора нельзя заблокировать.');
                     redirect($back);
                 }
                 \App\Core\UserBlock::apply($user, 'admin');
@@ -453,7 +453,7 @@ final class UsersController extends AdminBase
                обращения к прежнему номеру повисли бы в воздухе. */
             case 'account_number':
                 if (!Auth::isSuperadmin()) {
-                    Flash::error('Номер аккаунта меняет только суперадмин.');
+                    Flash::error('Номер аккаунта меняет только главный администратор.');
                     redirect($back);
                 }
                 $raw = (string)($_POST['account_number'] ?? '');
@@ -535,7 +535,7 @@ final class UsersController extends AdminBase
                     redirect('/admin/users/' . $user['id'] . '/danger');
                 }
                 if (in_array('superadmin', User::globalRoleSlugs((int)$user['id']), true)) {
-                    Flash::error('Суперадмина удалить нельзя: сначала снимите роль.');
+                    Flash::error('Главного администратора удалить нельзя: сначала снимите роль.');
                     redirect('/admin/users/' . $user['id'] . '/danger');
                 }
                 /* Набрать просят то, чем аккаунт назван, а не обязательно адрес:
@@ -599,7 +599,7 @@ final class UsersController extends AdminBase
 
             case 'delete':
                 if (in_array('superadmin', User::globalRoleSlugs((int)$user['id']), true)) {
-                    Flash::error('Суперадмина нельзя удалить.');
+                    Flash::error('Главного администратора нельзя удалить.');
                     redirect($back);
                 }
                 User::update((int)$user['id'], ['status' => 'deleted', 'deleted_at' => now()]);

@@ -102,7 +102,7 @@ $rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byC
     5 => ['name' => 'Портал', 'roles' => [$role(['id' => 11, 'slug' => 'admin', 'name' => 'Администратор', 'access_level' => 70,
         'is_system' => 0, 'client_id' => 5, 'client_slug' => 'p', 'client_name' => 'Портал'])]],
 ], 'system' => [
-    $role(['id' => 7, 'slug' => 'client_admin', 'name' => 'Админ портала', 'description' => 'Люди и роли своего портала',
+    $role(['id' => 7, 'slug' => 'client_admin', 'name' => 'Администратор портала', 'description' => 'Люди и роли своего портала',
         'users_count' => 6, 'access_level' => 70]),
     $role(['id' => 8, 'slug' => 'editor', 'name' => 'Редактор', 'is_system' => 0, 'users_count' => 2]),
     $role(['id' => 9, 'slug' => 'reader', 'name' => 'Читатель']),
@@ -111,7 +111,7 @@ $rl = View::fetch('admin/roles', ['isGlobalAdmin' => true, 'clients' => [], 'byC
    таблицы, где её можно удалить. */
 $stepOf = static fn(string $step): string
     => preg_match('~<li class="rung[^"]*" data-step="' . $step . '">(.*?)</li>~s', $rl, $m) ? $m[1] : '';
-ok(str_contains($stepOf('portal_admin'), '<a class="role-chip" href="/admin/roles/7">Админ портала<span class="role-chip-n">6</span></a>'),
+ok(str_contains($stepOf('portal_admin'), '<a class="role-chip" href="/admin/roles/7">Администратор портала<span class="role-chip-n">6</span></a>'),
     'встроенная роль — на своей ступени, с числом людей');
 ok(str_contains($stepOf('user'), '<a class="role-chip" href="/admin/roles/9">Читатель</a>'),
     'роль без людей — на своей ступени и без «· 0»');

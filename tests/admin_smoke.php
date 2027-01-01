@@ -33,7 +33,7 @@ foreach (['smoke-victim@test.local', 'smoke-second-admin@test.local', 'smoke-num
 \App\Core\DB::run('UPDATE {users} SET totp_secret = NULL, totp_enabled_at = NULL WHERE email = ?', ['admin@test.local']);
 
 
-echo "═══ Вход суперадмина ═══\n";
+echo "═══ Вход главного администратора ═══\n";
 [, $login] = http('GET', SSO . '/login');
 $csrf = csrfOf($login);
 [$st, , $loc] = http('POST', SSO . '/login', ['_csrf' => $csrf, 'identity' => 'admin@test.local', 'password' => 'correct-horse-battery']);
@@ -331,7 +331,7 @@ ok($u['status'] === 'blocked', 'блокировка применилась');
 $u = \App\Models\User::find($uid);
 ok($u['status'] !== 'blocked', 'разблокировка применилась');
 
-echo "═══ Номер аккаунта: правка суперадмином ═══\n";
+echo "═══ Номер аккаунта: правка главным администратором ═══\n";
 $wasNumber = (string)(\App\Models\User::find($uid)['account_number'] ?? '');
 ok($wasNumber !== '', 'номер выдан при создании аккаунта');
 
@@ -340,7 +340,7 @@ $free = \App\Core\AccountNumber::generate();
 http('POST', SSO . "/admin/users/$uid/action",
     ['_csrf' => $csrf, 'action' => 'account_number',
      'account_number' => \App\Core\AccountNumber::format($free)]);
-ok((string)\App\Models\User::find($uid)['account_number'] === $free, 'суперадмин сменил номер');
+ok((string)\App\Models\User::find($uid)['account_number'] === $free, 'главный администратор сменил номер');
 
 /* Контрольная цифра обязана сходиться: иначе номер нельзя проверить на слух. */
 $bad = substr($free, 0, 8) . ((int)substr($free, 8, 1) === 7 ? '3' : '7');
@@ -2137,7 +2137,7 @@ echo "═══ Системный раздел владельца (v4.2) ══
 $ownerId = \App\Core\Owner::id();
 ok($ownerId !== null, 'владелец определён');
 ok($ownerId === (int)\App\Models\User::findByEmail('admin@test.local')['id'],
-    'владелец — старейший суперадмин, то есть тот, кто ставил систему');
+    'владелец — старейший главный администратор, то есть тот, кто ставил систему');
 
 [$st, $sysPage] = http('GET', SSO . '/admin/system');
 ok($st === 200 && str_contains($sysPage, 'Владелец инсталляции'), 'владельцу раздел открывается',
@@ -2161,7 +2161,7 @@ $otherId = \App\Models\User::create(['email' => 'smoke-second-admin@test.local',
 http('POST', SSO . '/login', ['_csrf' => csrfOf($lp), 'identity' => 'smoke-second-admin@test.local',
     'password' => 'correct-horse-battery'], [], $otherJar);
 [$st] = http('GET', SSO . '/admin', [], [], $otherJar);
-ok($st === 200, 'второй суперадмин в админку заходит');
+ok($st === 200, 'второй главный администратор в админку заходит');
 [$st] = http('GET', SSO . '/admin/system', [], [], $otherJar);
 ok($st === 404, 'не владельцу раздел не существует (404, а не 403)', "status=$st");
 [, $otherHome] = http('GET', SSO . '/admin', [], [], $otherJar);
@@ -2688,12 +2688,12 @@ ok((int)\App\Core\DB::val('SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? A
     [$dupUid, $dupRole]) === 0, 'и отзыв системной роли её находит');
 \App\Models\User::purge($dupUid);
 
-echo "═══ Одна роль «Админ портала» вместо копии на каждый портал ═══\n";
+echo "═══ Одна роль «Администратор портала» вместо копии на каждый портал ═══\n";
 /* Фаза 2 SCOPES.md. Раньше `ensureClientAdmin()` заводил строку роли на каждый
    подключённый сервис: три роли по смыслу — `3 + N` строк по факту, и все в
    одном плоском списке в карточке человека. */
 $caCount = (int)\App\Core\DB::val('SELECT COUNT(*) FROM {roles} WHERE slug = ?', ['client_admin']);
-ok($caCount === 1, 'роль «Админ портала» в справочнике одна', 'найдено: ' . $caCount);
+ok($caCount === 1, 'роль «Администратор портала» в справочнике одна', 'найдено: ' . $caCount);
 ok((int)\App\Core\DB::val('SELECT COUNT(*) FROM {roles} WHERE slug = ? AND client_id IS NOT NULL',
     ['client_admin']) === 0, 'портальных копий не осталось');
 
@@ -3245,7 +3245,7 @@ ok((int)\App\Core\DB::val('SELECT COUNT(*) FROM {audit_log} WHERE event = ?', ['
 /* Суперадмина зона не даёт удалить: это отрезало бы систему от управления. */
 $superId = (int)\App\Models\User::findByEmail('admin@test.local')['id'];
 [, $sdz] = http('GET', SSO . "/admin/users/$superId/danger");
-ok(str_contains($sdz, 'Сначала снимите роль'), 'суперадмина зона удалять не предлагает');
+ok(str_contains($sdz, 'Сначала снимите роль'), 'главного администратора зона удалять не предлагает');
 
 /* Маска IP — только в своём профиле, в админке адрес всегда целиком. */
 [, $logsPage] = http('GET', SSO . '/admin/logs');
@@ -3295,7 +3295,7 @@ http('POST', SSO . "/admin/roles/$superRoleId/permissions",
     ['_csrf' => $csrf, 'perms' => ['users.read'], 'access_level' => '10']);
 ok(\App\Models\Role::permissions($superRoleId) === []
     && (int)\App\Core\DB::val('SELECT access_level FROM {roles} WHERE id = ?', [$superRoleId]) === 91,
-    'права и уровень суперадмина не редактируются');
+    'права и уровень главного администратора не редактируются');
 
 http('POST', SSO . "/admin/roles/$adminRoleId/permissions",
     ['_csrf' => $csrf, 'perms' => ['users.read'], 'access_level' => '500']);
@@ -3617,7 +3617,7 @@ if (\App\Core\PortalManifest::ready()) {
     http('POST', SSO . '/admin/clients/' . $cardCid . '/action', [
         '_csrf' => csrfOf($seen3), 'action' => 'role_level', 'role_id' => $legacyId, 'level' => 70]);
     $relevel = (int)(\App\Models\Role::find($legacyId)['access_level'] ?? 0);
-    ok($relevel === 70, 'список поднимает слово до «Админа портала»', 'уровень ' . $relevel);
+    ok($relevel === 70, 'список поднимает слово до «Администратора портала»', 'уровень ' . $relevel);
 }
 
 /* 5б. Событие по номеру через API: без него разбор упирается в пересылку
@@ -3832,7 +3832,7 @@ $demoSlug = 'demolish-' . bin2hex(random_bytes(3));
 ]);
 $demoId = (int)$demoId;
 /* Обвешиваем зависимостями — иначе проверять уборку не на чем. */
-$demoRole = \App\Models\Role::create($demoId, 'client_admin', 'Админ портала', 'смоук');
+$demoRole = \App\Models\Role::create($demoId, 'client_admin', 'Администратор портала', 'смоук');
 $someUser = (int)\App\Core\DB::val('SELECT id FROM {users} ORDER BY id LIMIT 1');
 \App\Models\Role::assign($someUser, (int)$demoRole);
 /* v5.24: роль портала сама открывает вход — строка доступа уже есть. */

@@ -29,6 +29,9 @@
  *     системной роли сетка свёрнута;
  *   · (5.22) в карточке человека роль выдаётся «где + что»: система,
  *     организация или портал; роль уместна там и ниже ступени выдающего;
+ *   · (5.56) тестера, аудитора, поддержку и главного администратора портал
+ *     получает по имени, а не по числу; главного администратора портала выдаёт
+ *     только владелец; «Кто с ролями» показывает все выдачи старше участника;
  *   · (5.23) роль на организацию вписывает в состав, уход из состава снимает
  *     её ступени; (5.24) роль на портал открывает вход, «Убрать» снимает роли
  *     портала, блокировка сильнее ступени.
@@ -96,18 +99,18 @@ $grants = static fn(int $uid, int $rid): int =>
 
 try {
     echo "── Одна функция: потолок этажа и «только ниже себя» ──\n";
-    ok(Ladder::refusal(70, 70, Scope::client(1)) !== null, 'админ портала не выдаёт админа портала');
+    ok(Ladder::refusal(70, 70, Scope::client(1)) !== null, 'администратор портала не выдаёт администратора портала');
     ok(Ladder::refusal(70, 60, Scope::client(1)) === null, 'а редактора — выдаёт');
     ok(Ladder::refusal(99, 80, Scope::client(1)) !== null, 'выше потолка портала (70) не выдаёт даже владелец');
-    ok(Ladder::refusal(99, 91, Scope::system()) === null, 'владелец выдаёт суперадмина');
-    ok(Ladder::refusal(91, 91, Scope::system()) !== null, 'суперадмин суперадмина — нет');
-    ok(Ladder::refusal(90, 80, Scope::org(1)) === null, 'админ SSO делает владельца организации');
+    ok(Ladder::refusal(99, 91, Scope::system()) === null, 'владелец выдаёт главного администратора');
+    ok(Ladder::refusal(91, 91, Scope::system()) !== null, 'главный администратор главного администратора — нет');
+    ok(Ladder::refusal(90, 80, Scope::org(1)) === null, 'администратор SSO делает владельца организации');
     ok(Ladder::refusal(90, 81, Scope::org(1)) !== null, 'но выше 80 в организации — никто');
 
     echo "\n── Уровни ролей стоят на ступенях ──\n";
     $adminRole = Role::findBySlug('admin');
     $auditorRole = Role::findBySlug('auditor');
-    ok((int)$adminRole['access_level'] === 90, 'Администратор — 90, «Админ SSO»', (string)$adminRole['access_level']);
+    ok((int)$adminRole['access_level'] === 90, 'Администратор — 90, «Администратор SSO»', (string)$adminRole['access_level']);
     ok((int)$auditorRole['access_level'] === 50, 'Аудитор — 50, «Наблюдатель»', (string)$auditorRole['access_level']);
 
     [$a] = Client::create(['name' => 'Лестница ' . $stamp, 'slug' => 'ladder-' . $stamp,
@@ -122,7 +125,7 @@ try {
     $lvl = AccessLevel::forClient(User::find($auditor), $a);
     ok($lvl < 70, 'аудитор приезжает в портал не админом', "уровень $lvl");
 
-    echo "\n── Админ SSO: ниже себя — да, равного — нет ──\n";
+    echo "\n── Администратор SSO: ниже себя — да, равного — нет ──\n";
     $admin = $person('admin');
     Role::assignScoped($admin, (int)$adminRole['id'], Scope::system());
     $peer = $person('peer');
@@ -156,9 +159,9 @@ try {
     [, $people_] = http('GET', SSO . "/admin/orgs/$org/people");
     http('POST', SSO . "/admin/orgs/$org/action", ['_csrf' => csrfOf($people_), 'action' => 'member_add',
         'user_id' => $vasya, 'role' => 'owner']);
-    ok(\App\Models\Org::roleOf($org, $vasya) === 'owner', 'владельца организации (80) админ SSO назначает');
+    ok(\App\Models\Org::roleOf($org, $vasya) === 'owner', 'владельца организации (80) администратор SSO назначает');
 
-    echo "\n── Админ портала: приглашения и флаги доверия ──\n";
+    echo "\n── Администратор портала: приглашения и флаги доверия ──\n";
     $pa = $person('portal');
     Role::assignScoped($pa, (int)Role::clientAdmin()['id'], Scope::client($a));
     $editorId = Role::create($a, 'editor', 'Редактор');
@@ -166,12 +169,12 @@ try {
     $roles[] = $editorId;
     $login('portal', $PORTAL_JAR);
     [$st, $inv] = http('GET', SSO . "/admin/clients/$a/invites", [], [], $PORTAL_JAR);
-    ok($st === 200, 'админ портала открывает приглашения', "код $st");
+    ok($st === 200, 'администратор портала открывает приглашения', "код $st");
     $count = static fn(): int => (int)DB::val('SELECT COUNT(*) FROM {invites} WHERE client_id = ?', [$a]);
     $was = $count();
     http('POST', SSO . "/admin/clients/$a/action", ['_csrf' => csrfOf($inv), 'action' => 'create_invite',
         'invite_role' => (int)Role::clientAdmin()['id'], 'invite_uses' => 50, 'invite_days' => 7], [], $PORTAL_JAR);
-    ok($count() === $was, 'приглашение с ролью админа портала не создаётся');
+    ok($count() === $was, 'приглашение с ролью администратора портала не создаётся');
     http('POST', SSO . "/admin/clients/$a/action", ['_csrf' => csrfOf($inv), 'action' => 'create_invite',
         'invite_role' => $editorId, 'invite_uses' => 1, 'invite_days' => 7], [], $PORTAL_JAR);
     ok($count() === $was + 1, 'с ролью редактора — создаётся');
@@ -180,7 +183,7 @@ try {
     http('POST', SSO . "/admin/clients/$a/update", ['_csrf' => csrfOf($req), 'name' => 'Лестница ' . $stamp,
         'base_url' => "https://ladder-$stamp.example", 'same_site_family' => 1, 'is_active' => 1], [], $PORTAL_JAR);
     $row = DB::row('SELECT is_trusted, same_site_family FROM {clients} WHERE id = ?', [$a]);
-    ok((int)$row['same_site_family'] === 0, 'тихий вход админ портала сам не включает');
+    ok((int)$row['same_site_family'] === 0, 'тихий вход администратор портала сам не включает');
     ok((int)$row['is_trusted'] === 1, 'и доверие не снимает');
 
     echo "\n── API: roles:write ──\n";
@@ -243,7 +246,7 @@ try {
         'выключенная организация своих не пускает');
     echo "\n── Слово портала (5.9) ──\n";
     $vocab = ['seller' => 20, 'editor' => 60, 'owner' => 70];
-    ok(Ladder::words($vocab, 80, []) === ['owner'], 'админ организации получает старшее слово портала');
+    ok(Ladder::words($vocab, 80, []) === ['owner'], 'администратор организации получает старшее слово портала');
     ok(Ladder::words($vocab, 65, []) === ['editor'], 'нет слова на ступень — ближайшее снизу');
     ok(Ladder::words(['editor' => 60], 20, []) === [], 'нет слова не выше ступени — список пуст');
     ok(Ladder::words(['seller' => 20, 'buyer' => 20], 20, ['buyer']) === ['buyer'],
@@ -297,9 +300,91 @@ try {
     ok(DB::all('SELECT role_id FROM {role_permissions} WHERE role_id = ?', [(int)($boss['id'] ?? 0)]) === [],
         'прав SSO слово не получило');
     ok((int)DB::val('SELECT COUNT(*) FROM {client_role_map}') === 0, 'карта пуста');
-    ok(User::rolesClaim($admin, $l) === ['boss'], 'админ SSO приезжает boss, как по карте',
+    ok(User::rolesClaim($admin, $l) === ['boss'], 'администратор SSO приезжает boss, как по карте',
         json_encode(User::rolesClaim($admin, $l)));
     ok(User::rolesClaim($buyer, $l) === ['member'], 'остальные — member, как по карте');
+
+    echo "\n── Роли по имени, а не по числу (5.56) ──\n";
+    $v = ['global_admin' => 70, 'admin' => 70, 'moderator' => 55, 'admin_tester' => 50, 'user' => 20];
+    foreach ([20 => 'user', 50 => 'user', 55 => 'moderator', 60 => 'moderator', 70 => 'admin', 90 => 'admin'] as $n => $word) {
+        ok(Ladder::words($v, $n, []) === [$word], "ступень $n без своей роли — $word", json_encode(Ladder::words($v, $n, [])));
+    }
+    ok(Ladder::words(['admin' => 70, 'admin_tester' => 20, 'user' => 20], 20, []) === ['user'],
+        'тестер на двадцатке не достаётся обычному человеку');
+    ok(Ladder::words($v, 50, [], ['auditor']) === ['user'], 'аудитор SSO тестером не становится');
+    ok(Ladder::words($v, 50, [], ['support']) === ['user'], 'поддержка — тоже');
+    ok(Ladder::words($v, 50, ['admin_tester']) === ['admin_tester'], 'кому тестера выдали, тот тестер');
+    ok(Ladder::words($v + ['auditor' => 50], 50, [], ['auditor']) === ['auditor'], 'аудитор SSO — аудитор и на портале');
+    ok(Ladder::words($v, 91, [], ['chief']) === ['global_admin'], 'главный администратор — главным и приезжает');
+    ok(Ladder::words(['superadmin' => 70, 'user' => 20], 90, []) === ['superadmin'],
+        'у портала один администратор, как его ни зови, — слово обычное');
+    ok(Ladder::words(['viewer' => 50, 'user' => 20], 60, []) === ['viewer'], 'наблюдатель выводится, как раньше');
+    foreach (['admin_tester' => 50, 'blog.tester' => 50, 'auditor' => 50, 'tech_support' => 50, 'global_admin' => 70,
+        'owner' => 70, 'editor' => 60, 'protester' => 20, 'seller' => 20] as $slug => $n) {
+        ok(\App\Core\RoleCatalog::levelForIncoming($slug) === $n, "портал прислал $slug — $n",
+            (string)\App\Core\RoleCatalog::levelForIncoming($slug));
+    }
+    ok(\App\Core\RoleCatalog::named('org_owner') === null, 'org_owner — организация, а не главный администратор');
+
+    [$n] = Client::create(['name' => 'Слова ' . $stamp, 'slug' => 'ladder-n-' . $stamp,
+        'base_url' => "https://ladder-n-$stamp.example", 'redirect_uris' => ["https://ladder-n-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-n-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'open']);
+    $n = (int)$n;
+    $clients[] = $n;
+    $words = [];
+    foreach (['global_admin' => 70, 'admin' => 70, 'admin_tester' => 20, 'auditor' => 50, 'user' => 20] as $slug => $lv) {
+        $words[$slug] = Role::create($n, $slug, $slug);
+        Role::setLevel($words[$slug], $lv);
+    }
+    (require __DIR__ . '/../migrations/039_nine_roles.php')();
+    ok((int)Role::find($words['admin_tester'])['access_level'] === 50, 'миграция поднимает тестера с двадцатки на 50');
+    ok((int)Role::find($words['user'])['access_level'] === 20, 'а участника — нет');
+    ok(User::rolesClaim($buyer, $n) === ['user'], 'обычный человек — user', json_encode(User::rolesClaim($buyer, $n)));
+    ok(User::rolesClaim($auditor, $n) === ['auditor'], 'аудитор SSO — auditor', json_encode(User::rolesClaim($auditor, $n)));
+    ok(User::rolesClaim($admin, $n) === ['admin'], 'администратор SSO — admin, не global_admin',
+        json_encode(User::rolesClaim($admin, $n)));
+    $chief = $person('chief');
+    Role::assignScoped($chief, (int)Role::findBySlug('superadmin')['id'], Scope::system());
+    ok(User::rolesClaim($chief, $n) === ['global_admin'], 'главный администратор — global_admin',
+        json_encode(User::rolesClaim($chief, $n)));
+    ok(Ladder::mayGrant($admin, Role::find($words['global_admin']), Scope::client($n)) !== null,
+        'главного администратора портала администратор SSO не выдаёт');
+    ok(Ladder::mayGrant($chief, Role::find($words['global_admin']), Scope::client($n)) !== null, 'и главный — равного — тоже');
+    ok(Ladder::mayGrant($admin, Role::find($words['admin']), Scope::client($n)) === null, 'обычного — выдаёт');
+    ok(Ladder::mayGrant($admin, $ownerRow = Role::find($ownerWord), Scope::client($w)) === null,
+        'где администратор один, он и зовётся owner, — выдаёт', (string)$ownerRow['slug']);
+    ok(!in_array('global_admin', array_column(array_filter(\App\Core\RoleOffer::grantable(Scope::client($n), $admin)), 'slug'), true),
+        'и в списке выдачи его не видит');
+    [$st] = bearer('POST', SSO . "/api/v1/users/$vPub/roles", $tok, ['role_id' => $words['global_admin'],
+        'scope' => 'client', 'client_id' => (string)Client::find($n)['client_id']]);
+    ok($st === 403 && $grants($vasya, $words['global_admin']) === 0, 'токен roles:write — тоже не выдаёт', "код $st");
+
+    echo "\n── Кто с ролями (5.56) ──\n";
+    Role::assignScoped($buyer, $words['admin_tester'], Scope::client($n), $admin);
+    $staff = Role::staff();
+    $of = static fn(int $uid): array => array_values(array_filter($staff, static fn(array $g): bool => (int)$g['user_id'] === $uid));
+    $line = $of($buyer)[0] ?? [];
+    ok(($line['job'] ?? '') === 'tester' && ($line['place_name'] ?? '') === 'Слова ' . $stamp && (int)($line['granted_by'] ?? 0) === $admin,
+        'строка: тестер, где, кто выдал', json_encode($line, JSON_UNESCAPED_UNICODE));
+    ok(($of($uncle)[0]['job'] ?? '') === 'admin' && ($of($uncle)[0]['place'] ?? '') === 'org:' . $wo, 'org_owner — администратор организации');
+    ok(($staff[0]['job'] ?? '') === 'owner'
+        && count(array_filter($staff, static fn(array $g): bool => (int)$g['user_id'] === (int)$staff[0]['user_id'] && $g['place'] === 'system:0')) === 1,
+        'первым — владелец, и одной строкой');
+    ok($of($vasya) !== [] && array_filter($staff, static fn(array $g): bool => $g['job'] === 'member') === [], 'участников в списке нет');
+    $login('admin', $JAR);
+    [$st, $page] = http('GET', SSO . '/admin/roles/people?job=tester');
+    ok($st === 200 && str_contains($page, "/admin/users/$buyer/roles") && !str_contains($page, "/admin/users/$uncle/roles"),
+        'страница открывается, фильтр по роли работает', "код $st");
+    /* Право roles.read — галочка, её могут выдать и администратору портала;
+       границу «вся установка» держит не она. */
+    $pc = Role::clientAdmin();
+    $pcPerms = Role::permissions((int)$pc['id']);
+    Role::setPermissions((int)$pc['id'], array_merge($pcPerms, ['roles.read']));
+    [$st] = http('GET', SSO . '/admin/roles/people', [], [], $PORTAL_JAR);
+    Role::setPermissions((int)$pc['id'], $pcPerms);
+    ok($st === 403, 'администратору портала список всей установки не открыт', "код $st");
+    Role::revokeScoped($buyer, $words['admin_tester'], Scope::client($n));
 
     echo "\n── Ступень слова — по лестнице (5.9) ──\n";
     /* Админу портала даём право правки ролей на время проверки: само право —
@@ -368,7 +453,7 @@ try {
     http('POST', SSO . "/admin/orgs/$wo/action", ['_csrf' => csrfOf($dOver), 'action' => 'rename',
         'name' => 'Захват ' . $stamp], [], $dJar);
     ok($st === 200 && DB::val('SELECT name FROM {orgs} WHERE id = ?', [$wo]) === 'Вася и внуки ' . $stamp,
-        'админ организации её не переименовывает правом владельца другой', "код $st");
+        'администратор организации её не переименовывает правом владельца другой', "код $st");
     @unlink($dJar);
 
     $loner = $person('loner');
@@ -386,11 +471,11 @@ try {
 
     echo "\n── Выдают только то, что по чину (5.10) ──\n";
     $offerSys = array_column(\App\Core\RoleOffer::grantable(Scope::system(), $admin), 'access_level', 'slug');
-    ok(isset($offerSys['auditor']) && max($offerSys) < 90, 'админу SSO к выдаче — только роли ниже 90',
+    ok(isset($offerSys['auditor']) && max($offerSys) < 90, 'администратору SSO к выдаче — только роли ниже 90',
         json_encode($offerSys));
     $offerPortal = array_column(\App\Core\RoleOffer::grantable(Scope::client($a), $pa), 'slug');
     ok(in_array('editor', $offerPortal, true) && !in_array('client_admin', $offerPortal, true),
-        'админу портала — редактор есть, админа портала нет', json_encode($offerPortal));
+        'администратору портала — редактор есть, администратора портала нет', json_encode($offerPortal));
     echo "\n── Карточка роли: ступень впереди, сетка — тонкая настройка (5.11) ──\n";
     $sa = $person('sa');
     Role::assignScoped($sa, (int)Role::findBySlug('superadmin')['id'], Scope::system());

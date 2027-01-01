@@ -181,7 +181,7 @@ $mutations = [
         'why'   => 'SCIM PUT снова пишет статус мимо общей блокировки',
         'file'  => 'app/Controllers/ScimController.php',
         'from'  => 'if ($block && \\App\\Core\\UserBlock::forbidden((int)$u[\'id\'])) {
-            $this->fail(403, \'mutability\', \'Суперадмина нельзя заблокировать\');
+            $this->fail(403, \'mutability\', \'Главного администратора нельзя заблокировать\');
         }
         if ($block) unset',
         'to'    => 'if ($block) unset',
@@ -2732,7 +2732,7 @@ $mutations = [
         'check' => 'tests/access_bounds.php',
     ],
     [
-        'why'   => 'admin снова делает ссылку входа в аккаунт суперадмина',
+        'why'   => 'admin снова делает ссылку входа в аккаунт главного администратора',
         'file'  => 'app/Controllers/Admin/UsersController.php',
         'from'  => "                if (in_array('superadmin', User::globalRoleSlugs((int)\$user['id']), true)) \$this->requireSuperadmin();\n                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
         'to'    => "                \$token = OneTimeToken::issue((int)\$user['id'], 'login_link');",
@@ -2780,7 +2780,7 @@ $mutations = [
         'check' => 'tests/access_bounds.php',
     ],
     [
-        'why'   => 'админ портала снова перезапускает события чужого портала',
+        'why'   => 'администратор портала снова перезапускает события чужого портала',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => "                        [\$eventId, (int)\$client['id']])) ErrorPage::render(404);",
         'to'    => "                        [\$eventId, (int)\$client['id']]) && false) ErrorPage::render(404);",
@@ -2949,21 +2949,21 @@ $mutations = [
         'check' => 'tests/small_bounds.php',
     ],
     [
-        'why'   => 'админ портала снова видит в карточке человека все его порталы',
+        'why'   => 'администратор портала снова видит в карточке человека все его порталы',
         'file'  => 'app/Controllers/Admin/UsersController.php',
         'from'  => "        \$access = \$this->inScope(Access::forUser((int)\$user['id']));",
         'to'    => "        \$access = Access::forUser((int)\$user['id']);",
         'check' => 'tests/small_bounds.php',
     ],
     [
-        'why'   => 'админ портала снова видит сессии человека по всей системе',
+        'why'   => 'администратор портала снова видит сессии человека по всей системе',
         'file'  => 'app/Controllers/Admin/UsersController.php',
         'from'  => "        \$user = \$this->person(\$id);\n        \$this->requireGlobalAdmin();",
         'to'    => "        \$user = \$this->person(\$id);",
         'check' => 'tests/small_bounds.php',
     ],
     [
-        'why'   => 'раздел только для глобального админа снова виден в карточке админу портала',
+        'why'   => 'раздел только для глобального админа снова виден в карточке администратору портала',
         'file'  => 'app/Core/ObjectMap.php',
         'from'  => "            if (!empty(\$s['global']) && !Auth::isAdmin()) continue;\n",
         'to'    => "",
@@ -3318,7 +3318,7 @@ $mutations = [
         'check' => 'tests/admin_people.php',
     ],
     [
-        'why'   => 'суперадмину снова предлагают заблокировать и удалить',
+        'why'   => 'главному администратору снова предлагают заблокировать и удалить',
         'file'  => 'templates/admin/user/actions.php',
         'from'  => "\$targetSuper = in_array('superadmin', App\\Models\\User::globalRoleSlugs(\$uid), true);",
         'to'    => "\$targetSuper = false;",
@@ -4088,14 +4088,14 @@ $mutations = [
         'check' => 'tests/ladder.php',
     ],
     [
-        'why'   => 'админ портала снова плодит админов приглашениями',
+        'why'   => 'администратор портала снова плодит админов приглашениями',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => '                if ($inviteRole !== null && ($why = \App\Core\Ladder::mayGrant(',
         'to'    => '                if (false && ($why = \App\Core\Ladder::mayGrant(',
         'check' => 'tests/ladder.php',
     ],
     [
-        'why'   => 'админ портала снова сам включает тихий вход',
+        'why'   => 'администратор портала снова сам включает тихий вход',
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => '        $trustAdmin = \App\Core\Auth::isAdmin();',
         'to'    => '        $trustAdmin = true;',
@@ -4192,6 +4192,49 @@ $mutations = [
         'file'  => 'app/Controllers/Admin/ClientsController.php',
         'from'  => '                if (!isset(\App\Core\Ladder::STEPS[$to])) {',
         'to'    => '                if (false) {',
+        'check' => 'tests/ladder.php',
+    ],
+    /* v5.56: роли со своей работой — по имени, а не по числу. */
+    [
+        'why'   => 'слово «тестер» снова достаётся всем, чьё число не ниже',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => "            if (\$named !== null && !\$own && !(\$named === 'chief' && !self::hasPlainAdmin(\$vocab, \$l))) continue;",
+        'to'    => '',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'аудитор SSO снова приезжает без своего слова',
+        'file'  => 'app/Models/User.php',
+        'from'  => "            if (\$named !== null && \$named !== 'chief') \$held[] = \$named;",
+        'to'    => '',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'главного администратора портала снова выдаёт любой администратор SSO',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => '        return self::hasPlainAdmin($vocab, $level) ? 91 : $level;',
+        'to'    => '        return $level;',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'токен roles:write снова раздаёт главных администраторов портала',
+        'file'  => 'app/Controllers/ApiController.php',
+        'from'  => '        $this->assertLadder((int)($role[\'access_level\'] ?? 0), $scope, \App\Core\Ladder::rank($role));',
+        'to'    => '        $this->assertLadder((int)($role[\'access_level\'] ?? 0), $scope);',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция больше не поднимает тестера с двадцатки',
+        'file'  => 'migrations/039_nine_roles.php',
+        'from'  => "['tester', 'auditor', 'support']",
+        'to'    => "['auditor', 'support']",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'список «Кто с ролями» снова открыт администратору портала',
+        'file'  => 'app/Controllers/Admin/RolesController.php',
+        'from'  => "        \$this->requirePerm('users.read');\n        \$this->requireGlobalAdmin();",
+        'to'    => "        \$this->requirePerm('users.read');",
         'check' => 'tests/ladder.php',
     ],
     /* v5.10: раздел организации — её владельцу; выдают только то, что по чину. */
@@ -4853,7 +4896,7 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'повторное «Добавить» снова понижает админа организации до участника (v5.41)',
+        'why'   => 'повторное «Добавить» снова понижает администратора организации до участника (v5.41)',
         'file'  => 'app/Controllers/Admin/OrgsController.php',
         'from'  => 'if (Org::isMember($orgId, (int)$user[\'id\'])) {',
         'to'    => 'if (false) {',
@@ -5054,14 +5097,14 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'админу портала снова ссылка в 403 (v5.43)',
+        'why'   => 'администратору портала снова ссылка в 403 (v5.43)',
         'file'  => 'templates/admin/client/roles.php',
         'from'  => '<?php if ($openCard): ?><a class="cell-main"',
         'to'    => '<?php if (true): ?><a class="cell-main"',
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => 'админу портала снова «Удалить», ведущее в 403 (v5.43)',
+        'why'   => 'администратору портала снова «Удалить», ведущее в 403 (v5.43)',
         'file'  => 'templates/admin/client/roles.php',
         'from'  => '<?php if (empty($r[\'is_system\']) && $mayDelete): ?>',
         'to'    => '<?php if (empty($r[\'is_system\'])): ?>',

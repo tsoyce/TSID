@@ -70,7 +70,7 @@ function followAll(string $url, int $max = 6): array
     return $last;
 }
 
-echo "═══ 1. Вход суперадмина ═══\n";
+echo "═══ 1. Вход главного администратора ═══\n";
 [, $loginPage] = http('GET', SSO . '/login');
 $csrf = csrfOf($loginPage);
 [$st, , $loc] = http('POST', SSO . '/login', [
@@ -133,7 +133,7 @@ preg_match('~id="setup" readonly value="[^"]*/setup/([^"]+)"~', $card, $m);
 $setupToken = $m[1] ?? '';
 ok(str_starts_with($clientId, 'cli_'), 'client_id выдан: ' . $clientId);
 ok(strlen($clientSecret) > 40, 'client_secret показан один раз');
-ok($setupToken !== '', 'setup-ссылка для админа портала сгенерирована');
+ok($setupToken !== '', 'setup-ссылка для администратора портала сгенерирована');
 [, $cardAgain] = http('GET', SSO . '/admin/clients/' . $clientDbId . '/artifacts');
 ok(!str_contains($cardAgain, $clientSecret), 'при повторном открытии секрет уже не показывается');
 

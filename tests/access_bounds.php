@@ -89,18 +89,18 @@ try {
     echo "── Приглашение: роль только из области портала ──\n";
     $a = $client('Граница А ' . $stamp);
     [, $inv] = http('GET', SSO . "/admin/clients/$a/invites");
-    ok(!preg_match('~<option value="' . (int)$superRole['id'] . '"~', $inv), 'суперадмина в списке ролей приглашения нет');
+    ok(!preg_match('~<option value="' . (int)$superRole['id'] . '"~', $inv), 'главного администратора в списке ролей приглашения нет');
     $before = (int)DB::val('SELECT COUNT(*) FROM {invites} WHERE client_id = ?', [$a]);
     http('POST', SSO . "/admin/clients/$a/action", ['_csrf' => csrfOf($inv), 'action' => 'create_invite',
         'invite_role' => (int)$superRole['id'], 'invite_uses' => 1, 'invite_days' => 1]);
     ok((int)DB::val('SELECT COUNT(*) FROM {invites} WHERE client_id = ?', [$a]) === $before,
-        'приглашение с ролью суперадмина подделкой формы не создаётся');
+        'приглашение с ролью главного администратора подделкой формы не создаётся');
 
     /* Старый инвайт, созданный до починки: приём не выдаёт системную роль. */
     $guest = $person(['email' => "bounds-guest-$stamp@test.local"]);
     $token = \App\Models\Invite::create($a, ['role_id' => (int)$superRole['id']], $superId);
     \App\Models\Invite::accept(\App\Models\Invite::findUsable($token), $guest);
-    ok(!in_array('superadmin', User::globalRoleSlugs($guest), true), 'приём старого инвайта суперадмином не делает');
+    ok(!in_array('superadmin', User::globalRoleSlugs($guest), true), 'приём старого инвайта главным администратором не делает');
     ok(\App\Models\Access::get($guest, $a) !== null, 'а доступ к порталу по нему выдаётся, как раньше');
 
     $ca = Role::clientAdmin();
@@ -109,7 +109,7 @@ try {
     ok((int)DB::val("SELECT COUNT(*) FROM {user_roles} WHERE user_id = ? AND role_id = ? AND scope_type = 'client' AND scope_id = ?",
         [$guest, (int)$ca['id'], $a]) === 1, 'уместная роль выдаётся в области портала');
 
-    echo "\n── Админ без суперадмина ──\n";
+    echo "\n── Админ без главного администратора ──\n";
     $adminRole = Role::findBySlug('admin');
     $plain = $person(['email' => "bounds-admin-$stamp@test.local",
         'password_hash' => password_hash('bounds-password-1', PASSWORD_ARGON2ID)]);
@@ -121,7 +121,7 @@ try {
     $links = static fn(): int => (int)DB::val("SELECT COUNT(*) FROM {one_time_tokens} WHERE user_id = ? AND type = 'login_link'", [$superId]);
     $was = $links();
     [$st] = http('POST', SSO . "/admin/users/$superId/action", ['_csrf' => $csrf, 'action' => 'login_link'], [], $ADMIN_JAR);
-    ok($st === 403 && $links() === $was, 'ссылку входа в аккаунт суперадмина admin не получает', "код $st");
+    ok($st === 403 && $links() === $was, 'ссылку входа в аккаунт главного администратора admin не получает', "код $st");
     [$st] = http('GET', SSO . '/admin/tools/settings.json?with_secrets=1', [], [], $ADMIN_JAR);
     ok($st === 403, 'настройки с секретами admin не скачивает', "код $st");
 
@@ -134,7 +134,7 @@ try {
     [$st] = bearer('PATCH', SSO . '/scim/v2/Users/' . $superPub, $all,
         ['Operations' => [['op' => 'replace', 'path' => 'active', 'value' => false]]]);
     ok($st === 403 && DB::val('SELECT status FROM {users} WHERE id = ?', [$superId]) === 'active',
-        'суперадмина SCIM не блокирует', "код $st");
+        'главного администратора SCIM не блокирует', "код $st");
 
     $victim = $person(['email' => "bounds-victim-$stamp@test.local"]);
     DB::insert('refresh_tokens', ['token_hash' => hash('sha256', random_bytes(16)), 'family_id' => bin2hex(random_bytes(8)),

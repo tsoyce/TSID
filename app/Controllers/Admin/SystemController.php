@@ -206,7 +206,7 @@ final class SystemController extends AdminBase
         $target = (int)($_POST['user_id'] ?? 0);
         $user = User::find($target);
         if (!$user || !in_array('superadmin', User::globalRoleSlugs($target), true)) {
-            Flash::error('Владельцем может стать только суперадмин.');
+            Flash::error('Владельцем может стать только главный администратор.');
             redirect('/admin/system');
         }
         if ($target === Owner::id()) {
@@ -257,7 +257,7 @@ final class SystemController extends AdminBase
         }
         $target = (int)$row['user_id'];
         if (!Owner::set($target, (int)($row['payload']['from'] ?? 0) ?: null, 'transfer')) {
-            Flash::error('Передать владение не удалось: аккаунт больше не суперадмин.');
+            Flash::error('Передать владение не удалось: аккаунт больше не главный администратор.');
             redirect('/admin');
         }
         Flash::success('Владение принято.');

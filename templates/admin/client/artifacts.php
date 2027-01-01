@@ -27,7 +27,7 @@ use App\Controllers\Admin\KitBuilder;
         'hint' => t('Залейте каталог sso/ из набора на сайт и откройте эту ссылку. Портал сам заберёт реквизиты, ключ переноса и адреса — вписывать вручную будет нечего.')]) ?>
   <?php endif; ?>
   <?php if ($fresh['setup']): ?>
-  <?= field_copy('setup', t('Setup-ссылка для первого админа портала'),
+  <?= field_copy('setup', t('Setup-ссылка для первого администратора портала'),
         base_url('/setup/' . $fresh['setup']), ['note' => t('(одноразовая, 7 дней)')]) ?>
   <?php endif; ?>
 </div>
@@ -59,7 +59,7 @@ use App\Controllers\Admin\KitBuilder;
         <button class="btn btn-primary" type="submit"><?= icon('key', 16) ?> <?= esc(t('Ссылка установки')) ?></button>
       </form>
       <?php else: ?>
-      <p class="hint"><?= esc(t('Ссылку выдаёт админ SSO.')) ?></p>
+      <p class="hint"><?= esc(t('Ссылку выдаёт администратор SSO.')) ?></p>
       <?php endif; ?>
     </li>
     <li class="step">
@@ -100,7 +100,7 @@ use App\Controllers\Admin\KitBuilder;
     </form>
     <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/action">
       <?= csrf_field() ?><input type="hidden" name="action" value="setup_link">
-      <button class="btn btn-secondary" type="submit"><?= esc(t('Setup-ссылка для админа портала')) ?></button>
+      <button class="btn btn-secondary" type="submit"><?= esc(t('Setup-ссылка для администратора портала')) ?></button>
     </form>
     <?php if ($c['client_secret_old_expires_at'] && strtotime($c['client_secret_old_expires_at'] . ' UTC') > time()): ?>
     <span class="badge badge-warn"><?= esc(t('старый секрет активен до :when', ['when' => fmt_dt($c['client_secret_old_expires_at'], 'd.m H:i')])) ?></span>

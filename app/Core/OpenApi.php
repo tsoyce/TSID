@@ -135,7 +135,7 @@ final class OpenApi
                     'parameters' => [self::pathParam('sub'),
                         self::param('purge', 'стереть насовсем (только для уже помеченных)')],
                     'responses' => ['200' => self::resp('Помечен на удаление или стёрт'),
-                        '403' => self::resp('Суперадмина удалить нельзя'),
+                        '403' => self::resp('Главного администратора удалить нельзя'),
                         '409' => self::resp('purge=1 для непомеченного')] + $errors,
                 ],
             ],

@@ -50,7 +50,7 @@ final class RoleCatalog
         /* ── Система: кто управляет самим SSO ─────────────────────────────── */
         'superadmin' => [
             'level' => 91, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
-            'title' => 'Суперадмин',
+            'title' => 'Главный администратор',
             'desc' => 'Полный доступ: ключи подписи, системный раздел, вход от имени.',
             'perms' => ['*'],
         ],
@@ -86,13 +86,13 @@ final class RoleCatalog
         /* ── Организация: кто распоряжается своей ──────────────────────────── */
         'org_owner' => [
             'level' => 80, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::ORG],
-            'title' => 'Владелец организации',
+            'title' => 'Администратор организации',
             'desc' => 'Полный распорядитель своей организации: состав, сервисы, роли внутри неё.',
             'perms' => ['users.read', 'users.write', 'clients.read', 'clients.write', 'orgs.read', 'orgs.write'],
         ],
         'org_admin' => [
             'level' => 75, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::ORG],
-            'title' => 'Администратор организации',
+            'title' => 'Администратор порталов организации',
             'desc' => 'Ведёт сервисы организации. Состав людей не меняет.',
             'perms' => ['users.read', 'clients.read', 'clients.write', 'orgs.read'],
         ],
@@ -106,7 +106,7 @@ final class RoleCatalog
         /* ── Сервис: делегированное администрирование ──────────────────────── */
         'client_admin' => [
             'level' => 70, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::CLIENT],
-            'title' => 'Админ портала',
+            'title' => 'Администратор портала',
             'desc' => 'Правит СВОЙ сервис: реквизиты, роли портала, людей. Границу держит область выдачи.',
             'perms' => ['users.read', 'clients.read', 'clients.write'],
         ],
@@ -130,6 +130,14 @@ final class RoleCatalog
             'desc' => 'Разбирает чужое: одобряет, скрывает, обрабатывает жалобы. Сам обычно не пишет.',
             'perms' => [],
         ],
+        /* v5.56: своя работа, а не «наблюдатель»: видит экраны администратора,
+           ничего в них не меняя. Выдаётся только по имени — см. named(). */
+        'tester' => [
+            'level' => 50, 'family' => self::FAMILY_PORTAL, 'scopes' => [Scope::CLIENT, Scope::ORG],
+            'title' => 'Тестер',
+            'desc' => 'Проверяет, как всё работает: видит экраны администратора, но не меняет в них ничего.',
+            'perms' => [],
+        ],
         'viewer' => [
             'level' => 50, 'family' => self::FAMILY_PORTAL, 'scopes' => [Scope::CLIENT, Scope::ORG],
             'title' => 'Наблюдатель',
@@ -138,7 +146,7 @@ final class RoleCatalog
         ],
         'user' => [
             'level' => 20, 'family' => self::FAMILY_PORTAL, 'scopes' => [Scope::SYSTEM, Scope::ORG, Scope::CLIENT],
-            'title' => 'Пользователь',
+            'title' => 'Участник',
             'desc' => 'Обычный человек: свой профиль и своё содержимое. Роль по умолчанию.',
             'perms' => [],
         ],
@@ -157,11 +165,82 @@ final class RoleCatalog
      */
     public const SERVICE_CEILING = 70;
 
+    /** Ступень тестера, аудитора и поддержки: старше участника, но не управляют никем. */
+    public const NAMED_LEVEL = 50;
+
     /**
      * Как порталы называют своего администратора. Это верх ЕГО лестницы, а не
      * наша роль `admin`: у нас она управляет SSO, у него — только его сервисом.
      */
     private const SERVICE_ADMIN_NAMES = ['admin', 'administrator', 'superadmin', 'owner'];
+
+    /**
+     * Роли со своей работой: их дают человеку по имени, а не по числу (v5.56).
+     *
+     * Тестер, аудитор и поддержка стоят на одной ступени, 50, но делают разное,
+     * а главный администратор у портала неотличим по числу от обычного: потолок
+     * портала — 70 для обоих. Пока слово выводилось из числа, портал с ролью
+     * «admin_tester» на ступени 20 раздавал её всем своим людям, а на 50 —
+     * аудитору и поддержке SSO, и «только посмотреть» превращалось в чужие
+     * экраны админки.
+     *
+     * Образец сверяется со слагом целиком: приставка сервиса допускается
+     * («blog_tester»), а «org_owner» — это организация, а не портал.
+     */
+    private const NAMED = [
+        'chief'   => '~^(?!org[_.:-])(.*[_.:-])?(superadmin|owner|(global|chief|main|root)[_.:-]admin)$~',
+        'tester'  => '~^(.*[_.:-])?(tester|qa)$~',
+        'auditor' => '~^(.*[_.:-])?auditor$~',
+        'support' => '~^(.*[_.:-])?(support|helpdesk)$~',
+    ];
+
+    /**
+     * Девять ролей для человека (документ «Роли», v5.56): чем он занят, как бы
+     * ни звалась сама роль. Слова порталов («boss», «content_manager») и роли
+     * SSO («client_admin», «org_owner») здесь сходятся к одному названию.
+     */
+    public const JOBS = [
+        'owner' => 'Владелец SSO',
+        'chief' => 'Главный администратор',
+        'admin' => 'Администратор',
+        'editor' => 'Редактор',
+        'moderator' => 'Модератор',
+        'tester' => 'Тестер',
+        'auditor' => 'Аудитор',
+        'support' => 'Поддержка',
+        'member' => 'Участник',
+    ];
+
+    /**
+     * Какая это из девяти ролей.
+     *
+     * Ниже администратора и редактора решает число, на ступени 50 — имя.
+     * Незнакомое имя на 50 — аудитор: «Наблюдатель» порталов смотрит и не меняет.
+     */
+    public static function job(string $slug, int $level, bool $portal): string
+    {
+        $named = self::named($slug);
+        if ($portal ? ($named === 'chief' && $level >= self::SERVICE_CEILING) : $level >= 91) {
+            return $level >= 99 ? 'owner' : 'chief';
+        }
+        return match (true) {
+            $level >= 70 => 'admin',
+            $level >= 60 => 'editor',
+            $level >= 55 => 'moderator',
+            $level >= 50 => $named !== null && $named !== 'chief' ? $named : 'auditor',
+            default => 'member',
+        };
+    }
+
+    /** Роль со своей работой, которую называет слаг, — или null, если решает ступень. */
+    public static function named(string $slug): ?string
+    {
+        $slug = mb_strtolower(trim($slug));
+        foreach (self::NAMED as $role => $pattern) {
+            if (preg_match($pattern, $slug) === 1) return $role;
+        }
+        return null;
+    }
 
     /**
      * Уровень для роли, ПРИЕХАВШЕЙ снаружи.
@@ -182,6 +261,11 @@ final class RoleCatalog
     public static function levelForIncoming(string $slug): int
     {
         $slug = mb_strtolower(trim($slug));
+        /* v5.56: у ролей со своей работой ступень известна: «admin_tester» —
+           тестер, 50, а не незнакомое имя на 20. Главному администратору
+           портала выше потолка портала не подняться. */
+        $named = self::named($slug);
+        if ($named !== null) return $named === 'chief' ? self::SERVICE_CEILING : self::NAMED_LEVEL;
         /* Приставка сервиса в слаге — обычное дело («blog_editor», «cv-admin»).
            Смотрим и на хвост, но только на точное совпадение со ступенью. */
         $tail = (string)preg_replace('~^.*[_.:-]~', '', $slug);

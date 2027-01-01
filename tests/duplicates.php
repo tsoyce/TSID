@@ -152,7 +152,7 @@ try {
         'в журнале — от имени администратора');
     $ctl = $src('app/Controllers/Admin/UsersController.php');
     ok(str_contains($ctl, "if (in_array('superadmin', User::globalRoleSlugs((int)\$dup['id']), true)) {"),
-        'суперадмина не вливает — как и не удаляет');
+        'главного администратора не вливает — как и не удаляет');
 } finally {
     foreach ($was as $k => $v) $v === null ? Setting::delete($k) : Setting::set($k, (string)$v);
     Setting::flush();

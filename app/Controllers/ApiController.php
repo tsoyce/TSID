@@ -155,7 +155,7 @@ final class ApiController
         }
         if (isset($body['status']) && in_array($body['status'], ['active', 'blocked'], true)) {
             if ($body['status'] === 'blocked' && \App\Core\UserBlock::forbidden((int)$user['id'])) {
-                $this->error(403, 'forbidden', 'Суперадмина нельзя заблокировать');
+                $this->error(403, 'forbidden', 'Главного администратора нельзя заблокировать');
             }
             $data['status'] = $body['status'];
         }
@@ -181,7 +181,7 @@ final class ApiController
         $user = User::findByPublicId($sub);
         if (!$user) $this->error(404, 'not_found', 'Пользователь не найден');
         if (in_array('superadmin', User::globalRoleSlugs((int)$user['id']), true)) {
-            $this->error(403, 'forbidden', 'Суперадмина нельзя удалить');
+            $this->error(403, 'forbidden', 'Главного администратора нельзя удалить');
         }
         /* Окончательное удаление — вторым шагом и только для уже помеченных.
            В интерфейсе от промаха защищает набранное руками имя аккаунта; у
@@ -434,7 +434,7 @@ final class ApiController
         if ($role['slug'] === 'superadmin' && !in_array(ApiToken::SCOPE_ALL, $this->token['scopes'], true)) {
             $this->error(403, 'insufficient_scope', 'Роль superadmin выдаёт только токен «*»');
         }
-        $this->assertLadder((int)($role['access_level'] ?? 0), $scope);
+        $this->assertLadder((int)($role['access_level'] ?? 0), $scope, \App\Core\Ladder::rank($role));
         Role::assignScoped((int)$u['id'], (int)$role['id'], $scope, null);
         \App\Core\AccessResolver::forget();
         $this->audit('api.role.grant', ['on' => (int)$u['id'],
@@ -450,7 +450,7 @@ final class ApiController
         $u = User::findByPublicId($sub) ?? $this->error(404, 'not_found', 'Человек не найден');
         $body = $this->body() + $_GET;
         $role = $this->roleFromBody($body);
-        $this->assertLadder((int)($role['access_level'] ?? 0), $this->scopeFromBody($body));
+        $this->assertLadder((int)($role['access_level'] ?? 0), $this->scopeFromBody($body), \App\Core\Ladder::rank($role));
         Role::revokeScoped((int)$u['id'], (int)$role['id'], $this->scopeFromBody($body));
         \App\Core\AccessResolver::forget();
         $this->audit('api.role.revoke', ['on' => (int)$u['id'], 'meta' => ['role' => $role['slug']]]);
@@ -669,10 +669,10 @@ final class ApiController
      * Лестница для программы (v5.7): токен выдаёт не выше потолка этажа и
      * строго ниже ступени того, кто его выпустил (Ladder::tokenLevel).
      */
-    private function assertLadder(int $roleLevel, \App\Core\Scope $scope): void
+    private function assertLadder(int $roleLevel, \App\Core\Scope $scope, ?int $rank = null): void
     {
         $all = in_array(ApiToken::SCOPE_ALL, $this->token['scopes'], true);
-        $why = \App\Core\Ladder::refusal(\App\Core\Ladder::tokenLevel($this->token, $all), $roleLevel, $scope);
+        $why = \App\Core\Ladder::refusal(\App\Core\Ladder::tokenLevel($this->token, $all), $roleLevel, $scope, $rank);
         if ($why !== null) $this->error(403, 'insufficient_scope', $why);
     }
 

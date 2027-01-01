@@ -20,27 +20,31 @@ use App\Models\Role;
 final class AccessLevel
 {
     /**
-     * Ступени: порог → машинное имя и подпись. Промежутки оставлены намеренно —
-     * новая ступень между 20 и 50 не сломает уже написанные на той стороне
-     * сравнения `>= 50`.
+     * Ступени: порог → машинное имя, которое уезжает порталу (access_tier).
+     * Промежутки оставлены намеренно — новая ступень между 20 и 50 не сломает
+     * уже написанные на той стороне сравнения `>= 50`.
+     *
+     * Подписей здесь больше нет (v5.56): шестнадцать названий шкалы спорили с
+     * девятью названиями лестницы, и одна ступень звалась «Администратор
+     * сервиса» в списке и «Админ портала» в карточке. Название одно, в Ladder.
      */
     public const TIERS = [
-        0 => ['blocked', 'Заблокирован'],
-        1 => ['archived', 'Архивный'],
-        10 => ['guest', 'Гость'],
-        20 => ['user', 'Пользователь'],
-        25 => ['trusted', 'Доверенный'],
-        50 => ['observer', 'Наблюдатель'],
-        55 => ['moderator', 'Модератор'],
-        60 => ['editor', 'Редактор'],
-        65 => ['publisher', 'Выпускающий'],
-        70 => ['service_admin', 'Администратор сервиса'],
-        75 => ['people_admin', 'Администратор с управлением людьми'],
-        80 => ['org_admin', 'Администратор организации'],
-        90 => ['sso_admin', 'Админ SSO'],   // v5.7: была «Наблюдатель SSO» — аудитор ушёл на 50
-        91 => ['superadmin', 'Суперадмин'],
-        98 => ['superadmin_limited', 'Суперадмин без системного раздела'],
-        99 => ['owner', 'Владелец инсталляции'],
+        0 => ['blocked'],
+        1 => ['archived'],
+        10 => ['guest'],
+        20 => ['user'],
+        25 => ['trusted'],
+        50 => ['observer'],
+        55 => ['moderator'],
+        60 => ['editor'],
+        65 => ['publisher'],
+        70 => ['service_admin'],
+        75 => ['people_admin'],
+        80 => ['org_admin'],
+        90 => ['sso_admin'],
+        91 => ['superadmin'],
+        98 => ['superadmin_limited'],
+        99 => ['owner'],
     ];
 
     /**
@@ -101,10 +105,31 @@ final class AccessLevel
     /** Подпись ступени для интерфейса. */
     public static function title(int $level): string
     {
-        return t(self::tierRow($level)[1]);
+        return match (true) {
+            $level <= 0 => t('Заблокирован'),
+            $level < 10 => t('Архивный'),
+            default => Ladder::title($level),
+        };
     }
 
-    /** @return array{0: string, 1: string} */
+    /**
+     * Кем человек себя видит: название его роли (v5.56).
+     *
+     * На ступени 50 стоят три разные работы, и числа мало: на удостоверении
+     * поддержки было бы «Тестер, аудитор, поддержка».
+     */
+    public static function titleOf(array $user): string
+    {
+        $level = self::of($user);
+        if (Ladder::step($level) === 'viewer') {
+            foreach (Role::ofUser((int)$user['id']) as $r) {
+                if ($r['client_id'] === null && (int)$r['access_level'] === $level) return t((string)$r['name']);
+            }
+        }
+        return self::title($level);
+    }
+
+    /** @return array{0: string} */
     private static function tierRow(int $level): array
     {
         $best = self::TIERS[0];

@@ -187,7 +187,7 @@ final class ScimController
     {
         $block = ($patch['status'] ?? '') === 'blocked';
         if ($block && \App\Core\UserBlock::forbidden((int)$u['id'])) {
-            $this->fail(403, 'mutability', 'Суперадмина нельзя заблокировать');
+            $this->fail(403, 'mutability', 'Главного администратора нельзя заблокировать');
         }
         if ($block) unset($patch['status']);
         if ($patch !== []) User::update((int)$u['id'], $patch);
@@ -208,7 +208,7 @@ final class ScimController
         $this->auth('users:write');
         $u = $this->mustUser($id);
         if (\App\Core\UserBlock::forbidden((int)$u['id'])) {
-            $this->fail(403, 'mutability', 'Суперадмина нельзя заблокировать');
+            $this->fail(403, 'mutability', 'Главного администратора нельзя заблокировать');
         }
         if ($u['status'] !== 'blocked') \App\Core\UserBlock::apply($u, 'scim');
         Audit::log('scim.user.deactivated', ['on' => (int)$u['id'],
