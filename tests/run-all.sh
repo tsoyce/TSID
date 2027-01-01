@@ -68,8 +68,11 @@ step "Инсталлятор (e2e)" bash tests/install_e2e.sh > tests/tmp/instal
 
 if [[ "$MUTATIONS" == */* ]]; then
   start_server "$RP_PORT" tests/rp || exit 1
-  # Портал и ключи, на которые опираются остальные проверки, заводит полный цикл.
-  step "E2E полного цикла" php $PHP_FLAGS tests/e2e.php
+  # Портал, ключи и вход администратора, на которые опираются остальные проверки,
+  # заводят эти четыре: без них каждая красная и на чистом дереве.
+  for t in e2e oidc_adversarial core_hardening admin_smoke; do
+    step "Подготовка: $t" php $PHP_FLAGS "tests/$t.php"
+  done
   step "Проверка проверок (мутации), часть $MUTATIONS" php $PHP_FLAGS tests/mutations.php --part="$MUTATIONS"
   [ $FAILED -eq 0 ] && echo "═══ ВСЁ ЗЕЛЁНОЕ ═══" || echo "═══ ЕСТЬ ПРОВАЛЫ ═══"
   exit $FAILED
