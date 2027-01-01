@@ -2768,7 +2768,7 @@ $mutations = [
         'from'  => "if (\$role['slug'] === 'superadmin' && !in_array(ApiToken::SCOPE_ALL, \$this->token['scopes'], true)) {",
         'to'    => "if (false) {",
         /* v5.7: и лестница токена (не выше 90 без «*») — снимаем обе. */
-        'from2' => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'from2' => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope, \\App\\Core\\Ladder::rank(\$role));\n        Role::assignScoped",
         'to2'   => "        Role::assignScoped",
         'check' => 'tests/access_bounds.php',
     ],
@@ -4048,8 +4048,8 @@ $mutations = [
     [
         'why'   => 'выдавать снова можно роль своей ступени, а не только ниже',
         'file'  => 'app/Core/Ladder.php',
-        'from'  => '        if ($actorLevel < self::OWNER && $roleLevel >= $actorLevel) {',
-        'to'    => '        if ($actorLevel < self::OWNER && $roleLevel > $actorLevel) {',
+        'from'  => '        if ($actorLevel < self::OWNER && max($roleLevel, $rank ?? 0) >= $actorLevel) {',
+        'to'    => '        if ($actorLevel < self::OWNER && max($roleLevel, $rank ?? 0) > $actorLevel) {',
         'check' => 'tests/ladder.php',
     ],
     [
@@ -4111,7 +4111,7 @@ $mutations = [
     [
         'why'   => 'API снова выдаёт роль мимо лестницы',
         'file'  => 'app/Controllers/ApiController.php',
-        'from'  => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope);\n        Role::assignScoped",
+        'from'  => "        \$this->assertLadder((int)(\$role['access_level'] ?? 0), \$scope, \\App\\Core\\Ladder::rank(\$role));\n        Role::assignScoped",
         'to'    => "        Role::assignScoped",
         'check' => 'tests/ladder.php',
     ],
@@ -4148,15 +4148,15 @@ $mutations = [
     [
         'why'   => 'портал снова получает слово мимо ступени человека',
         'file'  => 'app/Models/User.php',
-        'from'  => '                return \App\Core\Ladder::words($vocab, $level, $granted);',
+        'from'  => "                return \\App\\Core\\Ladder::words(\$vocab, \$level, \$granted,\n                    self::namedRoles(\$userId, \$clientDbId, \$level));",
         'to'    => '                return $granted;',
         'check' => 'tests/ladder.php',
     ],
     [
         'why'   => 'нет слова на ступень — и снова не берётся ближайшее снизу',
         'file'  => 'app/Core/Ladder.php',
-        'from'  => '            if ($l <= $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;',
-        'to'    => '            if ($l === $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;',
+        'from'  => '            if ($l > $level) continue;',
+        'to'    => '            if ($l !== $level) continue;',
         'check' => 'tests/ladder.php',
     ],
     [
@@ -4304,7 +4304,7 @@ $mutations = [
     [
         'why'   => 'к выдаче снова предлагаются роли не по чину',
         'file'  => 'app/Core/RoleOffer.php',
-        'from'  => '            static fn(array $r): bool => Ladder::refusal($level, (int)$r[\'access_level\'], $scope) === null));',
+        'from'  => "            static fn(array \$r): bool => Ladder::refusal(\$level, (int)\$r['access_level'], \$scope,\n                Ladder::rank(\$r)) === null));",
         'to'    => '            static fn(array $r): bool => true));',
         'check' => 'tests/ladder.php',
     ],
