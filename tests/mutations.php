@@ -5369,7 +5369,12 @@ foreach ($argv as $arg) {
     if (!preg_match('~^--part=(\d+)/(\d+)$~', $arg, $p)) continue;
     [$part, $parts] = [(int)$p[1], (int)$p[2]];
     if ($part < 1 || $part > $parts) { fwrite(STDERR, "--part: от 1/$parts до $parts/$parts\n"); exit(2); }
+    /* Секунд на одну мутацию у долгих проверок (замер 27.12.2026); прочие — меньше
+       секунды. Без этого одна часть шла втрое дольше другой. */
+    $slow = ['review_events' => 12, 'templates_test' => 12, 'small_bounds' => 8, 'ladder' => 5, 'guard' => 4,
+        'review_bounds' => 4, 'portal_cover' => 4, 'portal_connect' => 3, 'login_bounds' => 3, 'deletion_events' => 3];
     $size = array_count_values(array_column($mutations, 'check'));
+    foreach ($size as $check => $n) $size[$check] = $n * ($slow[basename($check, '.php')] ?? 1);
     arsort($size);
     $load = array_fill(1, $parts, 0);
     $home = [];
