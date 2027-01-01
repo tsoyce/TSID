@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Полная батарея: сам поднимает SSO и тестовый RP, гоняет всё, гасит серверы.
 # Использование: bash tests/run-all.sh [порт-sso] [порт-rp]
+#
+# MUTATIONS=skip  — всё, кроме «проверки проверок» (она дольше остального впятеро);
+# MUTATIONS=1/4   — только она, четверть списка: в CI четверти идут рядом;
+# TEST_DB=mysql   — батарея на MySQL/MariaDB, пустая база из TEST_DB_* (см. install_e2e.sh).
 set -u
+MUTATIONS="${MUTATIONS:-all}"
 
 SSO_PORT="${1:-8710}"
 RP_PORT="${2:-8711}"
@@ -59,7 +64,16 @@ rm -rf storage/keys/* 2>/dev/null || true
 # иначе относительный путь к sqlite в config.php ведёт в public/ (см. tests/router.php).
 start_server "$SSO_PORT" public tests/router.php || exit 1
 step "Инсталлятор (e2e)" bash tests/install_e2e.sh > tests/tmp/install.log 2>&1
-tail -1 tests/tmp/install.log
+[ $FAILED -eq 0 ] && tail -1 tests/tmp/install.log || tail -25 tests/tmp/install.log
+
+if [[ "$MUTATIONS" == */* ]]; then
+  start_server "$RP_PORT" tests/rp || exit 1
+  # Портал и ключи, на которые опираются остальные проверки, заводит полный цикл.
+  step "E2E полного цикла" php $PHP_FLAGS tests/e2e.php
+  step "Проверка проверок (мутации), часть $MUTATIONS" php $PHP_FLAGS tests/mutations.php --part="$MUTATIONS"
+  [ $FAILED -eq 0 ] && echo "═══ ВСЁ ЗЕЛЁНОЕ ═══" || echo "═══ ЕСТЬ ПРОВАЛЫ ═══"
+  exit $FAILED
+fi
 
 step "Целостность шаблонов и статики" php tests/templates_test.php
 step "Старые копии при выкладке" php tests/deploy_backups.php
@@ -222,7 +236,7 @@ step "Атомарность многошаговых записей" php $PHP_F
 # не видит», и различить это можно только вернув дефект нарочно. Три проверки в
 # этом проекте были зелены годами именно потому, что были слепы.
 # Файлы правятся на месте и возвращаются в finally со сверкой побайтно.
-step "Проверка проверок (мутации)" php $PHP_FLAGS tests/mutations.php
+[ "$MUTATIONS" = skip ] || step "Проверка проверок (мутации)" php $PHP_FLAGS tests/mutations.php
 
 # Прогон несчастливых путей идёт ПОСЛЕДНИМ: он бьёт по каждому маршруту пустыми
 # POST'ами и портит состояние базы, а всё, что смотрит на состояние, уже отработало.

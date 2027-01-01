@@ -17,7 +17,7 @@
  * ревизии v4.45. Файлы правятся на месте и возвращаются обратно всегда:
  * восстановление стоит в finally, и оно же сверяется побайтно.
  *
- * Запуск: php tests/mutations.php [--list]
+ * Запуск: php tests/mutations.php [--list] [--part=1/4]
  */
 
 declare(strict_types=1);
@@ -5361,6 +5361,23 @@ $mutations = [
 if (in_array('--list', $argv, true)) {
     foreach ($mutations as $i => $m) printf("%d. %s → %s\n", $i + 1, $m['why'], $m['check']);
     exit(0);
+}
+
+/* Часть списка: в CI части идут рядом, каждая в своей копии дерева. Делим по
+   проверкам, а не по мутациям: «на чистом дереве» каждая нужна один раз. */
+foreach ($argv as $arg) {
+    if (!preg_match('~^--part=(\d+)/(\d+)$~', $arg, $p)) continue;
+    [$part, $parts] = [(int)$p[1], (int)$p[2]];
+    if ($part < 1 || $part > $parts) { fwrite(STDERR, "--part: от 1/$parts до $parts/$parts\n"); exit(2); }
+    $size = array_count_values(array_column($mutations, 'check'));
+    arsort($size);
+    $load = array_fill(1, $parts, 0);
+    $home = [];
+    foreach ($size as $check => $n) {
+        $home[$check] = array_search(min($load), $load, true);
+        $load[$home[$check]] += $n + 1;
+    }
+    $mutations = array_filter($mutations, static fn(array $m): bool => $home[$m['check']] === $part);
 }
 
 echo "═══ Проверка проверок ═══\n";

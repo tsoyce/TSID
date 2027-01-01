@@ -1,48 +1,81 @@
 name: CI
 
+# Что когда идёт:
+#   PR             — батарея на старшей и младшей поддерживаемой PHP, батарея на
+#                    боевом движке базы и «проверка проверок» четырьмя частями;
+#   main           — то же без «проверки проверок»: её этот код уже прошёл в PR,
+#                    а выкладка ждёт конца прогона;
+#   ночь на понед. — всё целиком.
+# Средняя PHP (8.3) не гоняется: за всю историю прогонов ни один дефект не
+# проявился только на ней.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '23 22 * * 0'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php }} · SQLite
+    name: PHP ${{ matrix.php }} · ${{ matrix.title }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
+        include:
+          - { php: '8.4', title: 'MariaDB (боевой движок)', db: mysql }
+          - { php: '8.4', title: SQLite, db: sqlite }
+          - { php: '8.2', title: SQLite, db: sqlite }
+    env:
+      MUTATIONS: skip
+      TEST_DB: ${{ matrix.db }}
+      TEST_DB_PASS: root
     steps:
       - uses: actions/checkout@v5
+
+      # Контейнер, а не services: он нужен одному прогону из трёх. Зеркало Google
+      # вместо Docker Hub: анонимный docker.io отвечал 429 (лимит на общие адреса
+      # раннеров) и ронял задание до первого теста.
+      - name: Поднять MariaDB
+        if: matrix.db == 'mysql'
+        run: |
+          docker run -d --name db -p 3306:3306 -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=sso_test \
+            mirror.gcr.io/library/mariadb:11.4
+          for _ in $(seq 1 60); do
+            docker exec db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          docker logs db; echo "::error::MariaDB не поднялась за минуту"; exit 1
 
       - name: Установить PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite, openssl, mbstring, curl, gd, sodium, zip
+          extensions: pdo_sqlite, pdo_mysql, openssl, mbstring, curl, gd, sodium, zip
           coverage: none
           ini-values: display_errors=On
 
-      - name: Прогнать всю батарею
+      - name: Прогнать батарею
         run: |
           set -o pipefail
           bash tests/run-all.sh 2>&1 | tee "$RUNNER_TEMP/battery.log"
 
-      # Провалы — аннотацией: она видна на странице прогона сразу, без
-      # раскрытия логов, и читается через открытый API (логи — только со
-      # входом). Строка — шаг батареи и то, что в нём упало.
+      - name: Сборка дистрибутива (проверка на секреты)
+        if: matrix.db == 'mysql'
+        run: php build_dist.php
+
       - name: Что упало
         if: failure()
-        run: |
-          log="$RUNNER_TEMP/battery.log"
-          [ -f "$log" ] || exit 0
-          awk '/^── .* ──$/ {step=$0} /✗|ПРОВАЛ:|не поднялся|Parse error|Fatal error/ {print step " " $0}' "$log" | head -40 > "$RUNNER_TEMP/fails.txt"
-          [ -s "$RUNNER_TEMP/fails.txt" ] || tail -40 "$log" > "$RUNNER_TEMP/fails.txt"
-          msg=$(sed 's/%/%25/g; s/\r//g' "$RUNNER_TEMP/fails.txt" | awk '{printf "%s%%0A", $0}')
-          echo "::error title=Батарея на PHP ${{ matrix.php }}::${msg}"
-          { echo "## Провалы батареи"; echo '```'; cat "$RUNNER_TEMP/fails.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: bash .github/report-fails.sh "$RUNNER_TEMP/battery.log" "Батарея, PHP ${{ matrix.php }} · ${{ matrix.title }}"
 
       - name: Логи серверов при провале
         if: failure()
@@ -51,49 +84,35 @@ jobs:
           echo "── RP ──";  tail -50 tests/tmp/server-8711.log 2>/dev/null || true
           echo "── app ──"; tail -50 storage/logs/app-*.log 2>/dev/null || true
 
-  mysql:
-    name: PHP 8.3 · MySQL 8 (боевой драйвер)
+  # Каждая правка доказана мутацией: возвращаем дефект и ждём красного. Версия
+  # PHP на это не влияет, поэтому одна, а список поделён: 18 минут стали пятью.
+  mutations:
+    name: Проверка проверок · ${{ matrix.part }}
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        # Зеркало Google вместо Docker Hub: анонимный docker.io отвечал 429
-        # (лимит на общие адреса раннеров) и ронял задание до первого теста.
-        image: mirror.gcr.io/library/mysql:8
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: sso_test
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd="mysqladmin ping -proot"
-          --health-interval=10s --health-timeout=5s --health-retries=10
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/4', '2/4', '3/4', '4/4']
+    env:
+      MUTATIONS: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v5
 
       - name: Установить PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: pdo_mysql, openssl, mbstring, curl, gd, sodium, zip
+          php-version: '8.4'
+          extensions: pdo_sqlite, openssl, mbstring, curl, gd, sodium, zip
           coverage: none
+          ini-values: display_errors=On
 
-      - name: Установка на MySQL и прогон миграций
+      - name: Вернуть дефекты и дождаться красного
         run: |
-          php -r '
-            define("SSO_ROOT", getcwd());
-            require "app/bootstrap.php";
-            $pdo = new PDO("mysql:host=127.0.0.1;port=3306;dbname=sso_test;charset=utf8mb4", "root", "root",
-              [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            foreach (glob("migrations/*.sql") as $file) {
-              $sql = preg_replace("~\{([a-z_]+)\}~", "sso_$1", file_get_contents($file));
-              foreach (App\Core\SqliteCompat::splitStatements($sql) as $st) {
-                if (trim($st) !== "") $pdo->exec($st);
-              }
-              echo "применена " . basename($file) . "\n";
-            }
-            $n = $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = \"sso_test\"")->fetchColumn();
-            echo "таблиц в MySQL: $n\n";
-            if ((int)$n < 19) { fwrite(STDERR, "мало таблиц — миграции не полностью применились\n"); exit(1); }
-          '
+          set -o pipefail
+          bash tests/run-all.sh 2>&1 | tee "$RUNNER_TEMP/battery.log"
 
-      - name: Сборка дистрибутива (проверка на секреты)
-        run: php build_dist.php
+      - name: Что упало
+        if: failure()
+        run: bash .github/report-fails.sh "$RUNNER_TEMP/battery.log" "Проверка проверок ${{ matrix.part }}"
