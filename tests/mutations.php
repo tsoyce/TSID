@@ -17,7 +17,7 @@
  * ревизии v4.45. Файлы правятся на месте и возвращаются обратно всегда:
  * восстановление стоит в finally, и оно же сверяется побайтно.
  *
- * Запуск: php tests/mutations.php [--list]
+ * Запуск: php tests/mutations.php [--list] [--part=1/4]
  */
 
 declare(strict_types=1);
@@ -5361,6 +5361,28 @@ $mutations = [
 if (in_array('--list', $argv, true)) {
     foreach ($mutations as $i => $m) printf("%d. %s → %s\n", $i + 1, $m['why'], $m['check']);
     exit(0);
+}
+
+/* Часть списка: в CI части идут рядом, каждая в своей копии дерева. Делим по
+   проверкам, а не по мутациям: «на чистом дереве» каждая нужна один раз. */
+foreach ($argv as $arg) {
+    if (!preg_match('~^--part=(\d+)/(\d+)$~', $arg, $p)) continue;
+    [$part, $parts] = [(int)$p[1], (int)$p[2]];
+    if ($part < 1 || $part > $parts) { fwrite(STDERR, "--part: от 1/$parts до $parts/$parts\n"); exit(2); }
+    /* Секунд на одну мутацию у долгих проверок (замер 27.12.2026); прочие — меньше
+       секунды. Без этого одна часть шла втрое дольше другой. */
+    $slow = ['review_events' => 12, 'templates_test' => 12, 'small_bounds' => 8, 'ladder' => 5, 'guard' => 4,
+        'review_bounds' => 4, 'portal_cover' => 4, 'portal_connect' => 3, 'login_bounds' => 3, 'deletion_events' => 3];
+    $size = array_count_values(array_column($mutations, 'check'));
+    foreach ($size as $check => $n) $size[$check] = $n * ($slow[basename($check, '.php')] ?? 1);
+    arsort($size);
+    $load = array_fill(1, $parts, 0);
+    $home = [];
+    foreach ($size as $check => $n) {
+        $home[$check] = array_search(min($load), $load, true);
+        $load[$home[$check]] += $n + 1;
+    }
+    $mutations = array_filter($mutations, static fn(array $m): bool => $home[$m['check']] === $part);
 }
 
 echo "═══ Проверка проверок ═══\n";
