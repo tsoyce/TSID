@@ -1513,6 +1513,20 @@ $mutations = [
         'check' => 'tests/ladder.php',
     ],
     [
+        'why'   => 'похожие на ботов снова стоят в списке людей (v5.57)',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => "if (\$botsHidden) \$where[]",
+        'to'    => "if (false) \$where[]",
+        'check' => 'tests/admin_bots.php',
+    ],
+    [
+        'why'   => 'поиск больше не находит спрятанных (v5.57)',
+        'file'  => 'app/Controllers/Admin/UsersController.php',
+        'from'  => "\$bots > 0 && \$plain &&",
+        'to'    => "\$bots > 0 &&",
+        'check' => 'tests/admin_bots.php',
+    ],
+    [
         'why'   => 'у роли снова считаются выдачи, а не люди (v5.56.2)',
         'file'  => 'app/Models/Role.php',
         'from'  => 'COUNT(DISTINCT ur.user_id)',
@@ -5065,8 +5079,8 @@ $mutations = [
     ],
     [
         'why'   => 'сервисы человека на телефоне снова таблицей (v5.42)',
-        'file'  => 'templates/admin/user/access.php',
-        'from'  => '<table class="table table-cards table-people">',
+        'file'  => 'templates/admin/user/roles.php',
+        'from'  => '<table class="table table-cards table-people table-where">',
         'to'    => '<table class="table">',
         'check' => 'tests/ui_fixes.php',
     ],

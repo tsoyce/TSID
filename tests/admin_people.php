@@ -86,11 +86,19 @@ try {
     [, $rp] = http('GET', SSO . "/admin/users/$u/roles");
     ok(str_contains($rp, '<span class="cell-main">Администратор портала</span>') && str_contains($rp, '<span class="mono">client_admin</span> · уровень 70'),
         'название роли впереди, машинное имя и уровень — строкой под ним');
-    ok(str_contains($rp, '<a href="/admin/clients/' . $a . '">сервис Проба А ' . $stamp . '</a>'), 'область — ссылкой на сервис');
+    ok(str_contains($rp, '<a class="cell-main" href="/admin/clients/' . $a . '/people">Проба А ' . $stamp . '</a>'), 'место — ссылкой на сервис');
     ok(str_contains($rp, 'удалённый сервис #987654') && str_contains($rp, '>Убрать<') && !str_contains($rp, '>сервис #987654<'),
         'выдача на удалённый сервис названа прямо, и её предлагают убрать');
     ok(str_contains($rp, 'name="scope_type" value="client"') && str_contains($rp, 'name="scope_id" value="' . $b . '"'),
         'форма строки шлёт свою область');
+
+    /* v5.57: доступ и роли — одна строка на место, и видно, что получит портал. */
+    \App\Models\Access::grant($u, $a, null, 'active');
+    [, $both] = http('GET', SSO . "/admin/users/$u/roles");
+    ok(substr_count($both, '/admin/clients/' . $a) === 1 && str_contains($both, '>Закрыть доступ<') && str_contains($both, 'портал получает:'),
+        'портал с доступом и ролью — одной строкой', (string)substr_count($both, '/admin/clients/' . $a));
+    [$st, , $loc] = http('GET', SSO . "/admin/users/$u/access");
+    ok($st === 302 && str_ends_with((string)$loc, "/admin/users/$u/roles"), 'прежний адрес «Сервисов» ведёт сюда же', "код $st");
 
     [$st] = http('POST', SSO . "/admin/users/$u/roles", ['_csrf' => csrfOf($rp), 'action' => 'revoke',
         'role_id' => $caId, 'scope_type' => 'client', 'scope_id' => $a]);

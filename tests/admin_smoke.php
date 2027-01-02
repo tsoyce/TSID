@@ -741,8 +741,8 @@ if ($sysOnly) {
 [, $userCard] = http('GET', SSO . '/admin/users/' . $guestId);
 ok(!str_contains($userCard, 'role-add'), 'в профиле человека второй выдачи ролей нет');
 [, $userRoles] = http('GET', SSO . '/admin/users/' . $guestId . '/roles');
-ok(str_contains($userRoles, 'name="role_id"') && str_contains($userRoles, 'Что выдано'),
-    'роли человека — в его разделе «Роли»: что выдано и выдать');
+ok(str_contains($userRoles, 'name="role_id"') && str_contains($userRoles, 'Где и кем'),
+    'роли человека — в «Доступе и ролях»: где, кем и выдать');
 $sysOffer = array_map(static fn(array $r): string => (string)$r['slug'],
     \App\Core\RoleOffer::inScope(\App\Core\Scope::system()));
 ok(!in_array('smoke_row_grant', $sysOffer, true) && !in_array('client_admin', $sysOffer, true),

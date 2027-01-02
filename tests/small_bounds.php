@@ -219,9 +219,9 @@ try {
         'created_at' => now()]);
     $jd = $jar('delegate');
     $signIn("sb6-$stamp@test.local", $jd);
-    [$st, $page] = http('GET', SSO . "/admin/users/$p5/access", [], [], $jd);
+    [$st, $page] = http('GET', SSO . "/admin/users/$p5/roles", [], [], $jd);
     ok($st === 200 && str_contains($page, "Свой портал $stamp") && !str_contains($page, "Чужой портал $stamp"),
-        'в «Сервисах» человека — только свой портал', "код $st");
+        'в «Доступе и ролях» человека — только свой портал', "код $st");
     [$st] = http('GET', SSO . "/admin/users/$p5/sessions", [], [], $jd);
     ok($st === 403, 'сессии человека по всей системе — не администратору портала', "код $st");
     [$st, $page] = http('GET', SSO . "/admin/users/$p5", [], [], $jd);

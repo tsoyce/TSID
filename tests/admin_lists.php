@@ -42,7 +42,7 @@ ok(Lang::using('en', static fn(): string => fmt_ago(gmdate('Y-m-d H:i:s', time()
 ok(str_contains(access_badge('active'), 'открыт') && str_contains(access_badge('pending'), 'заявка') && str_contains(access_badge('blocked'), 'закрыт'),
     'доступ к порталу — одной плашкой и по-русски');
 ok(str_contains(mail_status_badge('sent'), 'отправлено') && str_contains(mail_status_badge('failed'), 'не ушло'), 'письма — тоже');
-ok(str_contains($src('templates/admin/user/access.php'), '<?= access_badge((string)$a[\'status\']) ?>')
+ok(str_contains($src('templates/admin/user/roles.php'), '<?= access_badge((string)$a[\'status\']) ?>')
     && str_contains($src('templates/admin/client/people.php'), '<?= access_badge((string)$u[\'access_status\']) ?>')
     && str_contains($src('templates/admin/logs_mail.php'), '<?= mail_status_badge((string)$m[\'status\']) ?>'),
     'в карточке человека, в людях портала и в журнале почты — одна и та же плашка');

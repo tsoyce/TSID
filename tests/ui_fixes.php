@@ -416,7 +416,7 @@ ok($untitled === [], 'у каждого события аудита есть н�
 
 echo "\n── v5.42: карточка человека ──\n";
 $ur = $src('templates/admin/user/roles.php');
-$ua = $src('templates/admin/user/access.php');
+$ua = $ur; // v5.57: доступ и роли — одна страница
 $uc = $src('app/Controllers/Admin/UsersController.php');
 $js = $src('public/assets/js/app.js');
 ok(str_contains($ur, 'data-depends="#f-grant-where" required>') && str_contains($ur, '<option value="" selected><?= esc(t(\'— выберите роль\')) ?></option>')
@@ -428,11 +428,11 @@ ok(str_contains($ur, "' data-confirm=\"' . esc(t('Отозвать роль «:r
 ok(str_contains($uc, "\$back = back_to('/admin/users/' . \$user['id']);\n\n        // client_admin")
     && str_contains($src('templates/admin/user/actions.php'), "csrf_field() . back_field() . '<input type=\"hidden\" name=\"action\""),
     '«Действия» возвращают в «Действия», а не в «Профиль»');
-ok(substr_count($ua, '<input type="hidden" name="back" value="<?= esc($back) ?>">') === 5
-    && str_contains($ua, '<input type="hidden" name="access" value="revoke">') && !str_contains($ua, 'value="deny"'),
+ok(substr_count($ua, '<input type="hidden" name="back" value="<?= esc($here) ?>">') === 2
+    && str_contains($ua, "'pending' => [['approve', 'btn-primary', t('Одобрить'), ''], ['revoke',") && !str_contains($ua, "'deny'"),
     'сервисы человека: действия возвращают сюда, «Отклонить» — как в людях портала');
 ok(str_contains($uc, "=> !in_array((int)\$c['id'], \$has, true)"), 'в «Выдать доступ» нет уже выданных порталов');
-ok(str_contains($ua, '<table class="table table-cards table-people">')
+ok(str_contains($ua, '<table class="table table-cards table-people table-where">')
     && str_contains($src('templates/admin/users.php'), '<table class="table table-cards table-people">'),
     'сервисы человека и список людей на телефоне — карточками, статус в шапке');
 ok(str_contains($app, 'table.table[data-merge-sides] { table-layout: fixed; }'), 'сравнение при объединении — оба аккаунта в ширину телефона');
