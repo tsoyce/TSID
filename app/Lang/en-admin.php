@@ -84,11 +84,10 @@ return [
     'Разделы' => 'Sections',
     'Роли' => 'Roles',
     'Роль' => 'Role',
-    'Логи' => 'Logs',
+    'Журналы' => 'Logs',
     'Настройки' => 'Settings',
     'Здоровье' => 'Health',
     'Инструменты' => 'Tools',
-    'Аудит' => 'Audit log',
     'Профиль' => 'Profile',
     'Доступы' => 'Access',
     'Действия' => 'Actions',
@@ -307,6 +306,7 @@ return [
     'Последний' => 'Last',
     'Роли и где действуют' => 'Roles and where they apply',
     'Доступ и роли' => 'Access and roles',
+    'сайт закрыт' => 'site closed',
     'Где человек бывает и кто он там' => 'Where the person goes and who they are there',
     'Где и кем' => 'Where and as whom',
     'Ни в одном портале его нет, ролей тоже — только базовая «Участник».' => 'No portals and no roles yet — only the basic “Member”.',
@@ -2201,8 +2201,8 @@ return [
     'Событий пока нет.' => 'No events yet.',
     'Событий нет. У организации ещё нет сервисов, а её собственные действия сюда попадут сразу.'
         => 'No events. The organization has no services yet; its own actions will appear here right away.',
-    'Показаны последние 200 событий. Полный журнал со всеми фильтрами — в разделе «Аудит».'
-        => 'The last 200 events. The full log with all filters is in the “Audit” section.',
+    'Показаны последние 200 событий. Полный журнал со всеми фильтрами — в «Журналах».'
+        => 'The last 200 events. The full log with all filters is in “Logs”.',
     'система' => 'system',
     'Разделы организации' => 'Organization sections',
     'Полномочие' => 'Power',

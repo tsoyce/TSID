@@ -91,7 +91,7 @@ final class LogsController extends AdminBase
         $rows = DB::all("SELECT a.*, u.email AS actor_email, o.email AS on_email, c.name AS client_name $base
             ORDER BY a.id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE), $params);
         View::render('admin/logs', [
-            'pageTitle' => t('Аудит'),
+            'pageTitle' => t('События'),
             'rows' => $rows,
             'total' => $total,
             'page' => $page,

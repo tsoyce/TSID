@@ -1835,10 +1835,17 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
-        'why'   => '«Последние входы» снова стоят одни под тремя карточками (v5.19)',
+        'why'   => '«Последние входы» снова стоят одни под карточками (v5.19)',
         'file'  => 'templates/profile/index.php',
-        'from'  => "  <!-- Последние входы -->\n  <div class=\"bento-card col-6\">",
-        'to'    => "  <!-- Последние входы -->\n  <div class=\"bento-card col-4\">",
+        'from'  => "  <!-- Последние входы -->\n  <div class=\"bento-card col-4\">",
+        'to'    => "  <!-- Последние входы -->\n  <div class=\"bento-card col-6\">",
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
+        'why'   => 'сервисы в начале кабинета снова не нажимаются (v5.58)',
+        'file'  => 'templates/profile/index.php',
+        'from'  => '<a class="my-site" href="<?= esc($s[\'base_url\']) ?>" rel="noopener">',
+        'to'    => '<a class="my-site">',
         'check' => 'tests/ui_fixes.php',
     ],
     [
