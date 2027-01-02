@@ -77,20 +77,20 @@ final class ClientMap extends ObjectMap
                и поменять его можно было лишь правкой чужого сайта. */
             ['key' => 'look', 'group' => 'setup', 'icon' => 'palette',
              'title' => 'Экран входа', 'path' => '/look',
-             'desc' => 'Как открывается и выглядит вход в этот сервис: окно или страница, цвета, шрифты, способы входа',
+             'desc' => 'Как открывается и выглядит вход в этот портал: окно или страница, цвета, шрифты, способы входа',
              'perm' => 'clients.read'],
 
             ['key' => 'people', 'group' => 'people', 'icon' => 'users',
              'title' => 'Пользователи', 'path' => '/people',
-             'desc' => 'Кто ходит в сервис, их роли, заявки и перенос людей с портала',
+             'desc' => 'Кто ходит в портал, их роли, заявки и перенос людей с портала',
              'perm' => 'users.read'],
             ['key' => 'roles', 'group' => 'people', 'icon' => 'role',
              'title' => 'Роли', 'path' => '/roles',
-             'desc' => 'Роли сервиса и их ступени',
+             'desc' => 'Роли портала и их ступени',
              'perm' => 'clients.read'],
             ['key' => 'invites', 'group' => 'people', 'icon' => 'mail',
              'title' => 'Приглашения', 'path' => '/invites',
-             'desc' => 'Ссылки-приглашения в этот сервис',
+             'desc' => 'Ссылки-приглашения в этот портал',
              'perm' => 'clients.write'],
 
             /* Аналитика (v5.2): как сервисом пользуются — входы, активные люди,
@@ -105,12 +105,12 @@ final class ClientMap extends ObjectMap
              'perm' => 'clients.read'],
             ['key' => 'history', 'group' => 'watch', 'icon' => 'log',
              'title' => 'Журнал', 'path' => '/history',
-             'desc' => 'Что происходило с этим сервисом',
+             'desc' => 'Что происходило с этим порталом',
              'perm' => 'logs.read'],
 
             ['key' => 'danger', 'group' => 'danger', 'icon' => 'alert-triangle',
              'title' => 'Опасная зона', 'path' => '/danger',
-             'desc' => 'Удаление сервиса со всем, что к нему привязано',
+             'desc' => 'Удаление портала со всем, что к нему привязано',
              'perm' => 'clients.delete'],
         ];
     }

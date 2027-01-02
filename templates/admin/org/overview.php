@@ -10,8 +10,8 @@
 $oid = (int)$org['id'];
 $tiles = [
     ['/people', 'users', t('Участники'), count($members), t('в составе организации')],
-    ['/people', 'user', t('Люди'), $people, t('участники и те, кто ходит в её сервисы')],
-    ['/projects', 'portal', t('Сервисы'), count($projects), t('принадлежат организации')],
+    ['/people', 'user', t('Люди'), $people, t('участники и те, кто ходит в её порталы')],
+    ['/projects', 'portal', t('Порталы'), count($projects), t('принадлежат организации')],
 ]; ?>
 <div class="bento">
   <?php foreach ($tiles as [$path, $ico, $title, $n, $sub]): ?>
@@ -45,8 +45,8 @@ $tiles = [
   <?php if ($projects === []): ?>
   <div class="bento-card col-12">
     <?= empty_state('portal',
-        t('У организации нет сервисов — роли, выданной на неё, действовать негде.'),
-        '<a class="btn btn-primary" href="/admin/orgs/' . $oid . '/projects">' . esc(t('Добавить сервис')) . '</a>') ?>
+        t('У организации нет порталов — роли, выданной на неё, действовать негде.'),
+        '<a class="btn btn-primary" href="/admin/orgs/' . $oid . '/projects">' . esc(t('Добавить портал')) . '</a>') ?>
   </div>
   <?php endif; ?>
 </div>

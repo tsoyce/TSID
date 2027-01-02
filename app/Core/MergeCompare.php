@@ -63,7 +63,7 @@ final class MergeCompare
             t('Вход через сервисы') => $services === [] ? '—' : implode(', ', $services),
             t('Ключи устройства') => (string)$count('passkeys'),
             t('Роли') => (string)$count('user_roles'),
-            t('Доступ к сервисам') => (string)$count('user_client_access'),
+            t('Доступ к порталам') => (string)$count('user_client_access'),
             t('Организации') => (string)$count('org_members'),
             t('Статус') => match ((string)$u['status']) {
                 'active' => t('Активен'), 'pending' => t('Ожидает почту'), 'blocked' => t('Заблокирован'),

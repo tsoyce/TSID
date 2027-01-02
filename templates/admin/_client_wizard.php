@@ -14,7 +14,7 @@ $wizardOrgId = $wizardOrgId ?? null;
 <div class="modal-backdrop" id="wizard">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2 class="mb-0"><?= esc(t('Подключить сервис')) ?></h2>
+      <h2 class="mb-0"><?= esc(t('Подключить портал')) ?></h2>
       <button class="btn-icon btn-icon-s" type="button" data-modal-close aria-label="<?= esc(t('Закрыть')) ?>"><?= icon('x', 18) ?></button>
     </div>
     <?php
@@ -27,11 +27,11 @@ $wizardOrgId = $wizardOrgId ?? null;
       <?php if ($wizardOrgId !== null): ?>
         <input type="hidden" name="org_id" value="<?= (int)$wizardOrgId ?>">
       <?php endif; ?>
-      <?= field_text('base_url', t('Адрес сервиса'), '', [
+      <?= field_text('base_url', t('Адрес портала'), '', [
             'mono' => true, 'type' => 'url', 'required' => true, 'autofocus' => true,
             'placeholder' => 'https://site.com', 'autocomplete' => 'off', 'inputmode' => 'url']) ?>
       <p class="hint mb-16"><?= esc($wizardOrgId !== null
-          ? t('Сервис сразу достанется этой организации. Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.')
+          ? t('Портал сразу достанется этой организации. Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.')
           : t('Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.')) ?></p>
       <button class="btn btn-primary btn-block" type="submit"><?= esc(t('Создать')) ?></button>
     </form>

@@ -24,8 +24,8 @@ $scopeOf = static function (array $g): array {
     }
     $c = App\Models\Client::find($id);
     return $c === null
-        ? ['label' => t('удалённый сервис #:id', ['id' => $id]), 'href' => null, 'gone' => true]
-        : ['label' => t('сервис :name', ['name' => $c['name']]), 'href' => '/admin/clients/' . $id, 'gone' => false];
+        ? ['label' => t('удалённый портал #:id', ['id' => $id]), 'href' => null, 'gone' => true]
+        : ['label' => t('портал :name', ['name' => $c['name']]), 'href' => '/admin/clients/' . $id, 'gone' => false];
 };
 $uid = (int)$u['id'];
 $here = '/admin/users/' . $uid . '/roles';
@@ -103,7 +103,7 @@ uasort($rows, static fn(array $a, array $b): int
         <td class="text-right"><?php
           $acts = match ((string)$a['status']) {
               'pending' => [['approve', 'btn-primary', t('Одобрить'), ''], ['revoke', 'btn-danger-ghost', t('Отклонить'), '']],
-              'active' => [['revoke', 'btn-danger-ghost', t('Закрыть доступ'), t('Закрыть доступ к сервису? В сервисе учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.')]],
+              'active' => [['revoke', 'btn-danger-ghost', t('Закрыть доступ'), t('Закрыть доступ к порталу? В портале учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.')]],
               default => [['grant', 'btn-secondary', t('Вернуть доступ'), '']],
           }; ?>
           <div class="row gap-4"><?php foreach ($acts as [$act, $cls, $label, $ask]): ?>
@@ -122,7 +122,7 @@ uasort($rows, static fn(array $a, array $b): int
     </table>
   </div>
   <?php if ($gone > 0): ?>
-  <p class="hint mt-8"><?= esc(t('Выдача на удалённую область ничего не открывает — она осталась от сервиса или организации, которых больше нет. Её можно убрать.')) ?></p>
+  <p class="hint mt-8"><?= esc(t('Выдача на удалённую область ничего не открывает — она осталась от портала или организации, которых больше нет. Её можно убрать.')) ?></p>
   <?php endif; ?>
   <?php endif; ?>
 

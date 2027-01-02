@@ -3,7 +3,7 @@
   <h1><?= esc(t('Порталы')) ?></h1>
   <?php if ($canCreate): ?>
   <button class="btn btn-primary" type="button" data-modal-open="wizard">
-    <?= icon('plus', 16) ?> <?= esc(t('Подключить сервис')) ?>
+    <?= icon('plus', 16) ?> <?= esc(t('Подключить портал')) ?>
   </button>
   <?php endif; ?>
 </div>
@@ -61,7 +61,7 @@
   <div class="bento-card col-12"><?= empty_state('portal',
       t('Порталов пока нет. Подключение — один адрес, остальное подставим сами.'),
       $canCreate ? '<button class="btn btn-primary" type="button" data-modal-open="wizard">'
-          . icon('plus', 16) . ' ' . esc(t('Подключить сервис')) . '</button>' : '') ?></div>
+          . icon('plus', 16) . ' ' . esc(t('Подключить портал')) . '</button>' : '') ?></div>
 <?php endif; ?>
 </div>
 

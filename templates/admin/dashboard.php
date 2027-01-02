@@ -169,7 +169,7 @@ $methods = Stats::methods();
   <div class="bento-card col-4">
     <div class="bc-title"><?= esc(t('Быстрые действия')) ?></div>
     <div class="stack">
-      <a class="btn btn-secondary btn-block" href="/admin/clients#открыть-wizard"><?= esc(t('Подключить сервис')) ?></a>
+      <a class="btn btn-secondary btn-block" href="/admin/clients#открыть-wizard"><?= esc(t('Подключить портал')) ?></a>
       <a class="btn btn-secondary btn-block" href="/admin/users"><?= esc(t('Найти пользователя')) ?></a>
       <a class="btn btn-secondary btn-block" href="/admin/tools"><?= esc(t('Импорт пользователей')) ?></a>
       <a class="btn btn-secondary btn-block" href="/admin/logs/mail"><?= esc(t('Почтовая очередь')) ?></a>

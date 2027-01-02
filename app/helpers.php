@@ -1348,7 +1348,7 @@ function role_cell(
     $mayGrant ??= \App\Core\Grant::mayManage($scope);
     $offer ??= ($mayGrant ? \App\Core\RoleOffer::grantable($scope) : []);
     $ask = match ($scope->type) {
-        \App\Core\Scope::CLIENT => t('Отозвать роль в этом сервисе?'),
+        \App\Core\Scope::CLIENT => t('Отозвать роль в этом портале?'),
         \App\Core\Scope::ORG    => t('Отозвать роль в этой организации?'),
         default                 => t('Снять роль?'),
     };

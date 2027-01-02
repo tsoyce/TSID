@@ -187,8 +187,8 @@ return [
     'Выйти из всех сервисов' => 'Sign out of all services',
     'Выйти только из «:portal»' => 'Sign out of «:portal» only',
     'Отмена — вернуться в :portal' => 'Cancel — back to :portal',
-    'После выхода сервис просит вернуть на адрес, которого здесь нет' => 'After sign-out the service asks to return to an address that is not registered here',
-    'После выхода человека вернули на сам сервис, а не на этот адрес: адреса сравниваются байт-в-байт. Если адрес ваш — добавьте его.' => 'After sign-out the person was sent to the service itself rather than to this address: addresses are compared byte for byte. If the address is yours, add it.',
+    'После выхода портал просит вернуть на адрес, которого здесь нет' => 'After sign-out the portal asks to return to an address that is not registered here',
+    'После выхода человека вернули на сам портал, а не на этот адрес: адреса сравниваются байт-в-байт. Если адрес ваш — добавьте его.' => 'After sign-out the person was sent to the portal itself rather than to this address: addresses are compared byte for byte. If the address is yours, add it.',
     'и принимаю:' => 'and accept:',
     'Не переключились: не прошла проверка «:what». Что ответила база — в списке проверок ниже.' => 'Did not switch: the «:what» check failed. What the database answered is in the list of checks below.',
     'такой телефон уже есть у другого человека' => 'this phone number already belongs to someone else',
@@ -208,19 +208,19 @@ return [
     'HTTP :code — это не ответ манифеста.' => 'HTTP :code — this is not a manifest response.',
     'SSO перестал отвечать по стандартным адресам. Чаще всего это панель хостинга перезаписала конфиг веб-сервера — например, вернула правило, которое отдаёт /.well-known с диска.' => 'SSO stopped answering at its standard addresses. Most often the hosting panel has overwritten the web server config — for example, restored a rule that serves /.well-known from disk.',
     'Адрес возврата добавлен: :uri' => 'Redirect URI added: :uri',
-    'Адрес возврата не указан — угадывать его SSO не будет. Поставите наш набор — адрес запишется сам; у сервиса свой модуль — SSO запомнит адрес при первом входе и предложит добавить его в карточке одной кнопкой.' => 'No redirect URI given — SSO will not guess it. Install our kit and the address is recorded by itself; if the service has its own module, SSO will remember the address on the first sign-in and offer to add it in the card with one button.',
+    'Адрес возврата не указан — угадывать его SSO не будет. Поставите наш набор — адрес запишется сам; у портала свой модуль — SSO запомнит адрес при первом входе и предложит добавить его в карточке одной кнопкой.' => 'No redirect URI given — SSO will not guess it. Install our kit and the address is recorded by itself; if the portal has its own module, SSO will remember the address on the first sign-in and offer to add it in the card with one button.',
     'Включены сразу только сторожа: они пишут, когда перестал отвечать сам SSO или сайт портала, — такие письма нужны всегда. Остальное — по желанию: письмо о каждой регистрации там, где регистрируются сотнями, только мешает.'
         => 'Only the watchdogs are on from the start: they write when the SSO itself or a portal site stops answering, and such letters are always needed. The rest is up to you: a letter about every sign-up only gets in the way where hundreds sign up.',
-    'Забыли. Если сервис пришлёт этот адрес снова, он появится здесь опять.' => 'Forgotten. If the service sends this address again, it will show up here again.',
+    'Забыли. Если портал пришлёт этот адрес снова, он появится здесь опять.' => 'Forgotten. If the portal sends this address again, it will show up here again.',
     'Забыть' => 'Forget',
     'Ответ больше :n КБ — манифест таким не бывает.' => 'The response is larger than :n KB — a manifest is never that big.',
     'Портал не ответил: :why' => 'The service did not respond: :why',
     'Портал ответил редиректом (HTTP :code:to). За редиректами SSO не ходит — отдайте манифест по прямому адресу.' => 'The service answered with a redirect (HTTP :code:to). SSO does not follow redirects — serve the manifest at the direct address.',
     'Последняя попытка — :at: :why' => 'Last attempt — :at: :why',
-    'Сервис просит вернуть на адрес, которого здесь нет' => 'The service asks to return to an address that is not registered here',
+    'Портал просит вернуть на адрес, которого здесь нет' => 'The portal asks to return to an address that is not registered here',
     'Следующая попытка — сама, не позже чем через :h ч. Починили на стороне портала — нажмите «Спросить у портала», ждать не нужно.' => 'The next attempt happens by itself, within :h h. Fixed it on the service’s side? Press «Ask the portal» — no need to wait.',
     'Такой вход не пропущен: адрес возврата сравнивается байт-в-байт. Если адрес ваш — добавьте его, и следующий вход пройдёт.' => 'This sign-in was not let through: the redirect URI is compared byte for byte. If the address is yours, add it and the next sign-in will pass.',
-    'Этот адрес сервис не присылал — добавить его можно только в поле «Redirect URI».' => 'The service never sent this address — it can only be added in the «Redirect URI» field.',
+    'Этот адрес портал не присылал — добавить его можно только в поле «Redirect URI».' => 'The portal never sent this address — it can only be added in the «Redirect URI» field.',
     'нет соединения' => 'no connection',
     'SSO перестал отвечать по стандартным адресам' => 'SSO stopped answering at its standard addresses',
     'Discovery, ключи подписи или экран входа недоступны снаружи. Чаще всего панель хостинга перезаписала конфиг веб-сервера. Письмо приходит, когда ломается, а не каждый час.' => 'Discovery, signing keys or the sign-in screen are unreachable from outside. Most often the hosting panel has overwritten the web server config. The letter comes when it breaks, not every hour.',
@@ -241,12 +241,12 @@ return [
     'Отозвать роль в этой организации?' => 'Revoke the role in this organisation?',
     'Снять роль?' => 'Remove the role?',
     'Показаны роли, которые действуют в этой области.' => 'Only roles that apply in this scope are listed.',
-    'Только роли этого сервиса: чужие метки портал всё равно не прочтёт.' => 'Only this service’s own roles: it would not read anyone else’s labels.',
+    'Только роли этого портала: чужие метки портал всё равно не прочтёт.' => 'Only this portal’s own roles: it would not read anyone else’s labels.',
     'Портал называл роли, которых здесь ещё нет: :list. Завести — в разделе «Роли».' => 'The service reported roles that do not exist here yet: :list. Create them under “Roles”.',
-    'У сервиса пока нет своих ролей. Заведите их в разделе «Роли» или спросите портал о его ролях — тогда они появятся здесь.' => 'This service has no roles of its own yet. Create them under “Roles”, or ask the service for its roles — then they will show up here.',
-    'Эту роль в этом сервисе выдать нельзя: он её не знает.' => 'This role cannot be granted in this service: it does not know it.',
-    'Эту роль нельзя выдать на всю систему: её место — в области сервиса или организации.' => 'This role cannot be granted system-wide: it belongs to a service or an organisation.',
-    'Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.' => 'This role cannot be granted to an organisation: it belongs to the system or to a single service.',
+    'У портала пока нет своих ролей. Заведите их в разделе «Роли» или спросите портал о его ролях — тогда они появятся здесь.' => 'This portal has no roles of its own yet. Create them under “Roles”, or ask the portal for its roles — then they will show up here.',
+    'Эту роль в этом портале выдать нельзя: он её не знает.' => 'This role cannot be granted in this portal: it does not know it.',
+    'Эту роль нельзя выдать на всю систему: её место — в области портала или организации.' => 'This role cannot be granted system-wide: it belongs to a portal or an organisation.',
+    'Эту роль нельзя выдать на организацию: её место — система или отдельный портал.' => 'This role cannot be granted to an organisation: it belongs to the system or to a single portal.',
     'Эту роль нельзя выдать в этом портале.' => 'This role cannot be granted in this service.',
     /* v5.7: лестница ролей. */
     'Администратор SSO' => 'SSO admin',
@@ -261,7 +261,7 @@ return [
     'Участники организации «:org» входят сюда сами, без отдельного доступа.' => 'Members of “:org” sign in here on their own, without separate access.',
     'Сразу к содержимому' => 'Skip to content',
     /* Выдача роли из строки человека в разделе «Пользователи» портала. */
-    'Роли в сервисе' => 'Roles here',
+    'Роли в портале' => 'Roles here',
     'Выдать роль: :who' => 'Grant a role to :who',
     'Роль для :who' => 'Role for :who',
     'Отозвать роль «:role» в этом сервисе?' => 'Revoke the “:role” role in this service?',
@@ -405,7 +405,7 @@ return [
     'Активных сессий нет' => 'No active sessions',
 
     /* --- Portals (clients) --- */
-    'Подключить сервис' => 'Connect a service',
+    'Подключить портал' => 'Connect a portal',
     'Порталов пока нет. Подключение — один адрес, остальное подставим сами.'
         => 'No portals yet. Connecting takes one address — we fill in the rest.',
     'Порталы не подключены.' => 'No portals connected.',
@@ -733,8 +733,8 @@ return [
         => 'SSO is an open OpenID provider written in PHP: one account across a network of sites, with no Composer and no Node. MIT licensed — use it, modify it, run it yourself.',
 
     /* --- Connecting a service --- */
-    'Адрес сервиса' => 'Service address',
-    'Нужен адрес сервиса — например, site.com' => 'A service address is required — for example, site.com',
+    'Адрес портала' => 'Portal address',
+    'Нужен адрес портала — например, site.com' => 'A portal address is required — for example, site.com',
     'Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.'
         => 'The name, redirect URIs and permissions are filled in automatically — all of it can be changed on the card.',
     'Родственный домен (prompt=none)' => 'Related domain (prompt=none)',
@@ -1285,7 +1285,7 @@ return [
         => '— give it to your administrator, the event will be found in the logs.',
     'Доверие' => 'Trust',
     'Событие №:id' => 'Event #:id',
-    'Роль на организацию действует во всех её сервисах, включая будущие. Кому выдадите — станет участником.' => 'A role in the organisation applies to all its services, including future ones. Whoever gets it becomes a member.',
+    'Роль на организацию действует во всех её порталах, включая будущие. Кому выдадите — станет участником.' => 'A role in the organisation applies to all its portals, including future ones. Whoever gets it becomes a member.',
     'Попробуйте :when.' => 'Try again :when.',
     'через :n сек' => 'in :n sec',
     'через :n мин' => 'in :n min',
@@ -1370,7 +1370,7 @@ return [
         => 'Sent to portals in the access_level and access_tier claims.',
     'роль портала' => 'portal role',
     'Карточки людей, блокировка, доступы' => 'People’s cards, blocking, access',
-    'Подключение сервисов, реквизиты, роли портала' => 'Connecting services, credentials, portal roles',
+    'Подключение порталов, реквизиты, роли портала' => 'Connecting portals, credentials, portal roles',
     'Состав и групповые доступы' => 'Membership and group access',
     'Справочник ролей и эта самая таблица прав' => 'The role list and this very permissions table',
     'Журнал событий и безопасности' => 'The event and security log',
@@ -1590,8 +1590,8 @@ return [
     'Экран входа' => 'Sign-in screen',
     'Способы входа на экране' => 'Sign-in methods on the screen',
     'Логин и пароль' => 'Username and password',
-    'Основная форма. Нужна тем, кого перенесли из сервиса без почты.'
-        => 'The main form. Needed by people moved from a service that had no email.',
+    'Основная форма. Нужна тем, кого перенесли из портала без почты.'
+        => 'The main form. Needed by people moved from a portal that had no email.',
     'Ссылка из письма' => 'Link from an email',
     'Строка с адресом под формой. Без настроенного SMTP работать не будет.'
         => 'A one-line address field under the form. Will not work without SMTP configured.',
@@ -1746,12 +1746,12 @@ return [
     'Не сейчас' => 'Not now',
     'Отметьте галочку — без неё это не согласие.'
         => 'Tick the box — without it this is not consent.',
-    'Первый вход в сервис' => 'First entry to a service',
-    'Спрашивать при первом входе в каждый сервис' => 'Ask on the first entry to each service',
+    'Первый вход в портал' => 'First entry to a portal',
+    'Спрашивать при первом входе в каждый портал' => 'Ask on the first entry to each portal',
     'Человек увидит, куда он входит, и отметит галочкой, что хочет пользоваться этим сервисом. Отметка сохраняется у доступа. Выключено — доверенный сервис пускает молча; недоверенный спрашивает всегда, это требование протокола.'
         => 'The person sees where they are signing in and ticks a box saying they want to use this service. The tick is stored with the access record. When off, a trusted service admits silently; an untrusted one always asks — that is the protocol.',
-    'Выключать стоит там, где все сервисы свои и вход задуман сквозным: лишний экран между кнопкой и результатом человек читает один раз, а нажимает каждый.'
-        => 'Worth turning off where every service is your own and sign-in is meant to be seamless: an extra screen between the button and the result is read once and clicked every time.',
+    'Выключать стоит там, где все порталы свои и вход задуман сквозным: лишний экран между кнопкой и результатом человек читает один раз, а нажимает каждый.'
+        => 'Worth turning off where every portal is your own and sign-in is meant to be seamless: an extra screen between the button and the result is read once and clicked every time.',
 
     /* Чистка помеченных пачкой (v4.18.2). */
     'Чистка помеченных на удаление' => 'Sweep of accounts marked for deletion',
@@ -1845,8 +1845,8 @@ return [
     'Аккаунт :who закрыт на :min мин после :n неудачных попыток входа.'
         => 'Account :who is closed for :min min after :n failed sign-in attempts.',
     'Подключён портал' => 'Portal connected',
-    'Кто-то из администраторов завёл новый сервис.'
-        => 'One of the administrators added a new service.',
+    'Кто-то из администраторов завёл новый портал.'
+        => 'One of the administrators added a new portal.',
     'Подключён портал «:name».' => 'Portal “:name” has been connected.',
     'Загружены чужие настройки' => 'Foreign settings loaded',
     'Кто-то применил файл настроек. Меняет правила входа разом, поэтому стоит знать.'
@@ -2087,7 +2087,6 @@ return [
     /* Области доступа (v4.23). Подписи ступеней — SCOPES.md §2. */
     'Вся система' => 'Whole installation',
     'Организация' => 'Organization',
-    'Сервис' => 'Service',
 
     /* Организация владеет проектами (v4.25). */
     'Проекты' => 'Projects',
@@ -2126,7 +2125,7 @@ return [
         => 'client_secret is not put into the files — it is available only when created or reissued.',
     'Ждут одобрения' => 'Awaiting approval',
     'Есть доступ' => 'Has access',
-    'В этот сервис пока никто не входил.' => 'Nobody has signed in to this service yet.',
+    'В этот портал пока никто не входил.' => 'Nobody has signed in to this portal yet.',
     'Доступ' => 'Access',
     'открыт' => 'open',
     'заявка' => 'request',
@@ -2139,13 +2138,13 @@ return [
     'Где действует' => 'Where it applies',
     'вся система' => 'whole installation',
     'организация :name' => 'organization :name',
-    'сервис :name' => 'service :name',
+    'портал :name' => 'portal :name',
     'Ролей нет — только базовая «Участник».' => 'No roles — only the base “Member”.',
     'Выдать роль' => 'Grant a role',
     '— выберите роль' => '— choose a role',
 
     /* Рабочее место организации (v4.29): сервисы, люди, роли, журнал. */
-    'Сервисы — :name' => 'Services — :name',
+    'Порталы — :name' => 'Portals — :name',
     'Пользователи — :name' => 'Users — :name',
     'Роли — :name' => 'Roles — :name',
     'Доступы — :name' => 'Access — :name',
@@ -2158,28 +2157,28 @@ return [
     'Выключить организацию' => 'Disable organization',
     'Выключенная не даёт своим участникам входить в порталы, к которым доступ выдан через неё.'
         => 'A disabled one stops its members from signing in to portals granted through it.',
-    'У организации нет сервисов — роли, выданной на неё, действовать негде.'
-        => 'The organization has no services — a role granted on it has nowhere to apply.',
-    'Добавить сервис' => 'Add a service',
-    'Сервисов пока нет.' => 'No services yet.',
-    'Присоединить сервис' => 'Attach a service',
+    'У организации нет порталов — роли, выданной на неё, действовать негде.'
+        => 'The organization has no portals — a role granted on it has nowhere to apply.',
+    'Добавить портал' => 'Add a portal',
+    'Порталов пока нет.' => 'No portals yet.',
+    'Присоединить портал' => 'Attach a portal',
     'Ничей портал' => 'Unowned portal',
     '— выберите портал' => '— choose a portal',
     'Отсоединить' => 'Detach',
     'Людей' => 'People',
-    'Отсоединить сервис от организации? Роли, выданные на организацию, перестанут в нём действовать.'
-        => 'Detach the service from the organization? Roles granted on the organization will stop applying to it.',
+    'Отсоединить портал от организации? Роли, выданные на организацию, перестанут в нём действовать.'
+        => 'Detach the portal from the organization? Roles granted on the organization will stop applying to it.',
     'Свободных порталов нет: каждый уже принадлежит какой-то организации. Забрать чужой можно только в карточке самого портала — мимоходом, из списка, такое делать нельзя.'
         => 'No unowned portals: each already belongs to an organization. Taking someone else’s is only possible in the portal card — not in passing, from a list.',
     'Показаны только ничьи порталы. Роль, выданная на организацию, начнёт действовать в присоединённом сразу.'
         => 'Only unowned portals are listed. A role granted on the organization applies to the attached one immediately.',
-    '«:name» теперь сервис организации. Роли, выданные на неё, действуют и здесь.'
-        => '“:name” is now a service of the organization. Roles granted on it apply here too.',
+    '«:name» теперь портал организации. Роли, выданные на неё, действуют и здесь.'
+        => '“:name” is now a portal of the organization. Roles granted on it apply here too.',
     '«:name» отсоединён. Роли организации в нём больше не действуют.'
         => '“:name” detached. The organization roles no longer apply to it.',
     'Этот портал уже принадлежит другой организации. Сменить владельца можно в его карточке.'
         => 'This portal already belongs to another organization. Change the owner in its card.',
-    'Это не сервис данной организации.' => 'This is not a service of this organization.',
+    'Это не портал данной организации.' => 'This is not a portal of this organization.',
     'Состав организации' => 'Organization members',
     'В организации никого нет.' => 'The organization has no members.',
     'Членство — самостоятельный факт: оно даёт доступ к порталам, выданный организации целиком. Полномочия внутри организации — это роли, они в соседнем разделе.'
@@ -2205,17 +2204,17 @@ return [
         => 'Granted on the whole organization: the role applies to all of its services, including future ones.',
     'Отозвать роль? Права пропадут во всех сервисах организации сразу.'
         => 'Revoke the role? The rights disappear in all services of the organization at once.',
-    'Роль сервиса нельзя выдать на организацию — только системную.'
-        => 'A service role cannot be granted on an organization — only a system one.',
+    'Роль портала нельзя выдать на организацию — только системную.'
+        => 'A portal role cannot be granted on an organization — only a system one.',
     'Роль «:role» выдана на всю организацию.' => 'The role “:role” is granted on the whole organization.',
-    'Роль отозвана во всех сервисах организации.' => 'The role is revoked in all services of the organization.',
+    'Роль отозвана во всех порталах организации.' => 'The role is revoked in all portals of the organization.',
     'Выберите человека и роль.' => 'Choose a person and a role.',
     'Выданные доступы' => 'Granted access',
     'Доступов не выдано.' => 'No access granted.',
     'Их получают все участники — сразу, без заявок.' => 'All members get it — at once, without requests.',
     'Событий пока нет.' => 'No events yet.',
-    'Событий нет. У организации ещё нет сервисов, а её собственные действия сюда попадут сразу.'
-        => 'No events. The organization has no services yet; its own actions will appear here right away.',
+    'Событий нет. У организации ещё нет порталов, а её собственные действия сюда попадут сразу.'
+        => 'No events. The organization has no portals yet; its own actions will appear here right away.',
     'Показаны последние 200 событий. Полный журнал со всеми фильтрами — в «Журналах».'
         => 'The last 200 events. The full log with all filters is in “Logs”.',
     'система' => 'system',
@@ -2224,7 +2223,7 @@ return [
     'Полномочие участника' => 'Member power',
     'Портал не найден.' => 'Portal not found.',
     'Присоединить' => 'Attach',
-    'Сервисов' => 'Services',
+    'Порталов' => 'Portals',
     'Присоедините существующий портал ниже или укажите организацию в карточке самого портала.'
         => 'Attach an existing portal below, or set the organization in the portal card itself.',
     'Люди и доступ' => 'People and access',
@@ -2268,14 +2267,14 @@ return [
     'Действуют во всей установке. Выдаются в области: на систему, на организацию или на один сервис — от этого меняется охват, а не смысл.'
         => 'They apply across the installation. They are granted in a scope — the system, an organization or a single service — which changes the reach, not the meaning.',
     'своих ролей: :n' => 'own roles: :n',
-    'Управлять ролями этого сервиса →' => 'Manage this service’s roles →',
+    'Управлять ролями этого портала →' => 'Manage this portal’s roles →',
     'Ролей пока нет.' => 'No roles yet.',
     'Чья роль' => 'Whose role',
     'Роль сервиса поедет в claim как' => 'A service role travels in the claim as',
     'Удалить роль «:slug»? Она снимется у всех.' => 'Delete the “:slug” role? It is removed from everyone.',
 
     /* Менеджер ролей сервиса (v4.42). */
-    'Своих ролей у сервиса пока нет.' => 'The service has no roles of its own yet.',
+    'Своих ролей у портала пока нет.' => 'The portal has no roles of its own yet.',
     'Роль сервиса — метка, которую портал получит в claim roles. Заведите её здесь или дождитесь, пока портал расскажет о своих сам.'
         => 'A service role is a label the portal receives in the roles claim. Add one here, or wait for the portal to report its own.',
     'Выдана' => 'Granted to',
@@ -2283,7 +2282,7 @@ return [
     'Удалить роль «:slug»? У тех, кому она выдана, она пропадёт.'
         => 'Delete the “:slug” role? It disappears for everyone who has it.',
     /* Уровень заведённой роли портала — по имени, кнопкой (v4.61). */
-    'Такой роли у этого сервиса нет.' => 'This service has no such role.',
+    'Такой роли у этого портала нет.' => 'This portal has no such role.',
     /* Слово портала на ступени (v5.9). */
     'Роль «:slug»: ступень :from → :to.' => 'Role “:slug”: step :from → :to.',
     'Изменена ступень роли' => 'Role step changed',
@@ -2301,7 +2300,7 @@ return [
     'В составе' => 'Member',
     'участник' => 'member',
     'В состав' => 'Add as member',
-    'ходит в сервис' => 'uses a service',
+    'ходит в портал' => 'uses a portal',
     'Человек добавлен в состав организации.' => 'The person was added to the organisation.',
     /* Разделы карточек по местам (v4.68). */
     'Выдать роль человеку — в разделе «Пользователи», в его строке.'
@@ -2314,16 +2313,16 @@ return [
     'Роли в организации' => 'Roles in the organisation',
     'Связь с порталом, ссылка установки, набор файлов, ключи'
         => 'Link with the portal, install link, kit files, keys',
-    'Кто ходит в сервис, их роли, заявки и перенос людей с портала'
-        => 'Who uses the service, their roles, requests and moving people from the portal',
-    'Состав организации, роли участников и люди её сервисов'
-        => 'Organisation members, their roles and the people of its services',
+    'Кто ходит в портал, их роли, заявки и перенос людей с портала'
+        => 'Who uses the portal, their roles, requests and moving people from the portal',
+    'Состав организации, роли участников и люди её порталов'
+        => 'Organisation members, their roles and the people of its portals',
     'Членство — самостоятельный факт: оно даёт доступ к порталам, выданный организации целиком. Роли на всю организацию — в строке участника: они действуют во всех её сервисах, включая будущие.'
         => 'Membership is a fact of its own: it gives access to the portals granted to the whole organisation. Organisation-wide roles are in the member’s row: they apply in all of its services, including future ones.',
     /* Прогон 12.09 (v4.67). */
     'это вы' => 'this is you',
     /* Роли портала при переносе людей (v4.66). */
-    'Ролей в сервисе выдано: :n.' => 'Service roles granted: :n.',
+    'Ролей в портале выдано: :n.' => 'Portal roles granted: :n.',
     'роли портала без пары в SSO: :list — заведите их в «Ролях» портала, затем заберите людей ещё раз'
         => 'portal roles with no match in SSO: :list — create them under the portal’s “Roles”, then pull the people again',
     /* Экран входа в оформлении портала (v4.65). */
@@ -2338,12 +2337,12 @@ return [
     'применяется' => 'applied',
     'не применяется' => 'not applied',
     /* «Закрыть» — в архив, «Убрать» — стереть (v4.64). */
-    'Закрыть доступ к сервису? В сервисе учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.'
-        => 'Close access to this service? The account in the service goes to the archive: no sign-in, data kept. Open access again and it comes back.',
-    'Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно. Портал открытый: войти снова человек сможет, но с пустой учётной записью.'
-        => 'Remove completely? The service will erase this person’s account and all their data — irreversibly. The portal is open: they can sign in again, but with an empty account.',
-    'Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно.'
-        => 'Remove completely? The service will erase this person’s account and all their data — irreversibly.',
+    'Закрыть доступ к порталу? В портале учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.'
+        => 'Close access to this portal? The account in the portal goes to the archive: no sign-in, data kept. Open access again and it comes back.',
+    'Убрать совсем? Портал сотрёт учётную запись этого человека и все его данные — безвозвратно. Портал открытый: войти снова человек сможет, но с пустой учётной записью.'
+        => 'Remove completely? The portal will erase this person’s account and all their data — irreversibly. The portal is open: they can sign in again, but with an empty account.',
+    'Убрать совсем? Портал сотрёт учётную запись этого человека и все его данные — безвозвратно.'
+        => 'Remove completely? The portal will erase this person’s account and all their data — irreversibly.',
     /* Экран настроек портала в наборе (v4.63). */
     'В наборе — экран настроек портала, /sso/admin.php: ввод секрета клиента и ключа переноса и проверка связи. Он обязателен и для портала, собранного по integration.md без набора.'
         => 'The kit includes the portal settings screen, /sso/admin.php: entering the client secret and the transfer key, and the connection check. It is required for a portal built from integration.md without the kit as well.',
@@ -2425,15 +2424,15 @@ return [
     'уже заведена' => 'already added',
     'Заведена по сообщению портала.' => 'Added from what the portal reported.',
     'Непонятное имя роли.' => 'Unclear role name.',
-    'Такая роль в этом сервисе уже есть.' => 'That role already exists in this service.',
+    'Такая роль в этом портале уже есть.' => 'That role already exists in this portal.',
     'Роль «:slug» заведена с уровнем :n.' => 'The “:slug” role is added at level :n.',
     /* Общий экран выдачи ролей: организация и сервис (v4.38). */
     'Ролей здесь ещё не выдавали.' => 'No roles have been granted here yet.',
-    'Роли этого сервиса' => 'Roles of this service',
-    'Роль «:role» выдана в этом сервисе.' => 'The “:role” role is granted in this service.',
+    'Роли этого портала' => 'Roles of this portal',
+    'Роль «:role» выдана в этом портале.' => 'The “:role” role is granted in this portal.',
     'Роль отозвана.' => 'Role revoked.',
-    'Эта роль принадлежит другому сервису.' => 'That role belongs to another service.',
-    'Отозвать роль в этом сервисе?' => 'Revoke the role in this service?',
+    'Эта роль принадлежит другому порталу.' => 'That role belongs to another portal.',
+    'Отозвать роль в этом портале?' => 'Revoke the role in this portal?',
     'Действует только в этом сервисе. Роль на всю организацию выдаётся в её карточке и действует во всех её сервисах сразу.'
         => 'Applies to this service only. A role for the whole organization is granted on its card and applies to all of its services at once.',
     'Некому выдавать: в этот сервис ещё никто не заходил. Дайте человеку доступ в разделе «Люди».'
@@ -2442,8 +2441,7 @@ return [
     'Активные сессии' => 'Active sessions',
     'Выданные роли' => 'Granted roles',
     'Доставка событий' => 'Event delivery',
-    'Доступ к сервисам' => 'Access to services',
-    'Свои сервисы' => 'Own services',
+    'Свои порталы' => 'Own portals',
 
     /* Управление доступом из карточки сервиса (v4.36). */
     'Дать доступ' => 'Grant access',
@@ -2455,15 +2453,15 @@ return [
         => 'No account is created here: the person must already exist. To add a new one, use the “Users” section.',
     'Убрать человека из сервиса? Запись о доступе исчезнет совсем.'
         => 'Remove the person from the service? The access record disappears entirely.',
-    'Предлагать этот сервис' => 'Offer this service',
+    'Предлагать этот портал' => 'Offer this portal',
     'Витрина на главной (видна до входа) и «Мои сервисы» в профиле. Выключено — сервис работает, но сам о себе не рассказывает.'
         => 'The home page showcase (visible before sign-in) and “My services” in the profile. Off — the service works but does not advertise itself.',
 
     /* Подключение сервиса из карточки организации (v4.35). */
     'Сервис, заведённый отсюда, сразу принадлежит этой организации.'
         => 'A service created here belongs to this organization right away.',
-    'Сервис сразу достанется этой организации. Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.'
-        => 'The service will belong to this organization at once. We will fill in the name, redirect addresses and scopes ourselves — all of it can be changed on the card.',
+    'Портал сразу достанется этой организации. Название, адреса возврата и права подставим сами — всё это можно поменять в карточке.'
+        => 'The portal will belong to this organization at once. We will fill in the name, redirect addresses and scopes ourselves — all of it can be changed on the card.',
 
     'Все файлы на месте' => 'All files present',
     'Поставка неполная: не хватает файлов — :n. Разделы, которым они нужны, будут падать.'
@@ -2559,17 +2557,17 @@ return [
     'Название, адреса, политика доступа, организация-владелец' => 'Name, addresses, access policy, owning organization',
     'Ссылка установки, набор файлов, манифест, перенос людей' => 'Install link, file kit, manifest, user transfer',
     'Кто ходит в этот сервис и кто ждёт одобрения' => 'Who visits this service and who is awaiting approval',
-    'Роли сервиса и их ступени' => 'Service roles and their steps',
-    'Ссылки-приглашения в этот сервис' => 'Invitation links to this service',
+    'Роли портала и их ступени' => 'Portal roles and their steps',
+    'Ссылки-приглашения в этот портал' => 'Invitation links to this portal',
     'Очередь событий порталу: выход, блокировка, отзыв доступа' => 'Event queue for the portal: logout, blocking, access revocation',
-    'Что происходило с этим сервисом' => 'What happened to this service',
-    'Удаление сервиса со всем, что к нему привязано' => 'Deleting the service with everything attached to it',
+    'Что происходило с этим порталом' => 'What happened to this portal',
+    'Удаление портала со всем, что к нему привязано' => 'Deleting the portal with everything attached to it',
     'Название, описание, связи' => 'Name, description, links',
     'Порталы, принадлежащие организации. Роль на организацию действует во всех них' => 'Portals owned by the organization. A role granted on it applies to all of them',
     'Состав организации и люди её сервисов' => 'Members of the organization and people of its services',
     'Кому что выдано в этой организации' => 'Who has been granted what in this organization',
     'Чужие порталы, куда пускают участников организации' => 'Other portals its members are allowed into',
-    'События организации и её сервисов' => 'Events of the organization and its services',
+    'События организации и её порталов' => 'Events of the organization and its portals',
     'Удаление организации со всем, что к ней привязано' => 'Deleting the organization with everything attached to it',
     'Имя, почта, логин, статус' => 'Name, email, login, status',
     'Куда человек допущен и через что — сам, организацию или приглашение' => 'Where the person is allowed and by what — directly, an organization or an invitation',
@@ -2657,8 +2655,8 @@ return [
     'Изменено машинное имя портала' => 'Portal slug changed',
     'Перевыпущен секрет' => 'Secret reissued',
     'Принят адрес возврата' => 'Redirect address accepted',
-    'Выдана роль в сервисе' => 'Service role granted',
-    'Снята роль в сервисе' => 'Service role removed',
+    'Выдана роль в портале' => 'Portal role granted',
+    'Снята роль в портале' => 'Portal role removed',
     'Заведена роль от портала' => 'Role adopted from the portal',
     'Отправлено пробное событие' => 'Test event sent',
     'Портал подключён через API' => 'Portal connected via API',
@@ -2690,7 +2688,7 @@ return [
     'Без оформления портала' => 'Without the portal’s look',
     'Взять за основу и настроить' => 'Use as a starting point and adjust',
     'Второй фактор' => 'Second factor',
-    'Вход в этот сервис выглядит как вход в саму установку.' => 'Signing in to this service looks like signing in to the installation itself.',
+    'Вход в этот портал выглядит как вход в саму установку.' => 'Signing in to this portal looks like signing in to the installation itself.',
     'Входит сразу' => 'Gets in right away',
     'Входы' => 'Sign-ins',
     'Выключенное на всём сайте здесь не включится. Если от выбора ничего не останется, экран покажет общий состав — запереть вход нельзя.' => 'What is off site-wide will not turn on here. If nothing of the choice is left, the screen shows the common set — sign-in cannot be locked.',
@@ -2698,7 +2696,7 @@ return [
     'Выходы' => 'Sign-outs',
     'Действия администраторов' => 'Administrator actions',
     'Для разработчика портала' => 'For the portal developer',
-    'Знак сервиса над формой — его иконка из реквизитов.' => 'The service mark above the form is its icon from the details.',
+    'Знак портала над формой — его иконка из реквизитов.' => 'The portal mark above the form is its icon from the details.',
     'Изменён экран входа' => 'Sign-in screen changed',
     'Как выглядит вход в этот сервис: цвета, шрифты, панель, способы входа' => 'How signing in to this service looks: colours, fonts, panel, sign-in methods',
     'Как на всём сайте' => 'Same as site-wide',
@@ -2712,7 +2710,7 @@ return [
     'Над формой' => 'Above the form',
     'Например, только пароль и passkey' => 'For example, only password and passkey',
     'Начать с чистого листа' => 'Start from scratch',
-    'Одна-две фразы голосом сервиса' => 'One or two sentences in the service’s voice',
+    'Одна-две фразы голосом портала' => 'One or two sentences in the portal’s voice',
     'Открыть предпросмотр отдельно' => 'Open the preview separately',
     'Откуда оформление' => 'Where the look comes from',
     'Отметьте хотя бы один способ входа из включённых на сайте — иначе на этом портале войти будет нечем.' => 'Tick at least one sign-in method enabled on the site — otherwise there will be no way to sign in to this portal.',
@@ -2748,8 +2746,8 @@ return [
     'События порталов' => 'Portal events',
     'Согласия' => 'Consents',
     'Способы входа' => 'Sign-in methods',
-    'Стоит под «Вы входите в :name». Знак сервиса и знак SSO над формой остаются всегда.' => 'Shown under “You are signing in to :name”. The service mark and the SSO mark above the form always stay.',
-    'Строка под именем сервиса' => 'Line under the service name',
+    'Стоит под «Вы входите в :name». Знак портала и знак SSO над формой остаются всегда.' => 'Shown under “You are signing in to :name”. The portal mark and the SSO mark above the form always stay.',
+    'Строка под именем портала' => 'Line under the portal name',
     'Так выглядит вход в саму установку — и в любой портал, у которого нет своего оформления.' => 'This is how signing in to the installation itself looks — and to any portal without its own look.',
     'Текст' => 'Text',
     'Тема из манифеста портала' => 'Theme from the portal manifest',
@@ -2765,7 +2763,7 @@ return [
     'Цвета, шрифты и панель — здесь' => 'Colours, fonts and panel — here',
     'Цитата на панели' => 'Panel quote',
     'Человек просит, вы одобряете' => 'The person asks, you approve',
-    'Чем занят сервис — в одной строке' => 'What the service does — in one line',
+    'Чем занят портал — в одной строке' => 'What the portal does — in one line',
     'Через API' => 'Via API',
     'Через SCIM' => 'Via SCIM',
     'Что включено в «Оформлении сайта»' => 'What is enabled in “Site appearance”',
@@ -2829,7 +2827,7 @@ return [
     'Исправлен неподтверждённый адрес' => 'Unconfirmed address corrected',
     'Как задано в коде портала: data-display у sso.js' => 'As set in the portal’s code: data-display on sso.js',
     'Как открывается вход' => 'How sign-in opens',
-    'Как открывается и выглядит вход в этот сервис: окно или страница, цвета, шрифты, способы входа' => 'How signing in to this service opens and looks: window or page, colours, fonts, sign-in methods',
+    'Как открывается и выглядит вход в этот портал: окно или страница, цвета, шрифты, способы входа' => 'How signing in to this portal opens and looks: window or page, colours, fonts, sign-in methods',
     'Как решил портал' => 'As the portal decides',
     'Код действует :for.' => 'The code is valid for :for.',
     'Код не подошёл. Нужен код из последнего письма — прежние гаснут, когда приходит новый.' => 'That code didn’t work. Use the code from the latest email — earlier ones expire when a new one arrives.',
@@ -2868,7 +2866,7 @@ return [
     'Попаданий' => 'Hits',
     'Попыток после блокировки: :n.' => 'Attempts since blocking: :n.',
     'После «/» — число: длина префикса подсети.' => 'After “/” comes a number: the subnet prefix length.',
-    'После входа — короткий экран со знаком сервиса и именем человека, через полторы секунды — возврат в сервис. Повторный заход уже вошедшего проходит без него.' => 'After signing in, a short screen with the service’s mark and the person’s name; after a second and a half, back to the service. Returning visits of someone already signed in skip it.',
+    'После входа — короткий экран со знаком портала и именем человека, через полторы секунды — возврат в портал. Повторный заход уже вошедшего проходит без него.' => 'After signing in, a short screen with the portal’s mark and the person’s name; after a second and a half, back to the portal. Returning visits of someone already signed in skip it.',
     'После регистрации, когда подтверждение почты обязательно и выбрано «кодом».' => 'After sign-up, when email confirmation is required and set to “code”.',
     'Посмотреть «Вы вошли» →' => 'Preview “You’re signed in” →',
     'Правила' => 'Rules',
@@ -2893,7 +2891,7 @@ return [
     'Такое правило уже есть.' => 'This rule already exists.',
     'Только для новых аккаунтов, заведённых регистрацией. Действующие аккаунты, вход через сервисы, перенос людей с порталов, импорт и API это не затрагивает. Выключите — и ждущие подтверждения смогут войти.' => 'Only for new accounts created by sign-up. Existing accounts, sign-in through services, moving people from portals, import and the API are not affected. Turn it off and those waiting for confirmation can sign in.',
     'Только отказы и сбои' => 'Only denials and failures',
-    'Человек увидит, куда он входит, и нажмёт «Продолжить»; галочка появится, только если включены документы. Отметка сохраняется у доступа. Выключено — доверенный сервис пускает молча; недоверенный спрашивает всегда, это требование протокола.' => 'The person sees where they are signing in and presses “Continue”; the checkbox appears only if documents are enabled. The mark is kept with the access. Off — a trusted service lets people in silently; an untrusted one always asks, as the protocol requires.',
+    'Человек увидит, куда он входит, и нажмёт «Продолжить»; галочка появится, только если включены документы. Отметка сохраняется у доступа. Выключено — доверенный портал пускает молча; недоверенный спрашивает всегда, это требование протокола.' => 'The person sees where they are signing in and presses “Continue”; the checkbox appears only if documents are enabled. The mark is kept with the access. Off — a trusted portal lets people in silently; an untrusted one always asks, as the protocol requires.',
     'Это ваш собственный адрес — заблокировать его нельзя.' => 'This is your own address — it can’t be blocked.',
     'Это не адрес: нужен IPv4 (1.2.3.4) или IPv6, можно с подсетью (/24).' => 'That’s not an address: use IPv4 (1.2.3.4) or IPv6, optionally with a subnet (/24).',
     'до :d' => 'until :d',
@@ -2908,8 +2906,8 @@ return [
     'Ссылка для входа из письма' => 'Sign-in link from an email',
     'Открыл регистрацию' => 'Opened sign-up',
     'Восстановление пароля' => 'Password recovery',
-    'Вход в сервис' => 'Sign-in to a service',
-    'Согласие на вход в сервис' => 'Consent to sign in to a service',
+    'Вход в портал' => 'Sign-in to a portal',
+    'Согласие на вход в портал' => 'Consent to sign in to a portal',
     'Ключ устройства' => 'Device passkey',
     'Вход через сервис' => 'Sign-in through a service',
     'Кабинет: безопасность' => 'Account: security',
@@ -3288,10 +3286,10 @@ return [
     'Вход по приглашениям' => 'Sign-in by invitation',
     'График' => 'Chart',
     'Данных пока нет' => 'No data yet',
-    'Доступ закрыт — в сервисе учётная запись ушла в архив; откроете доступ — вернётся.' => 'Access closed — the account in the service went to the archive; reopen access and it comes back.',
+    'Доступ закрыт — в портале учётная запись ушла в архив; откроете доступ — вернётся.' => 'Access closed — the account in the portal went to the archive; reopen access and it comes back.',
     'Доступ и так был закрыт.' => 'Access was already closed.',
     'Доступ к «:portal» выдаётся по подтверждению. Заявка создана — администратор портала увидит её в ближайшее время.' => 'Access to “:portal” is granted on approval. A request has been created — the portal administrator will see it soon.',
-    'Запись о доступе убрана — сервис сотрёт учётную запись этого человека и его данные.' => 'Access record removed — the service will erase this person’s account and their data.',
+    'Запись о доступе убрана — портал сотрёт учётную запись этого человека и его данные.' => 'Access record removed — the portal will erase this person’s account and their data.',
     'Заявка на рассмотрении' => 'Request under review',
     'Заявка отклонена.' => 'Request declined.',
     'Заявка отклонена — сюда человек не войдёт; передумаете — «Открыть».' => 'Request declined — this person won’t get in here; if you change your mind, use “Open”.',
@@ -3554,7 +3552,7 @@ return [
     'ничей (уровень системы)' => 'nobody’s (system level)',
     'новых нет' => 'no new ones',
     'принадлежат организации' => 'owned by the organization',
-    'участники и те, кто ходит в её сервисы' => 'members and those who use its services',
+    'участники и те, кто ходит в её порталы' => 'members and those who use its portals',
     /* v4.90: списки порталов и организаций */
     'Что выдано организации, получают все её участники. Роли внутри неё управляют составом, а не правами в сервисах.'
         => 'Whatever is granted to an organization, all its members get. Roles inside it manage membership, not permissions in services.',
@@ -3565,8 +3563,8 @@ return [
     'отправлено' => 'sent',
     'пока никого' => 'nobody yet',
     'родственный домен' => 'sibling domain',
-    'сервис' => 'service', 'сервиса' => 'services', 'сервисов' => 'services',
-    'сервисов нет' => 'no services',
+    'портала' => 'portals', 'порталов' => 'portals',
+    'порталов нет' => 'no portals',
     'событие не доставлено' => 'event not delivered',
     'события не доставлены' => 'events not delivered',
     'событий не доставлено' => 'events not delivered',
@@ -3628,9 +3626,9 @@ return [
     'Как тема портала сочетается с «Оформлением сайта», решает выбор «Вход в порталы» там; «Своё» — как настроено здесь, а чего здесь не задано — оттуда.' => 'How the portal theme combines with “Site appearance” is decided by the “Portal sign-in” choice there; “Custom” looks as configured here, and whatever is not set here comes from there.',
     /* v4.92: экраны людей — роли по строке, сессии по устройству, действия карточками */
     'уровень :n' => 'level :n',
-    'удалённый сервис #:id' => 'deleted service #:id',
+    'удалённый портал #:id' => 'deleted portal #:id',
     'удалённая организация #:id' => 'deleted organization #:id',
-    'Выдача на удалённую область ничего не открывает — она осталась от сервиса или организации, которых больше нет. Её можно убрать.' => 'A grant on a deleted scope opens nothing — it is left over from a service or organization that no longer exists. You can remove it.',
+    'Выдача на удалённую область ничего не открывает — она осталась от портала или организации, которых больше нет. Её можно убрать.' => 'A grant on a deleted scope opens nothing — it is left over from a portal or organization that no longer exists. You can remove it.',
     ':n :sessions на :places :devices' => ':n :sessions on :places :devices',
     'сессия' => 'session', 'сессии' => 'sessions', 'сессий' => 'sessions',
     'устройстве' => 'device', 'устройствах' => 'devices',
@@ -3728,7 +3726,7 @@ return [
     'Изменить' => 'Change',
     /* v5.4: ревизия кода */
     'Адрес приёмника событий не изменён: нужен адрес http(s)://.' => 'The event receiver address was not changed: it must be an http(s):// address.',
-    'Адрес сервиса не изменён: нужен адрес http(s)://.' => 'The service address was not changed: it must be an http(s):// address.',
+    'Адрес портала не изменён: нужен адрес http(s)://.' => 'The portal address was not changed: it must be an http(s):// address.',
     'Аккаунт с этой почтой есть, но адрес в нём не подтверждён. Восстановите доступ по почте — после этого вход через :provider заработает.' => 'An account with this email exists, but the address is not confirmed in it. Recover access by email — after that, signing in with :provider will work.',
     'Оставить аккаунт?' => 'Keep the account?',
     'Отмена удаления' => 'Cancel deletion',
@@ -3778,7 +3776,7 @@ return [
     'Время ответа' => 'Response time',
     'В среднем' => 'Average',
     'Входы, активные люди, токены, доставка событий и отказы за период' => 'Sign-ins, active people, tokens, event delivery and refusals for a period',
-    'Входы в сервис' => 'Sign-ins to the service',
+    'Входы в портал' => 'Sign-ins to the portal',
     'Запросили доступ' => 'Requested access',
     'Запросов' => 'Requests',
     'Запросов не было.' => 'No requests.',
@@ -4038,16 +4036,16 @@ return [
     'Витрина' => 'Showcase',
     'Возьмите набор' => 'Get the kit',
     'Выключенный портал не пускает никого, настройки сохраняются.' => 'A disabled portal lets no one in; settings are kept.',
-    'Выключено — сервис работает, но сам о себе не рассказывает.' => 'Off: the service works but does not advertise itself.',
+    'Выключено — портал работает, но сам о себе не рассказывает.' => 'Off: the portal works but does not advertise itself.',
     'Главная до входа и «Мои сервисы» в профиле.' => 'The home page before sign-in and “My services” in the profile.',
     'Для разработчика' => 'For developers',
-    'Для своих сервисов. Доверие и тихий вход меняет только администратор SSO.' => 'For your own services. Only an SSO admin changes trust and silent sign-in.',
+    'Для своих порталов. Доверие и тихий вход меняет только администратор SSO.' => 'For your own portals. Only an SSO admin changes trust and silent sign-in.',
     'Доверие и токены' => 'Trust and tokens',
     'Залейте каталог sso/ на сайт и откройте ссылку установки: портал сам заберёт реквизиты, ключ переноса и адреса.' => 'Upload the sso/ folder to the site and open the install link: the portal fetches its credentials, transfer key and addresses itself.',
     'Имена портала для машины: их вписывают в конфиг на его стороне.' => 'The portal’s machine names, entered in its own config.',
     'Как подключить портал' => 'How to connect the portal',
     'Кто входит' => 'Who signs in',
-    'На первом входе без перечня данных. Сам экран убирает настройка «Спрашивать при первом входе в каждый сервис».' => 'No data list on first sign-in. The screen itself is turned off by the “Ask on first sign-in to each service” setting.',
+    'На первом входе без перечня данных. Сам экран убирает настройка «Спрашивать при первом входе в каждый портал».' => 'No data list on first sign-in. The screen itself is turned off by the “Ask on first sign-in to each portal” setting.',
     'Новый секрет вводят на экране настроек портала, /sso/admin.php.' => 'The new secret is entered on the portal settings screen, /sso/admin.php.',
     'По одному на строку' => 'One per line',
     'Поставьте по ссылке' => 'Install via the link',
@@ -4168,10 +4166,10 @@ return [
         => 'Migrations applied',
     'Проверка подключения к базе'
         => 'Database connection check',
-    'Сервис отсоединён от организации'
-        => 'Service detached from the organization',
-    'Сервис присоединён к организации'
-        => 'Service attached to the organization',
+    'Портал отсоединён от организации'
+        => 'Portal detached from the organization',
+    'Портал присоединён к организации'
+        => 'Portal attached to the organization',
     'Сессия: сменился браузер'
         => 'Session: browser changed',
     'Скачана выгрузка данных'
@@ -4213,14 +4211,14 @@ return [
         => "Now a member: :name.",
     'Ничьих порталов нет. Чужой портал переводят в его карточке, а не отсюда.'
         => "No unowned portals. A portal owned elsewhere is moved from its own card.",
-    'Организация владеет сервисами. Роль на организацию действует во всех её сервисах, включая будущие.'
-        => "An organization owns services. A role on the organization applies in all its services, including future ones.",
-    'Организация создана. Подключите ей сервис и добавьте людей.'
-        => "Organization created. Connect a service and add people.",
+    'Организация владеет порталами. Роль на организацию действует во всех её порталах, включая будущие.'
+        => "An organization owns portals. A role on the organization applies in all its portals, including future ones.",
+    'Организация создана. Подключите ей портал и добавьте людей.'
+        => "Organization created. Connect a portal and add people.",
     'Последние 200 событий.'
         => "Last 200 events.",
-    'Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из сервисов организации.'
-        => "No one with this email or login. No account? Send an invitation to one of the organization's services.",
+    'Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из порталов организации.'
+        => "No one with this email or login. No account? Send an invitation to one of the organization's portals.",
     // v5.42 карточка человека
     'Доступа к сервисам нет.'
         => 'No access to services.',

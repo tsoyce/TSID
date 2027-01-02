@@ -1,13 +1,13 @@
 <?php /* Адреса возврата, которые сервис прислал, а у нас их нет. Стоят над
          формой, а не внутри неё: у каждого своя кнопка, а вложенная форма в
          HTML не работает. См. App\Core\RedirectMiss. */ ?>
-<?php foreach (['redirect' => t('Сервис просит вернуть на адрес, которого здесь нет'),
-                'logout' => t('После выхода сервис просит вернуть на адрес, которого здесь нет')] as $kind => $missTitle):
+<?php foreach (['redirect' => t('Портал просит вернуть на адрес, которого здесь нет'),
+                'logout' => t('После выхода портал просит вернуть на адрес, которого здесь нет')] as $kind => $missTitle):
       $misses = App\Core\RedirectMiss::pending($c, $kind); if ($misses === []) continue; ?>
 <div class="bento-card mb-16" role="status">
   <div class="bc-title"><?= esc($missTitle) ?></div>
   <p class="hint"><?= esc($kind === 'logout'
-      ? t('После выхода человека вернули на сам сервис, а не на этот адрес: адреса сравниваются байт-в-байт. Если адрес ваш — добавьте его.')
+      ? t('После выхода человека вернули на сам портал, а не на этот адрес: адреса сравниваются байт-в-байт. Если адрес ваш — добавьте его.')
       : t('Такой вход не пропущен: адрес возврата сравнивается байт-в-байт. Если адрес ваш — добавьте его, и следующий вход пройдёт.')) ?></p>
   <?php foreach ($misses as $m): ?>
   <form method="post" action="/admin/clients/<?= (int)$c['id'] ?>/redirect-miss" class="row-between mt-8">
@@ -113,14 +113,14 @@
     <section class="bento-card sect-card" data-tab="trust">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Доверие и токены')) ?></div>
-        <p class="hint"><?= esc(t('Для своих сервисов. Доверие и тихий вход меняет только администратор SSO.')) ?></p>
+        <p class="hint"><?= esc(t('Для своих порталов. Доверие и тихий вход меняет только администратор SSO.')) ?></p>
       </div>
       <div class="sect-body">
         <?php /* v5.7: доверие и тихий вход меняет только админ SSO — сервер
                  держит то же правило (ClientsController::update). */
               $trustLock = ['disabled' => !App\Core\Auth::isAdmin()]; ?>
         <?= field_toggle('is_trusted', t('Доверенный'), (bool)$c['is_trusted'],
-              t('На первом входе без перечня данных. Сам экран убирает настройка «Спрашивать при первом входе в каждый сервис».'), $trustLock) ?>
+              t('На первом входе без перечня данных. Сам экран убирает настройка «Спрашивать при первом входе в каждый портал».'), $trustLock) ?>
         <?= field_toggle('same_site_family', t('Родственный домен'), (bool)$c['same_site_family'],
               t('Тихий вход без формы (prompt=none) — для соседних доменов одной организации.'), $trustLock) ?>
         <?= field_toggle('allow_offline', t('Долгие токены (offline_access)'), in_array('offline_access', $c['allowed_scopes'], true),
@@ -136,8 +136,8 @@
       <div class="sect-body">
         <?php /* Витрина выключена по умолчанию: перечень внутренних сервисов —
                  информация об устройстве организации. */ ?>
-        <?= field_toggle('show_on_home', t('Предлагать этот сервис'), !empty($c['show_on_home']),
-              t('Выключено — сервис работает, но сам о себе не рассказывает.')) ?>
+        <?= field_toggle('show_on_home', t('Предлагать этот портал'), !empty($c['show_on_home']),
+              t('Выключено — портал работает, но сам о себе не рассказывает.')) ?>
         <?php /* Обложка на витрине (v4.76): своя картинка главнее; без неё SSO
                  берёт картинку превью ссылок с главной портала. */
               $cover = App\Core\PortalCover::meta((int)$c['id']);

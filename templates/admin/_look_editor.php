@@ -217,7 +217,7 @@ $googleSample = static fn(string $slug): string => font_sample(FontLibrary::key(
     <?php if ($scope === 'portal'): ?>
     <?= field_textarea('look[headline]', t('Цитата на панели'), $v('headline'), [
           'id' => 'look-headline', 'rows' => 2, 'max' => 160,
-          'placeholder' => t('Одна-две фразы голосом сервиса'),
+          'placeholder' => t('Одна-две фразы голосом портала'),
           'hint' => t('Шрифтом заголовков. Без цитаты и обложки панель будет как у всей установки.')]) ?>
     <?= field_text('look[headline_note]', t('Подпись к цитате'), $v('headline_note'), [
           'id' => 'look-headline-note', 'max' => 60, 'placeholder' => '— resume builder, 2026']) ?>

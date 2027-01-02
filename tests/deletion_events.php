@@ -283,7 +283,7 @@ try {
     /* Замечание владельца 12.09: «Роли» повторяли выдачу из «Пользователей»
        второй таблицей тех же людей и были самым тяжёлым разделом карточки. */
     $rolesPg = http('GET', SSO . "/admin/clients/$a/roles", [], [], $JAR)[1];
-    ok(str_contains($rolesPg, 'Роли этого сервиса') && !str_contains($rolesPg, 'value="role_grant"'),
+    ok(str_contains($rolesPg, 'Роли этого портала') && !str_contains($rolesPg, 'value="role_grant"'),
        '«Роли» — только роли: выдачи людям там нет');
     $pplPg = $peoplePage($a);
     ok(str_contains($pplPg, 'value="role_grant"') && str_contains($pplPg, 'Забрать людей'),
