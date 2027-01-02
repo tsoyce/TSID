@@ -37,8 +37,10 @@ php tools/i18n_coverage.php    # «не переведено: 0» — перев
 - Встроенный сервер — только с `-d opcache.enable=0` (так его поднимает
   run-all.sh): на Linux opcache сверяет файлы раз в две секунды, и мутации
   выходят «слепыми».
-- CI (`.github/workflows/ci.yml`) гоняет батарею на PHP 8.2–8.4 и выносит
-  провалы аннотацией прогона: её видно на странице прогона и через открытый API
+- CI (`.github/workflows/ci.yml`) гоняет батарею на PHP 8.4 и 8.2 (SQLite) и на
+  MariaDB — боевом движке; мутации — в PR и раз в неделю, четырьмя частями.
+  Локально: `MUTATIONS=skip`, `MUTATIONS=1/4`, `TEST_DB=mysql` (шапка
+  `tests/run-all.sh`). Провалы — аннотацией прогона: её видно на странице прогона и через открытый API
   `GET /repos/{owner}/{repo}/check-runs/{job_id}/annotations`.
 
 ## Выпуск

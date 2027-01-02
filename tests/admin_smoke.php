@@ -1360,9 +1360,14 @@ echo "═══ v3.4: устойчивость к неприменённой м�
 $dropped = ['notification_prefs', 'known_devices', 'invites', 'export_jobs',
             'webhooks', 'webhook_deliveries', 'api_tokens',
             'orgs', 'org_members', 'org_client_access'];
+/* На боевом движке внешние ключи не дают убрать таблицу, на которую ссылаются:
+   «схема до миграции» там получается только с выключенной проверкой ключей. */
+$realDb = \App\Core\DB::driver() === 'mysql';
+if ($realDb) \App\Core\DB::run('SET FOREIGN_KEY_CHECKS = 0');
 foreach ($dropped as $t) {
     \App\Core\DB::run('DROP TABLE IF EXISTS {' . $t . '}');
 }
+if ($realDb) \App\Core\DB::run('SET FOREIGN_KEY_CHECKS = 1');
 \App\Core\DB::run('DELETE FROM {migrations} WHERE version IN (?, ?, ?)',
     ['003_trust', '004_ecosystem', '005_orgs']);
 
@@ -1592,15 +1597,33 @@ $bkZip->close();
 $bkTables = preg_match_all('~CREATE TABLE~i', $bkSql);
 ok($bkTables > 10, 'в дампе есть схема, а не одни данные', "CREATE TABLE: $bkTables");
 
+/* Разворачиваем на тот же движок, с которого снят дамп: дамп боевой базы
+   SQLite не прочтёт, а спасать в худший день будут именно её. */
 $bkTmp = __DIR__ . '/tmp/restore-probe.sqlite';
+$bkReal = \App\Core\DB::driver() === 'mysql';
+$bkName = (string)\App\Core\Config::get('db.name') . '_restore';
 @unlink($bkTmp);
-$bkPdo = new PDO('sqlite:' . $bkTmp);
-$bkPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $bkErr = '';
 try {
-    /* Как это сделает sqlite3 из командной строки: файл целиком, а не по
-       строчкам — в значениях бывают и точки с запятой, и переводы строк. */
-    $bkPdo->exec((string)preg_replace('~^SET [^;]+;~mi', '', $bkSql));
+    if ($bkReal) {
+        \App\Core\DB::pdo()->exec("DROP DATABASE IF EXISTS `$bkName`");
+        \App\Core\DB::pdo()->exec("CREATE DATABASE `$bkName` CHARACTER SET utf8mb4");
+        $bkCfg = (array)\App\Core\Config::get('db');
+        $bkPdo = new PDO(\App\Core\Dsn::build(['name' => $bkName] + $bkCfg),
+            (string)($bkCfg['user'] ?? ''), (string)($bkCfg['pass'] ?? ''));
+    } else {
+        $bkPdo = new PDO('sqlite:' . $bkTmp);
+    }
+    $bkPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    /* Как это сделает sqlite3 или mysql из командной строки: файл целиком, а не
+       по строчкам — в значениях бывают и точки с запятой, и переводы строк. */
+    if ($bkReal) {
+        $bkRun = $bkPdo->query($bkSql);
+        while ($bkRun->nextRowset()) {}
+        unset($bkRun);
+    } else {
+        $bkPdo->exec((string)preg_replace('~^SET [^;]+;~mi', '', $bkSql));
+    }
 } catch (Throwable $e) {
     $bkErr = mb_substr($e->getMessage(), 0, 120);
 }
@@ -1609,6 +1632,7 @@ $bkUsers = 0;
 try { $bkUsers = (int)$bkPdo->query('SELECT COUNT(*) FROM sso_users')->fetchColumn(); } catch (Throwable) {}
 ok($bkUsers > 0, 'и люди в восстановленной базе на месте', "строк: $bkUsers");
 unset($bkPdo);
+if ($bkReal) \App\Core\DB::pdo()->exec("DROP DATABASE IF EXISTS `$bkName`");
 @unlink($bkTmp);
 @unlink($bkPath);
 
@@ -2666,6 +2690,10 @@ if (\App\Core\DB::driver() === 'sqlite') {
     foreach (\App\Core\DB::all('PRAGMA table_info(' . \App\Core\DB::sql('{user_roles}') . ')') as $col) {
         if ((string)$col['name'] === 'scope_id') $nullCol = (int)$col['notnull'] === 0;
     }
+} else {
+    $nullCol = \App\Core\DB::val('SELECT IS_NULLABLE FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+        [\App\Core\DB::sql('{user_roles}'), 'scope_id']) !== 'NO';
 }
 ok(!$nullCol, 'и сама колонка объявлена NOT NULL');
 
