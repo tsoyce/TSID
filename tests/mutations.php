@@ -1499,6 +1499,13 @@ $mutations = [
         'check' => 'tests/portal_cover.php',
     ],
     [
+        'why'   => 'закрытый портал снова стоит на экране входа белым «403» (v5.56.1)',
+        'file'  => 'app/Core/PortalCover.php',
+        'from'  => "            if (in_array(self::\$shotCode, [403, 404, 410], true)) {",
+        'to'    => "            if (false) {",
+        'check' => 'tests/portal_cover.php',
+    ],
+    [
         'why'   => 'форма на главной снова не слушает шрифты и скругления из оформления',
         'file'  => 'templates/layouts/guest.php',
         'from'  => "<?= App\\Core\\Bridge::themeStyle(null) ?>\n",

@@ -39,6 +39,8 @@ final class PortalCover
     /** Больше — отказ до разбора: 3000×3000 уже 36 МБ памяти GD. */
     private const MAX_PIXELS = 9000000;
     private const REFRESH = 86400;
+    /** Чем главная ответила сервису снимков в последний раз. */
+    private static int $shotCode = 0;
     /** Сервис снимков по умолчанию: без ключа, до 50 снимков в день. */
     public const SHOTS_API = 'https://api.microlink.io/';
 
@@ -51,7 +53,7 @@ final class PortalCover
      * Что известно об обложке: откуда (upload | site | ''), когда, с какого
      * адреса, версия файла и почему не вышло в последний раз.
      *
-     * @return array{source: string, at: string, url: string, v: string, why: string, tried: string}
+     * @return array{source: string, at: string, url: string, v: string, why: string, tried: string, gone: bool}
      */
     public static function meta(int $clientId): array
     {
@@ -61,6 +63,7 @@ final class PortalCover
             'source' => (string)($raw['source'] ?? ''), 'at' => (string)($raw['at'] ?? ''),
             'url' => (string)($raw['url'] ?? ''), 'v' => (string)($raw['v'] ?? ''),
             'why' => (string)($raw['why'] ?? ''), 'tried' => (string)($raw['tried'] ?? ''),
+            'gone' => (bool)($raw['gone'] ?? false),
         ];
     }
 
@@ -78,6 +81,13 @@ final class PortalCover
             return base_url('/brand/card-' . $id . '.webp?v=' . rawurlencode($v));
         }
         return Bridge::coverUrl($client);
+    }
+
+    /** Закрылся ли сайт портала: вместо главной — ошибка (v5.56.1). */
+    public static function gone(array $client): bool
+    {
+        $m = self::meta((int)$client['id']);
+        return $m['gone'] && $m['source'] !== 'upload';
     }
 
     /** Цвет, в котором рисуется карточка без картинки: акцент портала или наш. */
@@ -135,6 +145,17 @@ final class PortalCover
         if (self::shotsOn()) {
             $shot = self::fromShot($id, $base . '/');
             if ($shot === '') return ['ok' => true, 'detail' => t('Снят снимок главной сайта портала.')];
+            /* Ошибку вместо главной увидел и браузер сервиса снимков (v5.56.1):
+               это закрытый сайт, а не отказ нашему серверу. Прежний снимок —
+               снимок той же ошибки, со входа портал уходит до первой удачи. */
+            if (in_array(self::$shotCode, [403, 404, 410], true)) {
+                if ($meta['source'] === 'shot') {
+                    @unlink(self::path($id));
+                    $meta = ['source' => '', 'at' => '', 'url' => '', 'v' => ''] + $meta;
+                }
+                self::saveMeta($id, ['why' => $shot, 'tried' => now(), 'gone' => true] + $meta);
+                return ['ok' => false, 'detail' => $shot];
+            }
             $why .= ' ' . t('Снимок главной тоже не вышел: :why', ['why' => $shot]);
         }
         return $fail($why);
@@ -177,6 +198,9 @@ final class PortalCover
         ]);
         $res = self::get($q, 'application/json', self::MAX_PAGE, $apiHost, false, 30);
         $j = json_decode($res['body'], true);
+        /* statusCode — чем ответил сам портал; у отказа сервиса (лимит) это не портал. */
+        self::$shotCode = is_array($j) && ($j['status'] ?? '') === 'success' ? (int)($j['statusCode'] ?? 0) : 0;
+        if (self::$shotCode >= 400) return t('Вместо главной портал отдаёт ошибку :code.', ['code' => self::$shotCode]);
         $img = is_array($j) ? (string)($j['data']['screenshot']['url'] ?? '') : '';
         if ($img === '') {
             return is_array($j) && isset($j['message']) ? mb_substr((string)$j['message'], 0, 120)

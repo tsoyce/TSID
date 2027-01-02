@@ -3355,6 +3355,7 @@ return [
     'Снимать главную портала для витрины' => 'Screenshot portal home pages for the showcase',
     'Снимок главной сайта портала :at (сервис Microlink). Обновляется раз в сутки; картинка превью ссылок (og:image), если портал её отдаст, главнее снимка.' => 'A screenshot of the portal’s home page :at (Microlink service). Refreshed once a day; a link preview image (og:image), if the portal provides one, takes priority over the screenshot.',
     'Снимок главной тоже не вышел: :why' => 'The home page screenshot didn’t work either: :why',
+    'Вместо главной портал отдаёт ошибку :code.' => 'The portal answers with error :code instead of its home page.',
     'Снят снимок главной сайта портала.' => 'A screenshot of the portal’s home page was taken.',
     'Цвета, шрифты и скругления — и на главной, и в кабинете, и в панели. Выключено — только на экранах входа; главная — тоже экран входа, она в оформлении всегда.' => 'Colours, fonts and corner radius — on the home page, in the account and in the admin panel. Off — only on sign-in screens; the home page is a sign-in screen too, so it always follows this look.',
     'Это оформление — на весь сайт' => 'Apply this look to the whole site',

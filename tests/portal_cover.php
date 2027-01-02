@@ -54,6 +54,7 @@ $pages = [
     'text'     => '<meta property="og:image" content="/img/text.png">',
     'huge'     => '<meta property="og:image" content="/img/huge.png">',
     'shotme'   => '<meta property="og:title" content="картинки нет — будет снимок">',
+    'shotgone' => '<meta property="og:title" content="сайт закрыли">',
     'shotfail' => '<meta property="og:title" content="картинки нет, и снимок не выйдет">',
 ];
 foreach ($pages as $dir => $head) {
@@ -70,7 +71,8 @@ header('Content-Type: application/json');
 $u = (string)($_GET['url'] ?? '');
 file_put_contents(__DIR__ . '/last-shot.txt', $u);
 if (str_contains($u, 'shotfail')) { echo json_encode(['status' => 'fail', 'message' => 'The URL is not reachable']); exit; }
-echo json_encode(['status' => 'success', 'data' => ['screenshot' => ['url' => 'http://127.0.0.1:' . $_SERVER['SERVER_PORT'] . '/img/shot.png']]]);
+if (is_file(__DIR__ . '/gone.txt') && str_contains($u, 'shotgone')) { echo json_encode(['status' => 'success', 'statusCode' => 403, 'data' => ['screenshot' => ['url' => 'http://127.0.0.1:' . $_SERVER['SERVER_PORT'] . '/img/shot.png']]]); exit; }
+echo json_encode(['status' => 'success', 'statusCode' => 200, 'data' => ['screenshot' => ['url' => 'http://127.0.0.1:' . $_SERVER['SERVER_PORT'] . '/img/shot.png']]]);
 API);
 
 $port = 0;
@@ -158,6 +160,18 @@ $c = $mk('shotfail');
 $r = PortalCover::fetchFromSite($c);
 ok(!$r['ok'] && str_contains($r['detail'], 'og:image') && str_contains($r['detail'], 'The URL is not reachable'),
     'снимок не вышел — причина и про картинку превью, и про снимок', $r['detail']);
+/* v5.56.1: сайт закрыли, вместо главной «403» — на стене входа стоял его белый снимок. */
+$c = $mk('shotgone');
+$id = (int)$c['id'];
+$onWall = static fn(): bool => in_array($id, array_map('intval', array_column(\App\Core\Appearance::showcasePortals(), 'id')), true);
+PortalCover::fetchFromSite($c);
+ok(PortalCover::meta($id)['source'] === 'shot' && $onWall(), 'пока сайт жив, его снимок на экране входа');
+file_put_contents("$site/gone.txt", '1');
+$r = PortalCover::fetchFromSite($c);
+ok(!$r['ok'] && str_contains($r['detail'], '403') && !is_file(PortalCover::path($id)) && !$onWall(), 'вместо главной ошибка — снимок убран, портала на экране входа нет', $r['detail']);
+unlink("$site/gone.txt");
+PortalCover::fetchFromSite($c);
+ok(PortalCover::meta($id)['source'] === 'shot' && $onWall(), 'сайт вернулся — вернулся и на экран входа');
 $c2 = Client::find($made[0]);
 PortalCover::remove((int)$c2['id']);
 PortalCover::fetchFromSite($c2);
