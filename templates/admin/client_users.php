@@ -108,7 +108,7 @@
       <table class="table">
         <thead><tr>
           <th><?= esc(t('Номер у портала')) ?></th><th><?= esc(t('Кто')) ?></th>
-          <th><?= esc(t('Имя')) ?></th><th><?= esc(t('Что сделаем')) ?></th><th><?= esc(t('Пароль')) ?></th><th><?= esc(t('Роли в сервисе')) ?></th>
+          <th><?= esc(t('Имя')) ?></th><th><?= esc(t('Что сделаем')) ?></th><th><?= esc(t('Пароль')) ?></th><th><?= esc(t('Роли в портале')) ?></th>
         </tr></thead>
         <tbody>
         <?php foreach ($preview['sample'] as $s): ?>

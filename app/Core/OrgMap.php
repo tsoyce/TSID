@@ -80,7 +80,7 @@ final class OrgMap extends ObjectMap
              'desc' => 'Числа организации, название и состояние',
              'perm' => 'orgs.read', 'owner' => false],
             ['key' => 'projects', 'group' => 'main', 'icon' => 'desktop',
-             'title' => 'Сервисы', 'path' => '/projects',
+             'title' => 'Порталы', 'path' => '/projects',
              'desc' => 'Порталы, принадлежащие организации. Роль на организацию действует во всех них',
              'perm' => 'orgs.read', 'owner' => false],
 
@@ -88,11 +88,11 @@ final class OrgMap extends ObjectMap
              'title' => 'Пользователи', 'path' => '/people',
              /* «Роли» отдельным разделом больше нет (v4.68): своих ролей у
                 организации нет, а выдача на её область — в строке участника. */
-             'desc' => 'Состав организации, роли участников и люди её сервисов',
+             'desc' => 'Состав организации, роли участников и люди её порталов',
              'perm' => 'orgs.read', 'owner' => false],
             ['key' => 'logs', 'group' => 'watch', 'icon' => 'log',
              'title' => 'Журнал', 'path' => '/logs',
-             'desc' => 'События организации и её сервисов',
+             'desc' => 'События организации и её порталов',
              'perm' => 'logs.read', 'owner' => false],
 
             ['key' => 'danger', 'group' => 'danger', 'icon' => 'alert-triangle',

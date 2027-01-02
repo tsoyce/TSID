@@ -73,10 +73,10 @@ $orgs = View::fetch('admin/orgs', ['orgs' => [
     ['id' => 1, 'name' => 'Комбинат Заря', 'slug' => 'kombinat-zarya', 'description' => 'Производство', 'is_active' => 1, 'members' => 6, 'projects' => 3],
     ['id' => 2, 'name' => 'Отдел кадров', 'slug' => 'otdel', 'description' => null, 'is_active' => 1, 'members' => 1, 'projects' => 0],
 ]]);
-ok(str_contains($orgs, '>КЗ</span>') && str_contains($orgs, '6 участников') && str_contains($orgs, '3 сервиса') && str_contains($orgs, 'сервисов нет'),
+ok(str_contains($orgs, '>КЗ</span>') && str_contains($orgs, '6 участников') && str_contains($orgs, '3 портала') && str_contains($orgs, 'порталов нет'),
     'знак, участники и сервисы');
 ok(!str_contains($orgs, 'kombinat-zarya'), 'машинного слага в плитке нет — его копируют из карточки');
-ok(str_contains($orgs, '<p class="muted mb-16 page-lede">Организация владеет сервисами') && !str_contains($orgs, 'class="callout'),
+ok(str_contains($orgs, '<p class="muted mb-16 page-lede">Организация владеет порталами') && !str_contains($orgs, 'class="callout'),
     'объяснение — строкой под заголовком, а не плашкой над списком');
 $oid = Org::create('Проба списков ' . getmypid(), null, null);
 [$cid] = Client::create(['name' => 'Проба списков', 'slug' => 'lists-' . getmypid(), 'base_url' => 'https://lists.example',

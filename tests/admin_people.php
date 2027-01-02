@@ -87,7 +87,7 @@ try {
     ok(str_contains($rp, '<span class="cell-main">Администратор портала</span>') && str_contains($rp, '<span class="mono">client_admin</span> · уровень 70'),
         'название роли впереди, машинное имя и уровень — строкой под ним');
     ok(str_contains($rp, '<a class="cell-main" href="/admin/clients/' . $a . '/people">Проба А ' . $stamp . '</a>'), 'место — ссылкой на сервис');
-    ok(str_contains($rp, 'удалённый сервис #987654') && str_contains($rp, '>Убрать<') && !str_contains($rp, '>сервис #987654<'),
+    ok(str_contains($rp, 'удалённый портал #987654') && str_contains($rp, '>Убрать<') && !str_contains($rp, '>портал #987654<'),
         'выдача на удалённый сервис названа прямо, и её предлагают убрать');
     ok(str_contains($rp, 'name="scope_type" value="client"') && str_contains($rp, 'name="scope_id" value="' . $b . '"'),
         'форма строки шлёт свою область');

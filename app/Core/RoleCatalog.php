@@ -69,7 +69,7 @@ final class RoleCatalog
         'admin' => [
             'level' => 90, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::SYSTEM],
             'title' => 'Администратор',
-            'desc' => 'Люди, сервисы, организации, настройки. Без ключей и без системного раздела.',
+            'desc' => 'Люди, порталы, организации, настройки. Без ключей и без системного раздела.',
             'perms' => ['users.read', 'users.write', 'users.delete', 'clients.read', 'clients.write',
                         'orgs.read', 'orgs.write', 'roles.read', 'logs.read', 'settings.read',
                         'housekeeping'],
@@ -87,13 +87,13 @@ final class RoleCatalog
         'org_owner' => [
             'level' => 80, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::ORG],
             'title' => 'Администратор организации',
-            'desc' => 'Полный распорядитель своей организации: состав, сервисы, роли внутри неё.',
+            'desc' => 'Полный распорядитель своей организации: состав, порталы, роли внутри неё.',
             'perms' => ['users.read', 'users.write', 'clients.read', 'clients.write', 'orgs.read', 'orgs.write'],
         ],
         'org_admin' => [
             'level' => 75, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::ORG],
             'title' => 'Администратор порталов организации',
-            'desc' => 'Ведёт сервисы организации. Состав людей не меняет.',
+            'desc' => 'Ведёт порталы организации. Состав людей не меняет.',
             'perms' => ['users.read', 'clients.read', 'clients.write', 'orgs.read'],
         ],
         'org_auditor' => [
@@ -107,7 +107,7 @@ final class RoleCatalog
         'client_admin' => [
             'level' => 70, 'family' => self::FAMILY_CONTROL, 'scopes' => [Scope::CLIENT],
             'title' => 'Администратор портала',
-            'desc' => 'Правит СВОЙ сервис: реквизиты, роли портала, людей. Границу держит область выдачи.',
+            'desc' => 'Правит СВОЙ портал: реквизиты, роли портала, людей. Границу держит область выдачи.',
             'perms' => ['users.read', 'clients.read', 'clients.write'],
         ],
 
@@ -121,7 +121,7 @@ final class RoleCatalog
         'editor' => [
             'level' => 60, 'family' => self::FAMILY_PORTAL, 'scopes' => [Scope::CLIENT, Scope::ORG],
             'title' => 'Редактор',
-            'desc' => 'Создаёт и правит содержимое сервиса — своё и чужое.',
+            'desc' => 'Создаёт и правит содержимое портала — своё и чужое.',
             'perms' => [],
         ],
         'moderator' => [
@@ -141,7 +141,7 @@ final class RoleCatalog
         'viewer' => [
             'level' => 50, 'family' => self::FAMILY_PORTAL, 'scopes' => [Scope::CLIENT, Scope::ORG],
             'title' => 'Наблюдатель',
-            'desc' => 'Видит всё в сервисе, не нажимает ничего. Для аудита, стажёра, демонстрации.',
+            'desc' => 'Видит всё в портале, не нажимает ничего. Для аудита, стажёра, демонстрации.',
             'perms' => [],
         ],
         'user' => [

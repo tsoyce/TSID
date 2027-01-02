@@ -54,7 +54,7 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
       <button class="btn btn-ghost btn-s" type="button" data-look-reset><?= icon('refresh', 14) ?> <?= esc(t('Начать с чистого листа')) ?></button>
     </div>
     <div data-look-when="off"<?= $mode === 'off' ? '' : ' hidden' ?>>
-      <p class="hint mb-16"><?= esc(t('Вход в этот сервис выглядит как вход в саму установку.')) ?>
+      <p class="hint mb-16"><?= esc(t('Вход в этот портал выглядит как вход в саму установку.')) ?>
         <a href="/admin/appearance#look"><?= esc(t('Оформление сайта →')) ?></a></p>
     </div>
   </div>
@@ -80,7 +80,7 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
         ], (string)($c['login_display'] ?? '') ?: 'auto', ['cols' => 2,
           'hint' => t('Окна умеют порталы, подключённые скриптом sso.js из набора. Вход через сервисы и ссылкой из письма из окна на странице продолжается отдельным окном. На телефоне вход всегда открывается страницей.')]) ?>
     <?= field_toggle('login_welcome', t('Показывать «Вы вошли»'), (int)($c['login_welcome'] ?? 0) === 1,
-          t('После входа — короткий экран со знаком сервиса и именем человека, через полторы секунды — возврат в сервис. Повторный заход уже вошедшего проходит без него.')) ?>
+          t('После входа — короткий экран со знаком портала и именем человека, через полторы секунды — возврат в портал. Повторный заход уже вошедшего проходит без него.')) ?>
     <p class="hint mt-8 mb-0"><a href="/admin/clients/<?= (int)$c['id'] ?>/look/preview?screen=welcome" target="_blank" rel="noopener"><?= esc(t('Посмотреть «Вы вошли» →')) ?></a></p>
   </div>
   <?php endif; ?>
@@ -89,11 +89,11 @@ $adopt = $portalTheme + ['tagline' => (string)($c['brand_tagline'] ?? '')];
 <?php ob_start(); ?>
   <div class="bento-card look-card" data-look-custom>
     <div class="bc-title"><?= esc(t('Над формой')) ?></div>
-    <?= field_text('look[tagline]', t('Строка под именем сервиса'), (string)($customTheme['tagline'] ?? ''), [
+    <?= field_text('look[tagline]', t('Строка под именем портала'), (string)($customTheme['tagline'] ?? ''), [
           'id' => 'look-tagline', 'max' => 120,
-          'placeholder' => (string)($c['brand_tagline'] ?? '') ?: t('Чем занят сервис — в одной строке'),
-          'hint' => t('Стоит под «Вы входите в :name». Знак сервиса и знак SSO над формой остаются всегда.', ['name' => $c['name']])]) ?>
-    <p class="hint mb-16"><?= esc(t('Знак сервиса над формой — его иконка из реквизитов.')) ?>
+          'placeholder' => (string)($c['brand_tagline'] ?? '') ?: t('Чем занят портал — в одной строке'),
+          'hint' => t('Стоит под «Вы входите в :name». Знак портала и знак SSO над формой остаются всегда.', ['name' => $c['name']])]) ?>
+    <p class="hint mb-16"><?= esc(t('Знак портала над формой — его иконка из реквизитов.')) ?>
       <a href="/admin/clients/<?= (int)$c['id'] ?>/req"><?= esc(t('Реквизиты →')) ?></a></p>
   </div>
 

@@ -144,7 +144,7 @@ final class ClientsController extends AdminBase
             $baseUrl = 'https://' . $baseUrl;
         }
         if (!preg_match('~^https?://[^\s/]+~', $baseUrl)) {
-            Flash::error(t('Нужен адрес сервиса — например, site.com'));
+            Flash::error(t('Нужен адрес портала — например, site.com'));
             redirect('/admin/clients');
         }
         /* Название по умолчанию — из домена: «site.com» → «Site». Правится в карточке. */
@@ -202,7 +202,7 @@ final class ClientsController extends AdminBase
             fn() => [t('Адрес') => $baseUrl, t('Кто') => user_handle(\App\Core\Auth::user() ?? []),
              t('Когда') => fmt_dt(now())]);
         if ($redirects === []) {
-            Flash::info(t('Адрес возврата не указан — угадывать его SSO не будет. Поставите наш набор — адрес запишется сам; у сервиса свой модуль — SSO запомнит адрес при первом входе и предложит добавить его в карточке одной кнопкой.'));
+            Flash::info(t('Адрес возврата не указан — угадывать его SSO не будет. Поставите наш набор — адрес запишется сам; у портала свой модуль — SSO запомнит адрес при первом входе и предложит добавить его в карточке одной кнопкой.'));
         }
         redirect('/admin/clients/' . $id . '/artifacts');
     }
@@ -243,11 +243,11 @@ final class ClientsController extends AdminBase
             if (\App\Core\RedirectMiss::accept($client, $uri, $kind)) {
                 Flash::success(t('Адрес возврата добавлен: :uri', ['uri' => $uri]));
             } else {
-                Flash::error(t('Этот адрес сервис не присылал — добавить его можно только в поле «Redirect URI».'));
+                Flash::error(t('Этот адрес портал не присылал — добавить его можно только в поле «Redirect URI».'));
             }
         } else {
             \App\Core\RedirectMiss::forget((int)$client['id'], $uri, $kind);
-            Flash::info(t('Забыли. Если сервис пришлёт этот адрес снова, он появится здесь опять.'));
+            Flash::info(t('Забыли. Если портал пришлёт этот адрес снова, он появится здесь опять.'));
         }
         redirect('/admin/clients/' . (int)$client['id'] . '/req');
     }
@@ -357,7 +357,7 @@ final class ClientsController extends AdminBase
         }
         $msg = t('Перенос завершён: заведено — :new, дописано — :upd, пропущено — :skip.',
             ['new' => $r['created'], 'upd' => $r['updated'], 'skip' => $r['skipped']])
-            . ' ' . t('Ролей в сервисе выдано: :n.', ['n' => $r['roles']]);
+            . ' ' . t('Ролей в портале выдано: :n.', ['n' => $r['roles']]);
         /* Роли без пары называем по имени и первыми: иначе видно «перенос
            завершён» и людей без ролей — ровно то, с чего начался живой случай
            12.09 (v4.66). */
@@ -682,7 +682,7 @@ final class ClientsController extends AdminBase
         $urlError = null;
         $backError = null;
         if (self::httpUrl($baseUrl) === null) {
-            $urlError = t('Адрес сервиса не изменён: нужен адрес http(s)://.');
+            $urlError = t('Адрес портала не изменён: нужен адрес http(s)://.');
             $baseUrl = (string)$client['base_url'];
         }
         $backchannel = trim((string)($_POST['backchannel_uri'] ?? ''));
@@ -878,7 +878,7 @@ final class ClientsController extends AdminBase
                     break;
                 }
                 if (Role::findBySlug($slug, (int)$client['id'])) {
-                    Flash::error(t('Такая роль в этом сервисе уже есть.'));
+                    Flash::error(t('Такая роль в этом портале уже есть.'));
                     break;
                 }
                 $seen = \App\Core\DB::row(
@@ -906,7 +906,7 @@ final class ClientsController extends AdminBase
             case 'role_level': {
                 $role = Role::find((int)($_POST['role_id'] ?? 0));
                 if (!$role || (int)($role['client_id'] ?? 0) !== (int)$client['id']) {
-                    Flash::error(t('Такой роли у этого сервиса нет.'));
+                    Flash::error(t('Такой роли у этого портала нет.'));
                     break;
                 }
                 $scope = \App\Core\Scope::client((int)$client['id']);
@@ -941,7 +941,7 @@ final class ClientsController extends AdminBase
                 /* Чужая портальная роль в этой области бессмысленна: её дом —
                    другой сервис, и claim она получит там, а не здесь. */
                 if ($role['client_id'] !== null && (int)$role['client_id'] !== (int)$client['id']) {
-                    Flash::error(t('Эта роль принадлежит другому сервису.'));
+                    Flash::error(t('Эта роль принадлежит другому порталу.'));
                     break;
                 }
                 $scope = \App\Core\Scope::client((int)$client['id']);
@@ -954,7 +954,7 @@ final class ClientsController extends AdminBase
                    проверяем: снять уже выданное можно всегда, иначе роль,
                    выданную до сужения списка, стало бы нечем убрать. */
                 if ($act === 'role_grant' && !\App\Core\RoleOffer::allows($scope, $rid)) {
-                    Flash::error(t('Эту роль в этом сервисе выдать нельзя: он её не знает.'));
+                    Flash::error(t('Эту роль в этом портале выдать нельзя: он её не знает.'));
                     break;
                 }
                 /* v5.7: и выдать, и снять — только ниже своей ступени здесь. */
@@ -967,7 +967,7 @@ final class ClientsController extends AdminBase
                     Role::assignScoped($uid, $rid, $scope, (int)\App\Core\Auth::id());
                     Audit::log('admin.client.role_grant', ['client' => (int)$client['id'], 'on' => $uid,
                         'meta' => ['role' => $role['slug']]]);
-                    Flash::success(t('Роль «:role» выдана в этом сервисе.', ['role' => $role['name']]));
+                    Flash::success(t('Роль «:role» выдана в этом портале.', ['role' => $role['name']]));
                 } else {
                     Role::revokeScoped($uid, $rid, $scope);
                     Audit::log('admin.client.role_revoke', ['client' => (int)$client['id'], 'on' => $uid,
@@ -1059,7 +1059,7 @@ final class ClientsController extends AdminBase
                 $inviteRole = (int)($_POST['invite_role'] ?? 0) ?: null;
                 if ($inviteRole !== null
                     && !\App\Core\RoleOffer::allows(\App\Core\Scope::client((int)$client['id']), $inviteRole)) {
-                    Flash::error(t('Эту роль в этом сервисе выдать нельзя: он её не знает.'));
+                    Flash::error(t('Эту роль в этом портале выдать нельзя: он её не знает.'));
                     redirect('/admin/clients/' . $client['id'] . '/invites');
                 }
                 /* v5.7: приглашение несёт ступень не выше ступени того, кто его

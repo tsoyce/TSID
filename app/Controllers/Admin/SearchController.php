@@ -114,7 +114,7 @@ final class SearchController
             /* `?do=` доводит до дела, а не до страницы: мастер подключения —
                модалка на списке порталов, и пункт палитры высаживал человека
                рядом с ней. Открывать её теперь умеет сам адрес (см. app.js). */
-            ['label' => t('Подключить сервис'), 'url' => '/admin/clients?do=wizard', 'icon' => 'plus', 'hint' => t('мастер за два клика')],
+            ['label' => t('Подключить портал'), 'url' => '/admin/clients?do=wizard', 'icon' => 'plus', 'hint' => t('мастер за два клика')],
         ];
         if ($isAdmin) {
             $items[] = ['label' => t('Импорт пользователей'), 'url' => '/admin/tools?do=import', 'icon' => 'upload'];

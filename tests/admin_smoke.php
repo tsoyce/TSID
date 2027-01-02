@@ -652,7 +652,7 @@ ok($stNo === 302 && \App\Models\User::findByLoginOrEmail('нет-такого@no
 $grantRoleId = (int)(\App\Models\Role::findBySlug('smoke_row_grant', $cardCid)['id']
     ?? \App\Models\Role::create($cardCid, 'smoke_row_grant', 'Смоук: выдача из строки', ''));
 [, $pplR] = http('GET', SSO . '/admin/clients/' . $cardCid . '/people');
-ok(str_contains($pplR, 'Роли в сервисе'), 'в списке людей есть столбец ролей');
+ok(str_contains($pplR, 'Роли в портале'), 'в списке людей есть столбец ролей');
 ok(str_contains($pplR, 'value="role_grant"'), 'и прямо в строке есть чем выдать роль');
 ok(str_contains($pplR, 'name="role_id"'), 'с выбором роли');
 
@@ -1848,7 +1848,7 @@ ok(count($cLinks) >= 6 && $cBad === [],
 
 /* Роли портала — своим разделом, а не блоком под вкладками. */
 [, $cRoles] = http('GET', SSO . '/admin/clients/' . $mapCid . '/roles');
-ok(str_contains($cRoles, 'Роли этого сервиса'), 'роли портала — в разделе «Роли»');
+ok(str_contains($cRoles, 'Роли этого портала'), 'роли портала — в разделе «Роли»');
 [$stHist] = http('GET', SSO . '/admin/clients/' . $mapCid . '/history');
 ok($stHist === 200, 'у портала есть раздел журнала');
 
@@ -3558,7 +3558,7 @@ ok(str_contains($twiceLoc, 'redirect_uri=' . urlencode($resUri)),
 $svcRoleId = \App\Models\Role::create($cardCid, 'redaktor', 'Редактор');
 \App\Models\Access::grant($guestId, $cardCid, (int)$admin['id'], 'active');
 [, $rolesPage] = http('GET', SSO . '/admin/clients/' . $cardCid . '/roles');
-ok(str_contains($rolesPage, 'Роли этого сервиса') && !str_contains($rolesPage, 'value="role_grant"'),
+ok(str_contains($rolesPage, 'Роли этого портала') && !str_contains($rolesPage, 'value="role_grant"'),
     'в «Ролях» — только роли: выдачи людям там больше нет');
 [, $peoplePage] = http('GET', SSO . '/admin/clients/' . $cardCid . '/people');
 [$stRg] = http('POST', SSO . '/admin/clients/' . $cardCid . '/action', [
@@ -3753,7 +3753,7 @@ ok(count($railLinks) >= 5 && $railBad === [],
 
 /* Разделы, ради которых всё затевалось: сервисы, люди, роли, журнал — своими
    адресами, а не вкладками одного экрана. */
-foreach (['projects' => 'Присоединить сервис', 'people' => 'Состав организации',
+foreach (['projects' => 'Присоединить портал', 'people' => 'Состав организации',
           'logs' => 'Журнал'] as $sec => $marker) {
     [$st, $body] = http('GET', SSO . "/admin/orgs/$orgId/$sec");
     ok($st === 200 && str_contains($body, $marker),

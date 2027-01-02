@@ -29,7 +29,7 @@ $details = static function (?string $json): string {
 ?>
 <?php if ($rows === []): ?>
   <?= empty_state('log', $projectCount === 0
-      ? t('Событий нет. У организации ещё нет сервисов, а её собственные действия сюда попадут сразу.')
+      ? t('Событий нет. У организации ещё нет порталов, а её собственные действия сюда попадут сразу.')
       : t('Событий пока нет.')) ?>
 <?php else: ?>
 <div class="bento-card">
@@ -38,7 +38,7 @@ $details = static function (?string $json): string {
   <table class="table table-cards table-log">
     <thead><tr>
       <th><?= esc(t('Событие')) ?></th><th><?= esc(t('Когда')) ?></th>
-      <th><?= esc(t('Кто')) ?></th><th><?= esc(t('Сервис')) ?></th><th><?= esc(t('Детали')) ?></th>
+      <th><?= esc(t('Кто')) ?></th><th><?= esc(t('Портал')) ?></th><th><?= esc(t('Детали')) ?></th>
     </tr></thead>
     <tbody>
     <?php foreach ($runs as $run): $r = $run['r']; $d = $details($r['meta'] ?? null); ?>
@@ -47,7 +47,7 @@ $details = static function (?string $json): string {
         <?php if (!empty($r['on_email'])): ?><div class="hint"><?= esc($r['on_email']) ?></div><?php endif; ?></td>
       <td data-label="<?= esc(t('Когда')) ?>" class="hint nowrap cell-status"><?= esc(fmt_dt($r['created_at'], 'd.m.Y H:i')) ?></td>
       <td data-label="<?= esc(t('Кто')) ?>" class="hint"><?= esc($r['actor_email'] ?? t('система')) ?></td>
-      <td data-label="<?= esc(t('Сервис')) ?>" class="hint"><?= esc((string)($r['client_name'] ?? '')) ?></td>
+      <td data-label="<?= esc(t('Портал')) ?>" class="hint"><?= esc((string)($r['client_name'] ?? '')) ?></td>
       <td data-label="<?= esc(t('Детали')) ?>" class="hint cell-clip" title="<?= esc($d) ?>"><?= esc($d) ?></td>
     </tr>
     <?php endforeach; ?>

@@ -22,7 +22,7 @@ $refusalNames = [
 <div class="mb-16"><?= period_switch($base . '/analytics', $days) ?></div>
 
 <div class="bento">
-  <div class="bento-card col-3 kpi-tile"><div class="bc-title"><?= esc(t('Входы в сервис')) ?></div>
+  <div class="bento-card col-3 kpi-tile"><div class="bc-title"><?= esc(t('Входы в портал')) ?></div>
     <div class="kpi-value" data-count><?= $fmt($a['logins'][0]) ?></div>
     <div class="kpi-sub"><?= esc($periodLabel) ?><?= kpi_delta($a['logins'], true, $prevLabel) ?></div></div>
   <?php /* Три окна «активных» рядом: по отдельности «12 за неделю» ничего не
@@ -40,9 +40,9 @@ $refusalNames = [
         : esc(t('событий порталу не было')) ?></div></div>
 
   <div class="bento-card col-8">
-    <div class="bc-title"><?= esc(t('Входы в сервис')) ?> · <?= esc($periodLabel) ?></div>
+    <div class="bc-title"><?= esc(t('Входы в портал')) ?> · <?= esc($periodLabel) ?></div>
     <div class="chart chart-bars" data-names="<?= esc(t('Входы')) ?>">
-      <?= DashboardController::barsSvg([$a['series']], $days, t('Входы в сервис')) ?>
+      <?= DashboardController::barsSvg([$a['series']], $days, t('Входы в портал')) ?>
     </div>
     <details class="chart-table">
       <summary><?= esc(t('Таблицей')) ?></summary>

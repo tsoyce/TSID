@@ -17,24 +17,24 @@
 <?php if ($canCreate && $projects !== []): ?>
 <div class="row mb-16">
   <button class="btn btn-primary" type="button" data-modal-open="wizard">
-    <?= icon('plus', 16) ?> <?= esc(t('Подключить сервис')) ?>
+    <?= icon('plus', 16) ?> <?= esc(t('Подключить портал')) ?>
   </button>
 </div>
 <?php endif; ?>
 
 <?php if ($projects === []): ?>
-  <?= empty_state('portal', t('Сервисов пока нет.'),
+  <?= empty_state('portal', t('Порталов пока нет.'),
       $canCreate
         ? '<button class="btn btn-primary" type="button" data-modal-open="wizard">'
-          . icon('plus', 16) . ' ' . esc(t('Подключить сервис')) . '</button>'
+          . icon('plus', 16) . ' ' . esc(t('Подключить портал')) . '</button>'
         : esc(t('Присоедините существующий портал ниже или укажите организацию в карточке самого портала.'))) ?>
 <?php else: ?>
 <div class="bento-card">
-  <div class="bc-title"><?= esc(t('Свои сервисы')) ?></div>
+  <div class="bc-title"><?= esc(t('Свои порталы')) ?></div>
   <div class="table-wrap">
   <table class="table table-cards">
     <thead><tr>
-      <th><?= esc(t('Сервис')) ?></th><th><?= esc(t('Адрес')) ?></th>
+      <th><?= esc(t('Портал')) ?></th><th><?= esc(t('Адрес')) ?></th>
       <th><?= esc(t('Людей')) ?></th><th></th>
     </tr></thead>
     <tbody>
@@ -48,7 +48,7 @@
         <?php /* v5.10: отдать и присоединить портал — решение SSO. */ ?>
         <?php if (App\Core\Auth::isAdmin()): ?>
         <form method="post" action="/admin/orgs/<?= (int)$org['id'] ?>/action"
-              data-confirm="<?= esc(t('Отсоединить сервис от организации? Роли, выданные на организацию, перестанут в нём действовать.')) ?>">
+              data-confirm="<?= esc(t('Отсоединить портал от организации? Роли, выданные на организацию, перестанут в нём действовать.')) ?>">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="project_detach">
           <input type="hidden" name="client_id" value="<?= (int)$p['id'] ?>">
@@ -66,7 +66,7 @@
 
 <?php if (App\Core\Auth::isAdmin()): ?>
 <div class="bento-card mt-16">
-  <div class="bc-title"><?= esc(t('Присоединить сервис')) ?></div>
+  <div class="bc-title"><?= esc(t('Присоединить портал')) ?></div>
   <?php if ($free === []): ?>
     <p class="muted"><?= esc(t('Ничьих порталов нет. Чужой портал переводят в его карточке, а не отсюда.')) ?></p>
   <?php else: ?>

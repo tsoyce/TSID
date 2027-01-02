@@ -55,14 +55,14 @@
            aria-label="<?= esc(t('Найти человека')) ?>">
   </div>
   <?php if ($users === []): ?>
-    <?= empty_state('users', t('В этот сервис пока никто не входил.'), '', 'pad-16') ?>
+    <?= empty_state('users', t('В этот портал пока никто не входил.'), '', 'pad-16') ?>
   <?php else: ?>
   <div class="table-wrap mt-12">
     <table class="table table-cards table-people" id="people-table">
       <thead><tr>
         <th></th><th><?= esc(t('Человек')) ?></th>
         <th><?= esc(t('Доступ')) ?></th>
-        <th><?= esc(t('Роли в сервисе')) ?></th>
+        <th><?= esc(t('Роли в портале')) ?></th>
         <th><?= esc(t('Последний вход')) ?></th>
         <?php if ($mayManage): ?><th></th><?php endif; ?>
       </tr></thead>
@@ -104,7 +104,7 @@
             </form>
             <?php else: ?>
             <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/access"
-                  data-confirm="<?= esc(t('Закрыть доступ к сервису? В сервисе учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.')) ?>">
+                  data-confirm="<?= esc(t('Закрыть доступ к порталу? В портале учётная запись уйдёт в архив: войти нельзя, данные целы. Откроете доступ снова — вернётся.')) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
               <input type="hidden" name="back" value="<?= esc($back) ?>">
@@ -122,8 +122,8 @@
             <?php if ($u['access_status'] !== 'active'): ?>
             <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/access"
                   data-confirm="<?= esc(($c['access_policy'] ?? '') === 'open'
-                      ? t('Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно. Портал открытый: войти снова человек сможет, но с пустой учётной записью.')
-                      : t('Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно.')) ?>">
+                      ? t('Убрать совсем? Портал сотрёт учётную запись этого человека и все его данные — безвозвратно. Портал открытый: войти снова человек сможет, но с пустой учётной записью.')
+                      : t('Убрать совсем? Портал сотрёт учётную запись этого человека и все его данные — безвозвратно.')) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">
               <input type="hidden" name="back" value="<?= esc($back) ?>">

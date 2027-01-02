@@ -44,7 +44,7 @@ final class OrgsController extends AdminBase
         Audit::log('admin.org.create', ['org' => $id, 'meta' => ['name' => $name]]);
         /* v5.41: про выдачу доступа к порталам — раздела доступов нет с 5.8;
            организация работает через свои сервисы и роли участников. */
-        Flash::success(t('Организация создана. Подключите ей сервис и добавьте людей.'));
+        Flash::success(t('Организация создана. Подключите ей портал и добавьте людей.'));
         redirect('/admin/orgs/' . $id);
     }
 
@@ -103,7 +103,7 @@ final class OrgsController extends AdminBase
         $owned = Org::projects((int)$org['id']);
         $ownedIds = array_map(static fn(array $c): int => (int)$c['id'], $owned);
         org_page($org, 'projects', 'admin/org/projects', [
-            'pageTitle' => t('Сервисы — :name', ['name' => $org['name']]),
+            'pageTitle' => t('Порталы — :name', ['name' => $org['name']]),
             'projects' => $owned,
             /* Кандидаты на присоединение: ничьи порталы. Чужие в списке не
                показываем — забрать проект у другой организации мимоходом, из
@@ -313,14 +313,14 @@ final class OrgsController extends AdminBase
                 Client::update((int)$client['id'], ['org_id' => $orgId]);
                 \App\Core\AccessResolver::forget();
                 Audit::log('admin.org.project_attach', ['org' => $orgId, 'client' => (int)$client['id']]);
-                Flash::success(t('«:name» теперь сервис организации. Роли, выданные на неё, действуют и здесь.',
+                Flash::success(t('«:name» теперь портал организации. Роли, выданные на неё, действуют и здесь.',
                     ['name' => $client['name']]));
                 break;
 
             case 'project_detach':
                 $client = Client::find((int)($_POST['client_id'] ?? 0));
                 if (!$client || (int)($client['org_id'] ?? 0) !== $orgId) {
-                    Flash::error(t('Это не сервис данной организации.'));
+                    Flash::error(t('Это не портал данной организации.'));
                     break;
                 }
                 Client::update((int)$client['id'], ['org_id' => null]);
@@ -339,14 +339,14 @@ final class OrgsController extends AdminBase
                 if ($role['client_id'] !== null) {
                     /* Роль портала на организацию не ложится: её дом уже,
                        чем область выдачи (SCOPES §2.1). */
-                    Flash::error(t('Роль сервиса нельзя выдать на организацию — только системную.'));
+                    Flash::error(t('Роль портала нельзя выдать на организацию — только системную.'));
                     break;
                 }
                 /* Список рисуется в разметке, а приходит POST: спрятать
                    пункт и считать вопрос закрытым — значит охранять дверь
                    занавеской (v4.50). */
                 if (!\App\Core\RoleOffer::allows(\App\Core\Scope::org($orgId), $rid)) {
-                    Flash::error(t('Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.'));
+                    Flash::error(t('Эту роль нельзя выдать на организацию: её место — система или отдельный портал.'));
                     break;
                 }
                 if (($why = \App\Core\Ladder::mayGrant((int)Auth::id(), $role, \App\Core\Scope::org($orgId))) !== null) {
@@ -380,7 +380,7 @@ final class OrgsController extends AdminBase
                 Role::revokeScoped($uid, $rid, \App\Core\Scope::org($orgId));
                 Audit::log('admin.org.role_revoke', ['org' => $orgId, 'on' => $uid,
                     'meta' => ['role_id' => $rid]]);
-                Flash::success(t('Роль отозвана во всех сервисах организации.'));
+                Flash::success(t('Роль отозвана во всех порталах организации.'));
                 break;
 
             /* Прежние имена действий сохранены: на них ссылаются старые формы
@@ -397,7 +397,7 @@ final class OrgsController extends AdminBase
                 if (!$user) {
                     /* v5.41: «пригласите в систему» — а чем? Приглашения живут у
                        сервисов: человек принимает ссылку и становится их человеком. */
-                    Flash::error(t('Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из сервисов организации.'));
+                    Flash::error(t('Человек с такой почтой или логином не найден. Нет аккаунта — пошлите приглашение в один из порталов организации.'));
                     break;
                 }
                 /* v5.41: повторное «Добавить» с ролью по умолчанию «Участник»

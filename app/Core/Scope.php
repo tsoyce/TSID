@@ -132,7 +132,7 @@ final class Scope
         return match ($this->type) {
             self::SYSTEM => t('Вся система'),
             self::ORG => t('Организация'),
-            default => t('Сервис'),
+            default => t('Портал'),
         };
     }
 }

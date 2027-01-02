@@ -168,7 +168,7 @@ $tone = static fn(int $lvl): string => $lvl >= 80 ? 'is-top' : ($lvl >= 50 ? 'is
     </table>
   </div>
   <p class="hint mt-8">
-    <a href="/admin/clients/<?= (int)$cid ?>/roles"><?= esc(t('Управлять ролями этого сервиса →')) ?></a>
+    <a href="/admin/clients/<?= (int)$cid ?>/roles"><?= esc(t('Управлять ролями этого портала →')) ?></a>
   </p>
 </details>
 <?php endforeach; ?>
