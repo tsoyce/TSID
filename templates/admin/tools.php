@@ -2,7 +2,7 @@
 
 <div class="bento">
   <div class="bento-card col-12" id="import">
-    <div class="bc-title"><?= esc(t('Импорт пользователей (§13)')) ?></div>
+    <div class="bc-title"><?= esc(t('Импорт пользователей')) ?></div>
 
     <?php if ($importReport): ?>
     <div class="bento-card mb-16 surface-2">
@@ -105,78 +105,81 @@
   <?= esc(base_url('/api/v1/users?limit=5')) ?></div>
     <?php endif; ?>
 
-    <div class="bento">
-      <div class="bento-card col-4 surface-2">
-        <form method="post" action="/admin/tools/api-token">
-          <?= csrf_field() ?>
-          <?php
-          $scopeOptions = [];
-          foreach ($apiScopes as $scope => $label) $scopeOptions[$scope] = [$label, $scope];
-          ?>
-          <?= field_text('name', t('Название'), '', ['max' => 120, 'required' => true,
-                'placeholder' => t('CI деплоя')]) ?>
-          <?= field_checks('scopes', t('Права'), $scopeOptions, [],
-                ['hint' => t('Право «*» — это уровень главного администратора для программы: оно покрывает всё, включая права, которые появятся позже. Такому токену стоит задать срок.')]) ?>
-          <?= field_text('days', t('Срок, дней'), '0', ['type' => 'number', 'low' => 0, 'high' => 3650,
-                'note' => t('(0 — бессрочно)'), 'class' => 'mw-xs']) ?>
-          <button class="btn btn-primary btn-block" type="submit"><?= icon('plus', 16) ?> <?= esc(t('Выдать токен')) ?></button>
-        </form>
-      </div>
-      <div class="bento-card col-8 surface-2">
-        <?php if ($apiTokens === []): ?>
-          <?= empty_state('key', t('Токенов пока нет.')) ?>
-        <?php else: ?>
-        <div class="table-wrap">
-          <table class="table table-cards">
-            <thead><tr><th><?= esc(t('Название')) ?></th><th><?= esc(t('Права')) ?></th><th><?= esc(t('Использован')) ?></th><th><?= esc(t('Статус')) ?></th><th></th></tr></thead>
-            <tbody>
-            <?php foreach ($apiTokens as $t): ?>
-              <?php $revoked = $t['revoked_at'] !== null;
-                    $expired = $t['expires_at'] !== null && strtotime($t['expires_at'] . ' UTC') <= time(); ?>
-              <tr>
-                <td data-label="<?= esc(t('Название')) ?>" class="cell-main"><?= esc($t['name']) ?>
-                  <div class="hint mono"><?= esc($t['prefix']) ?>…</div></td>
-                <td data-label="<?= esc(t('Права')) ?>" class="hint"><?= esc(implode(', ', $t['scopes'])) ?: '—' ?></td>
-                <td data-label="<?= esc(t('Использован')) ?>" class="hint nowrap"><?= esc(fmt_ago($t['last_used_at'])) ?></td>
-                <td data-label="<?= esc(t('Статус')) ?>">
-                  <?php if ($revoked): ?><span class="badge badge-muted"><?= esc(t('отозван')) ?></span>
-                  <?php elseif ($expired): ?><span class="badge badge-muted"><?= esc(t('истёк')) ?></span>
-                  <?php else: ?><span class="badge badge-ok"><?= esc(t('активен')) ?></span><?php endif; ?>
-                </td>
-                <td>
-                  <?php if (!$revoked && !$expired): ?>
-                  <form method="post" action="/admin/tools/api-token/<?= (int)$t['id'] ?>/revoke"
-                        data-confirm="<?= esc(t('Отозвать токен «:name»? Скрипты, использующие его, перестанут работать.', ['name' => $t['name']])) ?>">
-                    <?= csrf_field() ?>
-                    <button class="btn btn-s btn-danger-ghost" type="submit"><?= esc(t('Отозвать')) ?></button>
-                  </form>
-                  <?php endif; ?>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-        <?php /* Отозванный токен не работает, но строку занимает — через год
-                 список состоит из них. Показать ключ ещё раз нельзя: в базе
-                 лежит только хэш, и это не строгость ради строгости, а
-                 единственный способ хранить ключ так, чтобы его нельзя было
-                 достать ни из базы, ни из бэкапа. Нужен снова — выдайте новый. */ ?>
-        <?php $revokedCount = count(array_filter($apiTokens, static fn(array $t): bool => $t['revoked_at'] !== null)); ?>
-        <div class="row-between mt-16">
-          <p class="hint mb-0"><?= esc(t('Ключ показывается один раз при выдаче: в базе лежит только его хэш. Забыли — выдайте новый, старый отзовите.')) ?></p>
-          <?php if ($revokedCount > 0): ?>
-          <form method="post" action="/admin/tools/api-tokens/purge"
-                data-confirm="<?= esc(t('Убрать отозванные токены из списка? Они и так не работают.')) ?>">
-            <?= csrf_field() ?>
-            <button class="btn btn-secondary btn-s" type="submit">
-              <?= esc(t('Убрать отозванные (:n)', ['n' => $revokedCount])) ?></button>
-          </form>
-          <?php endif; ?>
-        </div>
-        <?php endif; ?>
-      </div>
+    <?php /* v5.59: сначала то, что уже выдано, форма — по нажатию: галочки прав
+             занимали экран с лишним, а выдают токен раз в несколько месяцев. */
+    $idle = static fn(array $t): bool => strtotime(($t['last_used_at'] ?? $t['created_at']) . ' UTC') < time() - 60 * 86400; ?>
+    <?php if ($apiTokens === []): ?>
+      <?= empty_state('key', t('Токенов пока нет.')) ?>
+    <?php else: ?>
+    <div class="table-wrap">
+      <table class="table table-cards">
+        <thead><tr><th><?= esc(t('Название')) ?></th><th><?= esc(t('Права')) ?></th><th><?= esc(t('Использован')) ?></th><th><?= esc(t('Статус')) ?></th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($apiTokens as $t): ?>
+          <?php $revoked = $t['revoked_at'] !== null;
+                $expired = $t['expires_at'] !== null && strtotime($t['expires_at'] . ' UTC') <= time(); ?>
+          <tr>
+            <td data-label="<?= esc(t('Название')) ?>" class="cell-main"><?= esc($t['name']) ?>
+              <div class="hint mono"><?= esc($t['prefix']) ?>…</div></td>
+            <td data-label="<?= esc(t('Права')) ?>" class="hint"><?= esc(implode(', ', $t['scopes'])) ?: '—' ?></td>
+            <td data-label="<?= esc(t('Использован')) ?>" class="hint nowrap"><?= esc(fmt_ago($t['last_used_at'])) ?></td>
+            <td data-label="<?= esc(t('Статус')) ?>">
+              <?php if ($revoked): ?><span class="badge badge-muted"><?= esc(t('отозван')) ?></span>
+              <?php elseif ($expired): ?><span class="badge badge-muted"><?= esc(t('истёк')) ?></span>
+              <?php elseif ($idle($t)): /* ключ забыли: работает, а им не пользуются */ ?><span class="badge badge-warn" title="<?= esc(t('Токен действует, но им давно не пользовались. Не нужен — отзовите.')) ?>"><?= esc(t('давно без дела')) ?></span>
+              <?php else: ?><span class="badge badge-ok"><?= esc(t('активен')) ?></span><?php endif; ?>
+            </td>
+            <td>
+              <?php if (!$revoked && !$expired): ?>
+              <form method="post" action="/admin/tools/api-token/<?= (int)$t['id'] ?>/revoke"
+                    data-confirm="<?= esc(t('Отозвать токен «:name»? Скрипты, использующие его, перестанут работать.', ['name' => $t['name']])) ?>">
+                <?= csrf_field() ?>
+                <button class="btn btn-s btn-danger-ghost" type="submit"><?= esc(t('Отозвать')) ?></button>
+              </form>
+              <?php endif; ?>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
+    <?php /* Отозванный токен не работает, но строку занимает — через год
+             список состоит из них. Показать ключ ещё раз нельзя: в базе
+             лежит только хэш, и это не строгость ради строгости, а
+             единственный способ хранить ключ так, чтобы его нельзя было
+             достать ни из базы, ни из бэкапа. Нужен снова — выдайте новый. */ ?>
+    <?php $revokedCount = count(array_filter($apiTokens, static fn(array $t): bool => $t['revoked_at'] !== null)); ?>
+    <div class="row-between mt-16">
+      <p class="hint mb-0"><?= esc(t('Ключ показывается один раз при выдаче: в базе лежит только его хэш. Забыли — выдайте новый, старый отзовите.')) ?></p>
+      <?php if ($revokedCount > 0): ?>
+      <form method="post" action="/admin/tools/api-tokens/purge"
+            data-confirm="<?= esc(t('Убрать отозванные токены из списка? Они и так не работают.')) ?>">
+        <?= csrf_field() ?>
+        <button class="btn btn-secondary btn-s" type="submit">
+          <?= esc(t('Убрать отозванные (:n)', ['n' => $revokedCount])) ?></button>
+      </form>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
+    <details class="disclosure mt-16"<?= $apiTokens === [] ? ' open' : '' ?>>
+      <summary class="pointer"><strong><?= esc(t('Выдать новый токен')) ?></strong></summary>
+      <div class="mt-12 mw-md">
+      <form method="post" action="/admin/tools/api-token">
+        <?= csrf_field() ?>
+        <?php
+        $scopeOptions = [];
+        foreach ($apiScopes as $scope => $label) $scopeOptions[$scope] = [$label, $scope];
+        ?>
+        <?= field_text('name', t('Название'), '', ['max' => 120, 'required' => true,
+              'placeholder' => t('CI деплоя')]) ?>
+        <?= field_checks('scopes', t('Права'), $scopeOptions, [],
+              ['hint' => t('Право «*» — это уровень главного администратора для программы: оно покрывает всё, включая права, которые появятся позже. Такому токену стоит задать срок.')]) ?>
+        <?= field_text('days', t('Срок, дней'), '0', ['type' => 'number', 'low' => 0, 'high' => 3650,
+              'note' => t('(0 — бессрочно)'), 'class' => 'mw-xs']) ?>
+        <button class="btn btn-primary btn-block" type="submit"><?= icon('plus', 16) ?> <?= esc(t('Выдать токен')) ?></button>
+      </form>
+      </div>
+    </details>
   </div>
 
   <?php /* Слепок настроек — не бэкап и не замена ему. Бэкап переносит ВСЁ, в
@@ -294,7 +297,7 @@
         <button class="btn btn-secondary btn-block" type="submit"><?= esc(t('Очистить кэши')) ?></button>
       </form>
     </div>
-    <p class="hint mt-16"><?= esc(t('После обновления кода зайдите сюда и примените pending-миграции (§5.2).')) ?></p>
+    <p class="hint mt-16"><?= esc(t('После обновления кода зайдите сюда и примените pending-миграции.')) ?></p>
   </div>
 </div>
 

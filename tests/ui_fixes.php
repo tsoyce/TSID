@@ -133,8 +133,10 @@ $idcss = $src('public/assets/css/identity.css');
 $profile = $src('templates/profile/index.php');
 ok(str_contains($profile, "avatar_html(\$user, 64)") && in_array(64, AVATAR_SIZES, true) && str_contains($app, '.avatar-64 {'),
     'карточка «кто вы» — аватар 64, и такой размер есть в списке и в стилях');
-ok(substr_count($profile, 'bento-card col-8') === 1 && substr_count($profile, 'bento-card col-6') === 2 && substr_count($profile, 'bento-card col-4') === 1,
-    'раскладка кабинета: 4 + 8 и 6 + 6, ни одной карточки в одиночку');
+ok(substr_count($profile, 'bento-card col-4') === 3 && !str_contains($profile, 'bento-card col-6') && !str_contains($profile, 'bento-card col-8'),
+    'раскладка кабинета: три карточки в ряд, ни одной в одиночку');
+ok(str_contains($profile, '<a class="my-site" href="<?= esc($s[\'base_url\']) ?>"') && strpos($profile, 'class="my-sites"') < strpos($profile, '<!-- Безопасность -->'),
+    'кабинет начинается с сервисов, и плитка открывает сайт (v5.58)');
 ok(str_contains($idcss, '.pass-trigger .tile-title .verified-badge { vertical-align: 0; }')
     && str_contains($idcss, '.pass-trigger .tile-title .verified-badge .icon { width: .8em; height: .8em; vertical-align: -.05em; }'),
     'галочка у имени в кабинете — по середине прописных, от шрифта имени (v5.28.1)');
@@ -436,6 +438,18 @@ ok(str_contains($ua, '<table class="table table-cards table-people table-where">
     && str_contains($src('templates/admin/users.php'), '<table class="table table-cards table-people">'),
     'сервисы человека и список людей на телефоне — карточками, статус в шапке');
 ok(str_contains($app, 'table.table[data-merge-sides] { table-layout: fixed; }'), 'сравнение при объединении — оба аккаунта в ширину телефона');
+
+echo "\n── v5.59: инструменты ──\n";
+$tl = $src('templates/admin/tools.php');
+ok(strpos($tl, '<?php foreach ($apiTokens as $t): ?>') < strpos($tl, 'action="/admin/tools/api-token">')
+    && str_contains($tl, '<details class="disclosure mt-16"<?= $apiTokens === [] ? \' open\' : \'\' ?>>'),
+    'выданные токены — первыми, форма новой выдачи свёрнута, пока токены есть');
+ok(str_contains($tl, '<?php elseif ($idle($t)):'), 'забытый токен помечен «давно без дела», а не «активен»');
+$para = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SSO_ROOT . '/templates')) as $f) {
+    if ($f->getExtension() === 'php' && preg_match("~t\\('[^'\n]*\\(§[0-9]~u", (string)file_get_contents((string)$f))) $para[] = $f->getFilename();
+}
+ok($para === [], 'номера параграфов внутренних документов на экран не выходят', implode(', ', $para));
 
 echo "\n── v5.43: роли ──\n";
 $rc = $src('app/Controllers/Admin/RolesController.php');

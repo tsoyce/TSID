@@ -1,6 +1,6 @@
 <?php /** Аудит (§5.2): фильтры + CSV. */ ?>
 <div class="page-head">
-  <h1><?= esc(t('Аудит')) ?></h1>
+  <h1><?= esc(t('События')) ?></h1>
   <a data-download class="btn btn-secondary" href="/admin/logs/export.csv?<?= esc(http_build_query($_GET)) ?>"><?= esc(t('Экспорт CSV')) ?></a>
 </div>
 

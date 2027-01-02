@@ -1456,7 +1456,7 @@ function nav_sections(bool $adminArea): array
         $primary[] = ['href' => '/admin/users', 'label' => t('Пользователи'), 'icon' => 'user'];
         if (\App\Core\Auth::isAdmin()) {
             $primary[] = ['href' => '/admin/roles', 'label' => t('Роли'), 'icon' => 'role'];
-            $primary[] = ['href' => '/admin/logs', 'label' => t('Логи'), 'icon' => 'log'];
+            $primary[] = ['href' => '/admin/logs', 'label' => t('Журналы'), 'icon' => 'log'];
             /* Меню «Ещё» здесь было и опустело осознанно.
                В нём лежали пять пунктов — оформление, вебхуки, здоровье,
                инструменты, система, — и после v4.10 все пять стали разделами
@@ -2258,7 +2258,7 @@ function field_checks(string $name, string $label, array $options, array $checke
  */
 function logs_tabs(string $current): string
 {
-    $tabs = ['audit' => ['/admin/logs', t('Аудит')]];
+    $tabs = ['audit' => ['/admin/logs', t('События')]];
     if (App\Core\Auth::isAdmin()) $tabs['requests'] = ['/admin/logs/requests', t('Запросы')];
     $tabs += ['errors' => ['/admin/logs/errors', t('Журнал приложения')], 'mail' => ['/admin/logs/mail', t('Почта')]];
     /* Адреса (v4.95): их видят в журналах и закрывают, глядя на журналы.

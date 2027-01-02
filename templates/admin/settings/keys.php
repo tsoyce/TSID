@@ -1,7 +1,7 @@
 <?php /** Раздел настроек «Ключи» (§5.6).
  *  Вырезан из общего экрана: свой адрес, одна форма, одна кнопка. */ ?>
   <div class="bento-card">
-    <div class="bc-title"><?= esc(t('Ключи подписи RS256 (§3.4)')) ?></div>
+    <div class="bc-title"><?= esc(t('Ключи подписи RS256')) ?></div>
     <div class="stack mb-16">
       <div><?= esc(t('Активный:')) ?> <span class="badge badge-ink mono"><?= esc($activeKid) ?></span>
         · <?= esc(t('возраст :n дн.', ['n' => (int)$keyAge])) ?>

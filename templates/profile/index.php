@@ -54,6 +54,42 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </span>
 </button>
 
+<?php /* v5.58: кабинет начинается с сайтов, куда ходит человек, — крупными
+         плитками, которые открывают сайт. Список мелким шрифтом стоял сбоку и не
+         нажимался, а всё остальное повторяло меню. Закрытые сайты — в конце и
+         приглушены: вести туда, где «403», незачем. */
+$tiles = array_map(static fn(array $s): array => $s + ['gone' => App\Core\PortalCover::gone(['id' => $s['client_id']])], $services);
+usort($tiles, static fn(array $a, array $b): int
+    => [(int)($a['status'] !== 'active' || $a['gone']), (string)$b['last_login_at']] <=> [(int)($b['status'] !== 'active' || $b['gone']), (string)$a['last_login_at']]); ?>
+<section class="mb-16" aria-labelledby="my-sites">
+  <div class="row-between mb-12">
+    <h2 class="my-sites-title" id="my-sites"><?= esc(t('Мои сервисы')) ?></h2>
+    <a class="hint" href="/profile/services"><?= esc(t('Все сервисы →')) ?></a>
+  </div>
+  <?php if ($tiles === []): ?>
+  <div class="bento-card"><?= empty_state('portal', t('Пока ни одного входа в порталы'), '', 'pad-16') ?></div>
+  <?php else: ?>
+  <div class="my-sites">
+    <?php foreach (array_slice($tiles, 0, 8) as $s): $off = $s['status'] !== 'active' || $s['gone']; ?>
+    <?php if ($off): ?><div class="my-site is-off"><?php else: ?><a class="my-site" href="<?= esc($s['base_url']) ?>" rel="noopener"><?php endif; ?>
+      <?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'brand_logo' => $s['brand_logo'] ?? '',
+          'name' => $s['name'], 'slug' => $s['slug']], 40) ?>
+      <span class="my-site-text">
+        <span class="my-site-name"><?= esc($s['name']) ?></span>
+        <span class="hint"><?= esc(match (true) {
+            $s['status'] === 'pending' => t('заявка на рассмотрении'),
+            $s['status'] !== 'active' => t('доступ закрыт'),
+            $s['gone'] => t('сайт закрыт'),
+            !empty($s['last_login_at']) => t('вход :ago', ['ago' => fmt_ago($s['last_login_at'])]),
+            default => t('ещё не входили'),
+        }) ?></span>
+      </span>
+    <?= $off ? '</div>' : '</a>' ?>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+</section>
+
 <div class="bento">
   <!-- Безопасность -->
   <div class="bento-card col-4">
@@ -68,40 +104,8 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
     <div class="bc-footer"><a href="/profile/security"><?= esc(t('Настроить →')) ?></a></div>
   </div>
 
-  <?php /* v5.19: сервисы шире — список в две колонки, а не столбик в
-           треть экрана; устройства и входы делят второй ряд поровну. Раньше
-           «Последние входы» стояли одни под тремя карточками. */ ?>
-  <!-- Сервисы -->
-  <div class="bento-card col-8">
-    <div class="bc-title"><?= esc(t('Сервисы')) ?> (<?= count($services) ?>)</div>
-    <?php if ($services === []): ?>
-      <?= empty_state('portal', t('Пока ни одного входа в порталы'), '', 'pad-16') ?>
-    <?php else: ?>
-      <div class="svc-grid">
-      <?php foreach (array_slice($services, 0, 6) as $s): ?>
-        <?php /* v5.19: знак портала вместо цветной точки — тот же, что в списке
-                 порталов и на входе. Статус словом — только когда он не «подключён». */ ?>
-        <div class="row gap-8">
-          <?= client_icon_html(['id' => $s['client_id'], 'icon_path' => $s['icon_path'], 'brand_logo' => $s['brand_logo'] ?? '',
-              'name' => $s['name'], 'slug' => $s['slug']], 24) ?>
-          <span class="cell-main truncate"><?= esc($s['name']) ?></span>
-          <?php if ($s['status'] !== 'active'): ?>
-          <span class="badge <?= $s['status'] === 'pending' ? 'badge-warn' : 'badge-danger' ?>"><?= esc($s['status'] === 'pending' ? t('заявка') : t('закрыт')) ?></span>
-          <?php endif; ?>
-          <?php /* «—» вместо даты означало «никогда не входил», но рядом с
-                   именем портала читалось как оборванная строка. Молчим. */ ?>
-          <?php if (!empty($s['last_login_at'])): ?>
-          <span class="hint nowrap"><?= esc(fmt_ago($s['last_login_at'])) ?></span>
-          <?php endif; ?>
-        </div>
-      <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
-    <div class="bc-footer"><a href="/profile/services"><?= esc(t('Все сервисы →')) ?></a></div>
-  </div>
-
   <!-- Сессии -->
-  <div class="bento-card col-6">
+  <div class="bento-card col-4">
     <div class="bc-title"><?= esc(t('Устройства')) ?> (<?= count($sessions) ?>)</div>
     <div class="stack">
     <?php foreach ($sessions as $s): ?>
@@ -116,7 +120,7 @@ if (App\Core\Setting::get('policy.require_gender') === '1' && empty($user['gende
   </div>
 
   <!-- Последние входы -->
-  <div class="bento-card col-6">
+  <div class="bento-card col-4">
     <div class="bc-title"><?= esc(t('Последние входы')) ?></div>
     <?php if ($logins === []): ?>
       <?= empty_state('clock', t('История пока пуста'), '', 'pad-16') ?>

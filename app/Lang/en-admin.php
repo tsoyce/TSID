@@ -84,11 +84,10 @@ return [
     'Разделы' => 'Sections',
     'Роли' => 'Roles',
     'Роль' => 'Role',
-    'Логи' => 'Logs',
+    'Журналы' => 'Logs',
     'Настройки' => 'Settings',
     'Здоровье' => 'Health',
     'Инструменты' => 'Tools',
-    'Аудит' => 'Audit log',
     'Профиль' => 'Profile',
     'Доступы' => 'Access',
     'Действия' => 'Actions',
@@ -307,6 +306,7 @@ return [
     'Последний' => 'Last',
     'Роли и где действуют' => 'Roles and where they apply',
     'Доступ и роли' => 'Access and roles',
+    'сайт закрыт' => 'site closed',
     'Где человек бывает и кто он там' => 'Where the person goes and who they are there',
     'Где и кем' => 'Where and as whom',
     'Ни в одном портале его нет, ролей тоже — только базовая «Участник».' => 'No portals and no roles yet — only the basic “Member”.',
@@ -401,7 +401,7 @@ return [
     'Иконка портала' => 'Portal icon',
     'Убрать иконку' => 'Remove icon',
     'Портал активен' => 'Portal is active',
-    'Политика доступа (§9.1)' => 'Access policy (§9.1)',
+    'Политика доступа' => 'Access policy',
     'Доверенный (без consent)' => 'Trusted (no consent screen)',
     'Требовать 2FA' => 'Require 2FA',
     /* Карточка портала на объявленных полях (v4.13): у каждого тумблера есть
@@ -443,17 +443,17 @@ return [
     'Секрет подписи — показывается один раз' => 'Signing secret — shown once',
     'Сохраните сейчас: client_secret показывается ОДИН раз, в базе остаётся только хэш.'
         => 'Save it now: the client_secret is shown ONCE, only its hash is stored.',
-    'Реквизиты — шаг 2 мастера (§6.1)' => 'Credentials — step 2 of the wizard (§6.1)',
+    'Реквизиты — шаг 2 мастера' => 'Credentials — step 2 of the wizard',
     'Создать и получить секрет' => 'Create and get the secret',
     'Скачать integration.md' => 'Download integration.md',
     'Скачать PHP-kit (.zip)' => 'Download the PHP kit (.zip)',
     'Скопировать промпт для ИИ' => 'Copy the AI prompt',
-    'Спека для нейросети и референс-код (§6.3): спека говорит «что», кит показывает «как».'
-        => 'A spec for an AI and reference code (§6.3): the spec says what, the kit shows how.',
+    'Спека для нейросети и референс-код: спека говорит «что», кит показывает «как».'
+        => 'A spec for an AI and reference code: the spec says what, the kit shows how.',
     'client_secret в файлы не включается (плейсхолдер {{CLIENT_SECRET}}) — он доступен только в момент создания/перевыпуска.'
         => 'The client_secret is not written into the files (placeholder {{CLIENT_SECRET}}) — it is available only at creation or reissue.',
-    'по умолчанию в файлах плейсхолдер {{CLIENT_SECRET}} — включайте осознанно (§6.1)'
-        => 'by default the files carry the {{CLIENT_SECRET}} placeholder — include the real one deliberately (§6.1)',
+    'по умолчанию в файлах плейсхолдер {{CLIENT_SECRET}} — включайте осознанно'
+        => 'by default the files carry the {{CLIENT_SECRET}} placeholder — include the real one deliberately',
     '…kit с client_secret внутри' => '…kit with the client_secret inside',
     '…то же с client_secret внутри' => '…the same with the client_secret inside',
     'Setup-ссылка для администратора портала' => 'Setup link for the portal admin',
@@ -550,8 +550,8 @@ return [
     'Латиница, цифры и дефис; скрипт отметит этот сайт как текущий' => 'Latin letters, digits and hyphens; the script marks this site as current',
     'Скрипт группы: нужен файл .js до 256 КБ.' => 'Group script: a .js file up to 256 KB is required.',
     'Текст в подвале' => 'Footer text',
-    'Цвет пишется в CSS-переменную --ink — весь интерфейс перекрашивается одной строкой (§10.3).'
-        => 'The colour goes into the --ink CSS variable — the whole interface is recoloured by one line (§10.3).',
+    'Цвет пишется в CSS-переменную --ink — весь интерфейс перекрашивается одной строкой.'
+        => 'The colour goes into the --ink CSS variable — the whole interface is recoloured by one line.',
 
     /* --- Settings: SMTP --- */
     'Транспорт' => 'Transport',
@@ -601,7 +601,7 @@ return [
 
     /* --- Settings: keys and maintenance --- */
     'Ключи' => 'Keys',
-    'Ключи подписи RS256 (§3.4)' => 'RS256 signing keys (§3.4)',
+    'Ключи подписи RS256' => 'RS256 signing keys',
     'Ротировать ключи' => 'Rotate keys',
     'Ротировать ключи? Новый начнёт подписывать сразу; старый останется в JWKS 48 часов для валидации хвостов.'
         => 'Rotate the keys? The new one starts signing immediately; the old one stays in the JWKS for 48 hours so tokens already issued still validate.',
@@ -616,7 +616,6 @@ return [
 
     /* --- Tools --- */
     'Импорт пользователей' => 'Import users',
-    'Импорт пользователей (§13)' => 'Import users (§13)',
     'Файл со списком пользователей (CSV или JSON)' => 'File with the list of users (CSV or JSON)',
     'Загрузить и разобрать' => 'Upload and parse',
     'CSV (заголовки в первой строке, разделитель , или ;) или JSON-массив объектов. Чужие bcrypt-хэши принимаются как есть — при первом входе перехэшируются в argon2id.'
@@ -632,8 +631,8 @@ return [
         => 'It contains private keys. Guard the archive like a master password and never put it in a public folder.',
     'Артефакты' => 'Artefacts',
     'Очистить кэши' => 'Clear caches',
-    'После обновления кода зайдите сюда и примените pending-миграции (§5.2).'
-        => 'After updating the code, come here and apply the pending migrations (§5.2).',
+    'После обновления кода зайдите сюда и примените pending-миграции.'
+        => 'After updating the code, come here and apply the pending migrations.',
     'Токены Admin API' => 'Admin API tokens',
     'Токенов пока нет.' => 'No tokens yet.',
     'Токен показывается один раз — скопируйте его сейчас.'
@@ -661,6 +660,10 @@ return [
     'Добавить webhook' => 'Add webhook',
     'Выключить' => 'Disable',
     'Выдать токен' => 'Issue token',
+    'Выдать новый токен' => 'Issue a new token',
+    'давно без дела' => 'unused for long',
+    'Токен действует, но им давно не пользовались. Не нужен — отзовите.'
+        => 'The token works but has not been used for a long time. If it is not needed, revoke it.',
     'Скачать бэкап' => 'Download backup',
     'глобальная' => 'global',
     'при норме 4.5.' => 'against a 4.5 minimum.',
@@ -760,7 +763,7 @@ return [
     'Свободно меньше 500 МБ: :n МБ' => 'Less than 500 MB free: :n MB',
     'свободно :n ГБ' => ':n GB free',
     'kid=:kid, возраст :age дн.' => 'kid=:kid, age :age days',
-    ' — пора ротировать (§3.4)' => ' — time to rotate (§3.4)',
+    ' — пора ротировать' => ' — time to rotate',
     ' (кэш)' => ' (cached)',
     'Heartbeat ещё не появлялся — планировщик не настроен (Приложение D).'
         => 'No heartbeat yet — the scheduler is not set up (Appendix D).',
@@ -803,8 +806,8 @@ return [
     'лог пуст' => 'the log is empty',
     'детали ошибок' => 'error details',
     '«Здоровье»' => 'Health',
-    'отдаёт только ok/degraded — деталями наружу не светим (§11.3).'
-        => 'returns only ok/degraded — no details are exposed publicly (§11.3).',
+    'отдаёт только ok/degraded — деталями наружу не светим.'
+        => 'returns only ok/degraded — no details are exposed publicly.',
 
     /* --- Разведённые смыслы: одно русское слово значило разное (v4.0) --- */
     'Сейчас в сети' => 'Right now',
@@ -2201,8 +2204,8 @@ return [
     'Событий пока нет.' => 'No events yet.',
     'Событий нет. У организации ещё нет сервисов, а её собственные действия сюда попадут сразу.'
         => 'No events. The organization has no services yet; its own actions will appear here right away.',
-    'Показаны последние 200 событий. Полный журнал со всеми фильтрами — в разделе «Аудит».'
-        => 'The last 200 events. The full log with all filters is in the “Audit” section.',
+    'Показаны последние 200 событий. Полный журнал со всеми фильтрами — в «Журналах».'
+        => 'The last 200 events. The full log with all filters is in “Logs”.',
     'система' => 'system',
     'Разделы организации' => 'Organization sections',
     'Полномочие' => 'Power',
@@ -2330,8 +2333,8 @@ return [
     'Убрать совсем? Сервис сотрёт учётную запись этого человека и все его данные — безвозвратно.'
         => 'Remove completely? The service will erase this person’s account and all their data — irreversibly.',
     /* Экран настроек портала в наборе (v4.63). */
-    'В наборе — экран настроек портала, /sso/admin.php: ввод секрета клиента и ключа переноса и проверка связи. Он обязателен и для портала, собранного по integration.md без набора (§12).'
-        => 'The kit includes the portal settings screen, /sso/admin.php: entering the client secret and the transfer key, and the connection check. It is required for a portal built from integration.md without the kit as well (§12).',
+    'В наборе — экран настроек портала, /sso/admin.php: ввод секрета клиента и ключа переноса и проверка связи. Он обязателен и для портала, собранного по integration.md без набора.'
+        => 'The kit includes the portal settings screen, /sso/admin.php: entering the client secret and the transfer key, and the connection check. It is required for a portal built from integration.md without the kit as well.',
     'Роль создана.' => 'Role created.',
     'Роль удалена.' => 'Role deleted.',
     'Слаг: 2–50 символов (a-z, 0-9, -, _); имя обязательно.'

@@ -550,8 +550,26 @@ html[data-frame-origin] { overflow-y: auto; }
   .pass-trigger .tile-end .hint { display: none; }
 }
 /* Сервисы кабинета — двумя колонками в широкой карточке. */
-.svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
-@media (max-width: 640px) { .svc-grid { grid-template-columns: minmax(0, 1fr); } }
+/* v5.58: «Мои сервисы» в начале кабинета — плитка открывает сайт. */
+.my-sites-title { margin: 0; font-size: var(--fs-18); }
+.my-sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 960px) { .my-sites { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.my-site {
+  display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface);
+  color: var(--text); text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+a.my-site:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.my-site-text { display: grid; gap: 2px; min-width: 0; }
+.my-site-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-site.is-off { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { a.my-site:hover { transform: none; } }
+@media (max-width: 640px) {
+  .my-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .my-site { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .my-site-text { max-width: 100%; }
+}
 /* Имя в 44 знака переносилось внутри кнопки на четыре строки и съедало
    четверть экрана в 360px. Одна строка с отсечкой: полное имя всё равно
    стоит в самой карточке. */
