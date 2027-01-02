@@ -24,9 +24,12 @@ $tiles = [
     ['/events', 'activity', t('Доставка'), (int)$stats['stuck'],
         (int)$stats['stuck'] > 0 ? t('событий не доставлено') : t('всё доставлено'), (int)$stats['stuck'] > 0],
 ];
+$fell = App\Core\PortalWatch::down((int)$c['id']);
 $checks = [
     [(int)$c['is_active'] === 1, (int)$c['is_active'] === 1 ? t('Портал включён') : t('Портал выключен'),
         (int)$c['is_active'] === 1 ? '' : t('Не пускает никого и не обновляет токены.'), '/req'],
+    [$fell === null, $fell === null ? t('Сайт открывается') : t('Сайт не открывается с :when', ['when' => fmt_dt($fell['since'], 'd.m H:i')]),
+        $fell === null ? '' : $fell['why'], '/req'],
     [$manifestError === null,
         $manifestError === null
             ? (!empty($c['manifest_fetched_at']) ? t('Портал отвечает — рассказал о себе :ago', ['ago' => fmt_ago((string)$c['manifest_fetched_at'])])

@@ -158,6 +158,13 @@ final class DashboardController extends AdminBase
     public static function attention(array $health, int $fails, int $days): array
     {
         $out = [];
+        /* Лежащий сайт — первым: это видят посетители (v5.60). */
+        foreach (\App\Core\PortalWatch::states() as $id => $s) {
+            $c = $s['down'] ? \App\Models\Client::find($id) : null;
+            if (!$c || !$c['is_active']) continue;
+            $out[] = ['level' => 'fail', 'title' => t('Не открывается :name', ['name' => (string)$c['name']]),
+                'note' => t(':why, с :when', ['why' => $s['why'], 'when' => fmt_dt($s['since'], 'd.m H:i')]), 'url' => '/admin/clients/' . $id];
+        }
         foreach ($health as $h) {
             if ($h['status'] === 'ok') continue;
             $out[] = ['level' => $h['status'] === 'fail' ? 'fail' : 'warn', 'title' => (string)$h['label'],
@@ -223,14 +230,6 @@ final class DashboardController extends AdminBase
                 'url' => '/admin/health',
                 'cta' => t('Проверить'),
                 'icon' => 'clock',
-            ],
-            [
-                'label' => t('Удалить каталог /install'),
-                'hint' => t('После установки он больше не нужен и лишний раз светится наружу'),
-                'done' => !is_dir(SSO_ROOT . '/install'),
-                'url' => '/admin/health',
-                'cta' => t('Как удалить'),
-                'icon' => 'shield',
             ],
             [
                 'label' => t('Включить 2FA или passkey'),

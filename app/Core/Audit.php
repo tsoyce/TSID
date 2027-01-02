@@ -214,6 +214,8 @@ final class Audit
         'scim.user.created' => 'Человек заведён через SCIM',
         'install.done' => 'Установка завершена',
         'client.installed' => 'Портал установил набор',
+        'portal.down' => 'Сайт портала не открывается',
+        'portal.up' => 'Сайт портала снова открывается',
         'client.install_link' => 'Выдана ссылка установки',
         'client.users_secret' => 'Выдан ключ переноса',
         'client.users_secret_revoked' => 'Ключ переноса отозван',

@@ -113,10 +113,6 @@ return [
     'Очередь писем, ретраи событий и чистки живут на планировщике'
         => 'The mail queue, event retries and cleanups all run on the scheduler',
     'Проверить' => 'Check',
-    'Удалить каталог /install' => 'Delete the /install directory',
-    'После установки он больше не нужен и лишний раз светится наружу'
-        => 'After setup it is no longer needed and only exposes surface area',
-    'Как удалить' => 'How to remove it',
     'Включить 2FA или passkey' => 'Turn on 2FA or a passkey',
     'Рекомендация, а не требование — вход останется рабочим и без них'
         => 'A recommendation, not a requirement — sign-in keeps working without them',
@@ -213,7 +209,8 @@ return [
     'SSO перестал отвечать по стандартным адресам. Чаще всего это панель хостинга перезаписала конфиг веб-сервера — например, вернула правило, которое отдаёт /.well-known с диска.' => 'SSO stopped answering at its standard addresses. Most often the hosting panel has overwritten the web server config — for example, restored a rule that serves /.well-known from disk.',
     'Адрес возврата добавлен: :uri' => 'Redirect URI added: :uri',
     'Адрес возврата не указан — угадывать его SSO не будет. Поставите наш набор — адрес запишется сам; у сервиса свой модуль — SSO запомнит адрес при первом входе и предложит добавить его в карточке одной кнопкой.' => 'No redirect URI given — SSO will not guess it. Install our kit and the address is recorded by itself; if the service has its own module, SSO will remember the address on the first sign-in and offer to add it in the card with one button.',
-    'Всё, кроме сторожа, выключено по умолчанию: письмо о каждой регистрации нужно не всякой установке, а той, где регистрируются сотнями, — точно нет. Сторож пишет, только когда SSO перестал отвечать по стандартным адресам, — такое письмо нужно всегда.' => 'Everything except the watchdog is off by default: not every installation needs a letter about each sign-up, and one where people sign up by the hundreds certainly does not. The watchdog writes only when SSO stops answering at its standard addresses — that letter is always needed.',
+    'Включены сразу только сторожа: они пишут, когда перестал отвечать сам SSO или сайт портала, — такие письма нужны всегда. Остальное — по желанию: письмо о каждой регистрации там, где регистрируются сотнями, только мешает.'
+        => 'Only the watchdogs are on from the start: they write when the SSO itself or a portal site stops answering, and such letters are always needed. The rest is up to you: a letter about every sign-up only gets in the way where hundreds sign up.',
     'Забыли. Если сервис пришлёт этот адрес снова, он появится здесь опять.' => 'Forgotten. If the service sends this address again, it will show up here again.',
     'Забыть' => 'Forget',
     'Ответ больше :n КБ — манифест таким не бывает.' => 'The response is larger than :n KB — a manifest is never that big.',
@@ -307,6 +304,21 @@ return [
     'Роли и где действуют' => 'Roles and where they apply',
     'Доступ и роли' => 'Access and roles',
     'сайт закрыт' => 'site closed',
+    'Портал не открывается' => 'A portal does not open',
+    'Главная портала отвечает ошибкой или молчит две проверки подряд, это около десяти минут. Письмо одно на поломку.'
+        => 'The portal’s home page returns an error or stays silent for two checks in a row, about ten minutes. One letter per outage.',
+    'Портал снова открывается' => 'The portal opens again',
+    'Сайт, о котором мы писали, ожил. В письме — сколько он лежал.'
+        => 'The site we wrote about is back. The letter says how long it was down.',
+    'Сайт не открывается вторую проверку подряд.' => 'The site failed two checks in a row.',
+    'Сайт снова открывается.' => 'The site opens again.',
+    'не открывался :n мин' => 'was down for :n min',
+    'ошибка сервера :code' => 'server error :code',
+    'Не открывается :name' => ':name does not open',
+    ':why, с :when' => ':why, since :when',
+    'не открывается' => 'does not open',
+    'Сайт открывается' => 'The site opens',
+    'Сайт не открывается с :when' => 'The site has not opened since :when',
     'Где человек бывает и кто он там' => 'Where the person goes and who they are there',
     'Где и кем' => 'Where and as whom',
     'Ни в одном портале его нет, ролей тоже — только базовая «Участник».' => 'No portals and no roles yet — only the basic “Member”.',
@@ -2654,6 +2666,8 @@ return [
     'Человек заведён через API' => 'Person created via API',
     'Человек заведён через SCIM' => 'Person created via SCIM',
     'Портал установил набор' => 'Portal installed the kit',
+    'Сайт портала не открывается' => 'Portal site does not open',
+    'Сайт портала снова открывается' => 'Portal site opens again',
     'Выдана ссылка установки' => 'Install link issued',
     'Выдан ключ переноса' => 'Transfer key issued',
     'Ключ переноса отозван' => 'Transfer key revoked',
