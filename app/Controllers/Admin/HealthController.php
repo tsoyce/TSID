@@ -242,7 +242,6 @@ final class HealthController extends AdminBase
 
         // Гигиена
         $issues = [];
-        if (is_dir(SSO_ROOT . '/install')) $issues[] = t('каталог /install ещё на сервере — удалите его');
         if (ini_get('display_errors') === '1' && config('app.env') !== 'debug') $issues[] = t('display_errors включён');
         if (!is_https() && config('app.env') === 'production' && PHP_SAPI !== 'cli') $issues[] = t('запрос пришёл без HTTPS');
         $add(t('Гигиена'), $issues === [] ? 'ok' : 'warn', implode('; ', $issues));

@@ -444,6 +444,22 @@ final class Role
 
     public static function usersCount(int $roleId): int
     {
-        return (int)DB::val('SELECT COUNT(*) FROM {user_roles} WHERE role_id = ?', [$roleId]);
+        return self::usersCounts()[$roleId] ?? 0;
+    }
+
+    /**
+     * Сколько ЛЮДЕЙ с каждой ролью (v5.56.2), одним запросом.
+     *
+     * Считались выдачи: администратор девяти порталов — девять «человек», и в
+     * счёт шли удалённые. Список по той же роли показывал двоих.
+     *
+     * @return array<int,int> роль → людей
+     */
+    public static function usersCounts(): array
+    {
+        return array_map('intval', array_column(DB::all(
+            "SELECT ur.role_id, COUNT(DISTINCT ur.user_id) AS n FROM {user_roles} ur
+               JOIN {users} u ON u.id = ur.user_id
+              WHERE u.status <> 'deleted' GROUP BY ur.role_id"), 'n', 'role_id'));
     }
 }

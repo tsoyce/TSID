@@ -126,6 +126,17 @@ final class PortalManifest
             $slug = trim($slug);
             if ($slug === '' || mb_strlen($slug) > 100) continue;
 
+            /* Портал переименовал роль («только чтение» → «Тестер») — название
+               меняется и у заведённой, если его не правили руками: до сих пор
+               здесь стояло прежнее слово портала (v5.56.2). */
+            if ($title !== '') {
+                $was = (string)DB::val('SELECT title FROM {client_roles_seen} WHERE client_id = ? AND slug = ?', [$clientId, $slug]);
+                /* Название роли короче присланного: 100 знаков против 150. */
+                [$from, $to] = [mb_substr($was, 0, 100), mb_substr($title, 0, 100)];
+                if ($from !== '' && $from !== $to) {
+                    DB::run('UPDATE {roles} SET name = ? WHERE client_id = ? AND slug = ? AND name = ?', [$to, $clientId, $slug, $from]);
+                }
+            }
             DB::upsert('client_roles_seen', [
                 'client_id' => $clientId, 'slug' => $slug,
                 'title' => $title !== '' ? mb_substr($title, 0, 150) : null,

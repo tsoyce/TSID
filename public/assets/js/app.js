@@ -2368,6 +2368,9 @@
     document.querySelectorAll('.chart-bars[data-names]').forEach(function (box) {
       if (box._ssoTip) return;
       box._ssoTip = true;
+      /* На телефоне график шире экрана: открываемся на сегодняшнем дне, а не на
+         самом старом (v5.56.2). */
+      box.scrollLeft = box.scrollWidth;
       var names = box.getAttribute('data-names').split('|');
       var tip = document.createElement('div');
       tip.className = 'chart-tip';

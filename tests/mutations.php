@@ -1513,6 +1513,20 @@ $mutations = [
         'check' => 'tests/ladder.php',
     ],
     [
+        'why'   => 'у роли снова считаются выдачи, а не люди (v5.56.2)',
+        'file'  => 'app/Models/Role.php',
+        'from'  => 'COUNT(DISTINCT ur.user_id)',
+        'to'    => 'COUNT(ur.user_id)',
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'роль портала снова не слышит, что её переименовали (v5.56.2)',
+        'file'  => 'app/Core/PortalManifest.php',
+        'from'  => "if (\$from !== '' && \$from !== \$to) {",
+        'to'    => "if (false) {",
+        'check' => 'tests/ladder.php',
+    ],
+    [
         'why'   => 'миграция снова оставляет администратора портала на двадцатке (v5.56.1)',
         'file'  => 'migrations/039_nine_roles.php',
         'from'  => "        \$level = RoleCatalog::levelForIncoming((string)\$r['slug']);",

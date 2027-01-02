@@ -27,8 +27,7 @@ final class RolesController extends AdminBase
            Было по запросу на строку: сорок ролей — сорок один запрос. Ролей
            становится больше с каждым подключённым сервисом, то есть эта цена
            растёт ровно там, где растёт установка. */
-        $counts = array_column(\App\Core\DB::all(
-            'SELECT role_id, COUNT(*) AS n FROM {user_roles} GROUP BY role_id'), 'n', 'role_id');
+        $counts = Role::usersCounts();
         foreach ($roles as &$r) {
             $r['users_count'] = (int)($counts[(int)$r['id']] ?? 0);
         }
