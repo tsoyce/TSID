@@ -439,6 +439,18 @@ ok(str_contains($ua, '<table class="table table-cards table-people table-where">
     'сервисы человека и список людей на телефоне — карточками, статус в шапке');
 ok(str_contains($app, 'table.table[data-merge-sides] { table-layout: fixed; }'), 'сравнение при объединении — оба аккаунта в ширину телефона');
 
+echo "\n── v5.59: инструменты ──\n";
+$tl = $src('templates/admin/tools.php');
+ok(strpos($tl, '<?php foreach ($apiTokens as $t): ?>') < strpos($tl, 'action="/admin/tools/api-token">')
+    && str_contains($tl, '<details class="disclosure mt-16"<?= $apiTokens === [] ? \' open\' : \'\' ?>>'),
+    'выданные токены — первыми, форма новой выдачи свёрнута, пока токены есть');
+ok(str_contains($tl, '<?php elseif ($idle($t)):'), 'забытый токен помечен «давно без дела», а не «активен»');
+$para = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SSO_ROOT . '/templates')) as $f) {
+    if ($f->getExtension() === 'php' && preg_match("~t\\('[^'\n]*\\(§[0-9]~u", (string)file_get_contents((string)$f))) $para[] = $f->getFilename();
+}
+ok($para === [], 'номера параграфов внутренних документов на экран не выходят', implode(', ', $para));
+
 echo "\n── v5.43: роли ──\n";
 $rc = $src('app/Controllers/Admin/RolesController.php');
 $rcard = $src('templates/admin/role_card.php');

@@ -18,7 +18,7 @@
     </div>
   </div>
 <?php endforeach; ?>
-  <p class="hint mt-16"><?= esc(t('Публичный')) ?> <a href="/status">/status</a> <?= esc(t('отдаёт только ok/degraded — деталями наружу не светим (§11.3).')) ?></p>
+  <p class="hint mt-16"><?= esc(t('Публичный')) ?> <a href="/status">/status</a> <?= esc(t('отдаёт только ok/degraded — деталями наружу не светим.')) ?></p>
 </div>
 
 <?php /* Токен для машинного опроса. Отдельной карточкой: это не проверка,

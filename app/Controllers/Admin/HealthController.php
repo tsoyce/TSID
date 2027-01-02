@@ -207,7 +207,7 @@ final class HealthController extends AdminBase
             Keys::privatePem($kid);
             $age = Keys::activeAgeDays();
             $add(t('Ключи подписи'), $age < 180 ? 'ok' : 'warn',
-                t('kid=:kid, возраст :age дн.', ['kid' => $kid, 'age' => $age]) . ($age >= 180 ? t(' — пора ротировать (§3.4)') : ''));
+                t('kid=:kid, возраст :age дн.', ['kid' => $kid, 'age' => $age]) . ($age >= 180 ? t(' — пора ротировать') : ''));
         } catch (\Throwable $e) {
             $add(t('Ключи подписи'), 'fail', $e->getMessage());
         }

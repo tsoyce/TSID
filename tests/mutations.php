@@ -1842,6 +1842,13 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => 'забытый токен снова «активен» (v5.59)',
+        'file'  => 'templates/admin/tools.php',
+        'from'  => '<?php elseif ($idle($t)):',
+        'to'    => '<?php elseif (false):',
+        'check' => 'tests/ui_fixes.php',
+    ],
+    [
         'why'   => 'сервисы в начале кабинета снова не нажимаются (v5.58)',
         'file'  => 'templates/profile/index.php',
         'from'  => '<a class="my-site" href="<?= esc($s[\'base_url\']) ?>" rel="noopener">',
