@@ -921,7 +921,7 @@ final class ClientsController extends AdminBase
                 $from = (int)($role['access_level'] ?? 0);
                 $actor = \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), $scope);
                 $why = \App\Core\Ladder::refusal($actor, $to, $scope)
-                    ?? \App\Core\Ladder::refusal($actor, $from, $scope);
+                    ?? \App\Core\Ladder::refusal($actor, $from, $scope, \App\Core\Ladder::rank($role));
                 if ($why !== null) {
                     Flash::error($why);
                     break;

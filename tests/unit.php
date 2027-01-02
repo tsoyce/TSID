@@ -749,7 +749,7 @@ $idSuper = $mk(['status' => 'deleted']);
 $superRole = \App\Models\Role::findBySlug('superadmin');
 if ($superRole) \App\Models\Role::assign($idSuper, (int)$superRole['id']);
 $ids2 = array_map('intval', array_column(BP::plan(), 'id'));
-check(!in_array($idSuper, $ids2, true), 'суперадмин не сметается пачкой, даже помеченный');
+check(!in_array($idSuper, $ids2, true), 'главный администратор не сметается пачкой, даже помеченный');
 
 $before = BP::markedTotal();
 $done = BP::run();
@@ -757,7 +757,7 @@ check($done['users'] >= 1, 'чистка удалила отлежавших: ' 
 check(\App\Models\User::find($idOld) === null, 'и именно их');
 check(\App\Models\User::find($idFresh) !== null, 'свежепомеченный на месте');
 check(\App\Models\User::find($idLive) !== null, 'живой на месте');
-check(\App\Models\User::find($idSuper) !== null, 'суперадмин на месте');
+check(\App\Models\User::find($idSuper) !== null, 'главный администратор на месте');
 check(BP::markedTotal() < $before, 'счётчик помеченных уменьшился');
 
 foreach ([$idLive, $idFresh, $idNoDate, $idSuper] as $tmp) {

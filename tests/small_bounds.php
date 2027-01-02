@@ -192,7 +192,7 @@ try {
         "$st " . json_encode($b, JSON_UNESCAPED_UNICODE));
     ok($hooked() === $was + 1, 'и вход по ключу шлёт login.success, как остальные');
 
-    echo "\n── Админ портала: карточка и журнал ──\n";
+    echo "\n── Администратор портала: карточка и журнал ──\n";
     $mk = static function (string $name) use (&$clients, $stamp): int {
         $slug = 'sb-' . count($clients) . '-' . $stamp;
         [$cid] = \App\Models\Client::create(['name' => $name, 'slug' => $slug, 'base_url' => "https://$slug.example",
@@ -223,7 +223,7 @@ try {
     ok($st === 200 && str_contains($page, "Свой портал $stamp") && !str_contains($page, "Чужой портал $stamp"),
         'в «Сервисах» человека — только свой портал', "код $st");
     [$st] = http('GET', SSO . "/admin/users/$p5/sessions", [], [], $jd);
-    ok($st === 403, 'сессии человека по всей системе — не админу портала', "код $st");
+    ok($st === 403, 'сессии человека по всей системе — не администратору портала', "код $st");
     [$st, $page] = http('GET', SSO . "/admin/users/$p5", [], [], $jd);
     ok($st === 200 && !str_contains($page, "/admin/users/$p5/sessions"), 'и раздела «Сессии» у него в карточке нет');
     /* Токен — со страницы профиля: у одной области переключателя в шапке нет. */

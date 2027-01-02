@@ -31,7 +31,7 @@ $gone = 0;
 <div class="bento-card">
   <div class="bc-title"><?= esc(t('Что выдано')) ?></div>
   <?php if ($grants === []): ?>
-    <?= empty_state('role', t('Ролей нет — только базовая «Пользователь».'), '', 'pad-16') ?>
+    <?= empty_state('role', t('Ролей нет — только базовая «Участник».'), '', 'pad-16') ?>
   <?php else: ?>
   <div class="table-wrap">
     <table class="table table-cards">

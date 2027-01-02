@@ -266,6 +266,8 @@ $router->get('/admin/clients/{id}/users/preview', [ClientsController::class, 'us
 $router->post('/admin/clients/{id}/users/pull', [ClientsController::class, 'usersPull'], ['admin']);
 $router->get('/admin/roles', [RolesController::class, 'index'], ['admin']);
 $router->post('/admin/roles/create', [RolesController::class, 'create'], ['admin']);
+/* До «{id}»: иначе «people» читалось бы номером роли. */
+$router->get('/admin/roles/people', [RolesController::class, 'people'], ['admin']);
 $router->get('/admin/roles/{id}', [RolesController::class, 'card'], ['admin']);
 $router->post('/admin/roles/{id}/permissions', [RolesController::class, 'savePermissions'], ['admin']);
 $router->post('/admin/roles/{id}/delete', [RolesController::class, 'delete'], ['admin']);

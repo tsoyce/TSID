@@ -75,7 +75,7 @@ final class Role
     {
         $role = self::findBySlug('client_admin', null);
         if ($role) return $role;
-        $id = self::create(null, 'client_admin', 'Админ портала',
+        $id = self::create(null, 'client_admin', 'Администратор портала',
             'Доступ в админку SSO: только пользователи и роли своего портала', true);
         return self::find($id);
     }
@@ -172,6 +172,61 @@ final class Role
               WHERE ur.scope_type = ? AND ur.scope_id = ?
               ORDER BY r.access_level DESC, u.email',
             [$scope->type, (int)($scope->id ?? 0)]);
+    }
+
+    /**
+     * Все выдачи старше обычного участника — от владельца вниз (v5.56).
+     *
+     * Участников здесь нет намеренно: они есть в «Пользователях», а этот список
+     * отвечает, кто может больше. Выдача на удалённый портал или организацию
+     * остаётся в списке и названа прямо: она ничего не открывает, но её видно.
+     *
+     * @return list<array<string,mixed>> строка выдачи плюс job, place, place_name, place_href
+     */
+    public static function staff(): array
+    {
+        if (!\App\Core\AccessResolver::ready() || !DB::columnExists('roles', 'access_level')) return [];
+        $who = 'u.id AS user_id, u.public_id, u.email, u.login, u.first_name, u.last_name, u.display_name,
+                u.avatar_path, u.status, u.last_login_at';
+        $rows = DB::all(
+            "SELECT $who, r.slug, r.name, r.client_id, r.access_level, ur.scope_type, ur.scope_id,
+                    ur.created_at AS granted_at, ur.granted_by, g.email AS by_email, g.login AS by_login,
+                    g.first_name AS by_first_name, g.last_name AS by_last_name, g.display_name AS by_display_name
+               FROM {user_roles} ur
+               JOIN {roles} r ON r.id = ur.role_id
+               JOIN {users} u ON u.id = ur.user_id
+               LEFT JOIN {users} g ON g.id = ur.granted_by
+              WHERE r.access_level > 20 AND u.status <> 'deleted'");
+        $ownerId = \App\Core\Owner::id();
+        $owner = $ownerId ? DB::row("SELECT $who FROM {users} u WHERE u.id = ?", [$ownerId]) : null;
+        if ($owner) {
+            /* Роль superadmin у владельца — то же самое второй раз: владение старше. */
+            $rows = array_values(array_filter($rows, static fn(array $r): bool
+                => (int)$r['user_id'] !== $ownerId || (string)$r['slug'] !== 'superadmin'));
+            $rows[] = $owner + ['slug' => 'owner', 'name' => '', 'client_id' => null, 'access_level' => 99,
+                'scope_type' => \App\Core\Scope::SYSTEM, 'scope_id' => 0, 'granted_at' => null, 'granted_by' => null];
+        }
+        $names = [
+            \App\Core\Scope::ORG => DB::tableExists('orgs')
+                ? array_column(DB::all('SELECT id, name FROM {orgs}'), 'name', 'id') : [],
+            \App\Core\Scope::CLIENT => array_column(DB::all('SELECT id, name FROM {clients}'), 'name', 'id'),
+        ];
+        $order = array_flip(array_keys(\App\Core\RoleCatalog::JOBS));
+        foreach ($rows as &$r) {
+            $type = (string)$r['scope_type'];
+            $id = (int)$r['scope_id'];
+            $r['job'] = \App\Core\RoleCatalog::job((string)$r['slug'], (int)$r['access_level'], $r['client_id'] !== null);
+            $r['place'] = $type . ':' . $id;
+            $r['gone'] = isset($names[$type]) && !isset($names[$type][$id]);
+            $r['place_name'] = !isset($names[$type]) ? t('вся система')
+                : (string)($names[$type][$id] ?? t('удалено, #:id', ['id' => $id]));
+            $r['place_href'] = !isset($names[$type]) || $r['gone'] ? null
+                : ($type === \App\Core\Scope::ORG ? '/admin/orgs/' : '/admin/clients/') . $id;
+        }
+        unset($r);
+        usort($rows, static fn(array $a, array $b): int
+            => [$order[$a['job']], $a['place_name'], user_name($a)] <=> [$order[$b['job']], $b['place_name'], user_name($b)]);
+        return $rows;
     }
 
     /** Отозвать роль в области. */

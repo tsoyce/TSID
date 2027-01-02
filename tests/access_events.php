@@ -90,7 +90,7 @@ try {
     $m = mark();
     Role::assignScoped($uid, $keeper, Scope::client($a));
     $ev = changes($a, $m);
-    ok(count($ev) === 1, 'выдали админа портала — портал получил одно событие', json_encode($ev));
+    ok(count($ev) === 1, 'выдали администратора портала — портал получил одно событие', json_encode($ev));
     ok(($ev[0]['sub'] ?? '') === $sub, 'в событии — sub человека');
     ok(($ev[0]['access_level'] ?? 0) === 70 && ($ev[0]['access_tier'] ?? '') === 'service_admin',
        'в событии новая ступень: 70, service_admin', json_encode($ev[0] ?? []));

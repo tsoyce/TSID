@@ -198,9 +198,9 @@ final class Reset
     private static function seedRoles(): void
     {
         foreach ([
-            ['superadmin', 'Суперадмин', 'Полный доступ: ключи, настройки, имперсонизация'],
+            ['superadmin', 'Главный администратор', 'Полный доступ: ключи, настройки, имперсонизация'],
             ['admin', 'Администратор', 'Пользователи и порталы, без ключей и настроек'],
-            ['user', 'Пользователь', 'Роль по умолчанию'],
+            ['user', 'Участник', 'Роль по умолчанию'],
         ] as [$slug, $title, $descr]) {
             if (\App\Models\Role::findBySlug($slug)) continue;
             DB::insert('roles', ['client_id' => null, 'slug' => $slug, 'name' => $title,

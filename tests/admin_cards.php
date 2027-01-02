@@ -202,15 +202,16 @@ try {
     [, $roles] = http('GET', SSO . '/admin/roles');
     ok(!str_contains($roles, '>системная<'), 'у встроенных ролей нет метки на каждой строке');
 
-    /* v5.16: «Роли» — лестница из девяти ступеней; роль стоит на своей ступени. */
-    ok(str_contains($roles, 'data-ladder') && substr_count($roles, 'data-step="') === 9,
-       'роли разложены по девяти ступеням лестницы');
+    /* v5.16: «Роли» — лестница; роль стоит на своей ступени. С 5.56 ступеней
+       десять: у главного администратора своя. */
+    ok(str_contains($roles, 'data-ladder') && substr_count($roles, 'data-step="') === count(\App\Core\Ladder::STEPS),
+       'роли разложены по ступеням лестницы');
     $stepRow = static function (string $html, string $step): string {
         return preg_match('~<li class="rung[^"]*" data-step="' . $step . '">(.*?)</li>~s', $html, $m) ? $m[1] : '';
     };
     $adminRole = App\Models\Role::findBySlug('client_admin');
     ok($adminRole !== null && str_contains($stepRow($roles, 'portal_admin'), '/admin/roles/' . (int)$adminRole['id'] . '"'),
-       '«Админ портала» — на ступени 70');
+       '«Администратор портала» — на ступени 70');
     ok(!str_contains($stepRow($roles, 'user'), '/admin/roles/' . (int)($adminRole['id'] ?? 0) . '"'),
        'и только там, не на ступени пользователя');
 

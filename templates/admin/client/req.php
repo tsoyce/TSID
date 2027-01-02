@@ -113,7 +113,7 @@
     <section class="bento-card sect-card" data-tab="trust">
       <div class="sect-head">
         <div class="bc-title"><?= esc(t('Доверие и токены')) ?></div>
-        <p class="hint"><?= esc(t('Для своих сервисов. Доверие и тихий вход меняет только админ SSO.')) ?></p>
+        <p class="hint"><?= esc(t('Для своих сервисов. Доверие и тихий вход меняет только администратор SSO.')) ?></p>
       </div>
       <div class="sect-body">
         <?php /* v5.7: доверие и тихий вход меняет только админ SSO — сервер

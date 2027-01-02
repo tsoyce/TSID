@@ -54,7 +54,7 @@ function api(string $method, string $path, array $body = [], string $token = '')
 }
 
 $stamp = (string)time();
-[$idAll, $tokenAll] = ApiToken::create('проба суперадмина ' . $stamp, [ApiToken::SCOPE_ALL], null, 1);
+[$idAll, $tokenAll] = ApiToken::create('проба главного администратора ' . $stamp, [ApiToken::SCOPE_ALL], null, 1);
 [$idThin, $tokenThin] = ApiToken::create('проба узкая ' . $stamp, ['users:read'], null, 1);
 
 $made = ['client' => null, 'user' => null, 'org' => null, 'role' => null];
@@ -238,7 +238,7 @@ try {
     $trace = DB::all("SELECT event, meta FROM {audit_log}
                        WHERE event LIKE 'api.%' ORDER BY id DESC LIMIT 20");
     $named = array_filter($trace, static fn(array $r): bool
-        => str_contains((string)$r['meta'], 'проба суперадмина'));
+        => str_contains((string)$r['meta'], 'проба главного администратора'));
     ok($named !== [], 'действия записаны с именем токена',
        'записей api.*: ' . count($trace));
 

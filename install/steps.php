@@ -166,9 +166,9 @@ function install_finalize(array &$d): array
 
         // Роли-система (§9.2)
         $roleIds = [];
-        foreach ([['superadmin', 'Суперадмин', 'Полный доступ: ключи, настройки, имперсонизация'],
+        foreach ([['superadmin', 'Главный администратор', 'Полный доступ: ключи, настройки, имперсонизация'],
                   ['admin', 'Администратор', 'Пользователи и порталы, без ключей и настроек'],
-                  ['user', 'Пользователь', 'Роль по умолчанию']] as [$slug, $name, $desc]) {
+                  ['user', 'Участник', 'Роль по умолчанию']] as [$slug, $name, $desc]) {
             $stq = $pdo->prepare("SELECT id FROM {$p}roles WHERE slug = ? AND client_id IS NULL");
             $stq->execute([$slug]);
             $id = $stq->fetchColumn();

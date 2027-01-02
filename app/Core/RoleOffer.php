@@ -74,7 +74,8 @@ final class RoleOffer
         $actorId ??= (int)Auth::id();
         $level = Ladder::levelIn($actorId, $scope);
         return array_values(array_filter(self::inScope($scope),
-            static fn(array $r): bool => Ladder::refusal($level, (int)$r['access_level'], $scope) === null));
+            static fn(array $r): bool => Ladder::refusal($level, (int)$r['access_level'], $scope,
+                Ladder::rank($r)) === null));
     }
 
     /**

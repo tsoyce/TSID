@@ -35,19 +35,24 @@ final class Ladder
     public const OWNER = 99;
 
     /**
-     * Девять ступеней (документ «Роли SSO», одобрен 30.11). Промежуточные
-     * числа (65, 75, 91…) остаются у существующих ролей и читаются ближайшей
-     * ступенью снизу — так подключённые порталы с `>= 70` не ломаются.
+     * Ступени (документ «Роли SSO», одобрен 30.11; названия — v5.56).
+     * Промежуточные числа (65, 75…) остаются у существующих ролей и читаются
+     * ближайшей ступенью снизу — так подключённые порталы с `>= 70` не ломаются.
+     *
+     * Администратор — одна роль в трёх местах: SSO, организация, портал.
+     * На ступени 50 стоят три работы, и различает их имя, а не число
+     * ({@see RoleCatalog::named()}).
      */
     public const STEPS = [
         99 => ['owner', 'Владелец SSO'],
-        90 => ['sso_admin', 'Админ SSO'],
-        80 => ['org_admin', 'Админ организации'],
-        70 => ['portal_admin', 'Админ портала'],
+        91 => ['chief', 'Главный администратор'],
+        90 => ['sso_admin', 'Администратор SSO'],
+        80 => ['org_admin', 'Администратор организации'],
+        70 => ['portal_admin', 'Администратор портала'],
         60 => ['editor', 'Редактор'],
         55 => ['moderator', 'Модератор'],
-        50 => ['viewer', 'Наблюдатель'],
-        20 => ['user', 'Пользователь'],
+        50 => ['viewer', 'Тестер, аудитор, поддержка'],
+        20 => ['user', 'Участник'],
         10 => ['guest', 'Гость'],
     ];
 
@@ -119,23 +124,54 @@ final class Ladder
     /**
      * Почему нельзя выдать — или null, если можно. Чистая функция: её и
      * проверяют напрямую, без базы.
+     *
+     * $rank — старшинство роли, если оно выше её числа ({@see rank()}).
      */
-    public static function refusal(int $actorLevel, int $roleLevel, Scope $scope): ?string
+    public static function refusal(int $actorLevel, int $roleLevel, Scope $scope, ?int $rank = null): ?string
     {
         $ceiling = self::ceiling($scope);
         if ($roleLevel > $ceiling) {
             return t('Выше потолка: здесь можно выдать не выше уровня :n.', ['n' => $ceiling]);
         }
-        if ($actorLevel < self::OWNER && $roleLevel >= $actorLevel) {
+        if ($actorLevel < self::OWNER && max($roleLevel, $rank ?? 0) >= $actorLevel) {
             return t('Выдать можно только роль ниже своей: ваш уровень здесь :n.', ['n' => $actorLevel]);
         }
         return null;
     }
 
+    /**
+     * Старшинство роли: кому её выдавать (v5.56).
+     *
+     * У портала главный администратор и администратор стоят на одном числе, 70:
+     * выше потолок не пускает. Но главный открывает то, чего обычный не видит
+     * (базу, переписки), и раздавать его наравне с обычным нельзя. Поэтому
+     * выдаёт его тот, кто выдаёт главного администратора системы, — владелец.
+     *
+     * Если другого администратора у портала нет, «owner» или «superadmin» — это
+     * просто его слово для администратора, и правило обычное.
+     */
+    public static function rank(array $role): int
+    {
+        $level = (int)($role['access_level'] ?? 0);
+        $cid = (int)($role['client_id'] ?? 0);
+        if ($cid === 0 || RoleCatalog::named((string)($role['slug'] ?? '')) !== 'chief') return $level;
+        $vocab = array_map('intval', array_column(Role::forClient($cid), 'access_level', 'slug'));
+        return self::hasPlainAdmin($vocab, $level) ? 91 : $level;
+    }
+
+    /** Есть ли у портала обычное слово не ниже этой ступени. @param array<string,int> $vocab */
+    private static function hasPlainAdmin(array $vocab, int $level): bool
+    {
+        foreach ($vocab as $w => $l) {
+            if ($l >= $level && RoleCatalog::named((string)$w) === null) return true;
+        }
+        return false;
+    }
+
     /** Может ли человек выдать (или снять) эту роль в этой области. */
     public static function mayGrant(int $actorId, array $role, Scope $scope): ?string
     {
-        return self::refusal(self::levelIn($actorId, $scope), (int)($role['access_level'] ?? 0), $scope);
+        return self::refusal(self::levelIn($actorId, $scope), (int)($role['access_level'] ?? 0), $scope, self::rank($role));
     }
 
     /**
@@ -185,11 +221,16 @@ final class Ladder
      * выведенное: продавец (20) остаётся продавцом, а не получает в довесок
      * «покупателя» той же ступени. Равные ступени — первое заведённое.
      *
+     * v5.56: тестер, аудитор, поддержка и главный администратор по числу не
+     * выводятся — только тому, у кого эта работа есть в SSO ($held), или кому
+     * слово выдано прямо. Остальные получают ближайшее обычное слово.
+     *
      * @param array<string,int> $vocab   слово → ступень, в порядке заведения
      * @param list<string>      $granted слова, выданные человеку прямо
+     * @param list<string>      $held    роли со своей работой, которые у него есть (RoleCatalog::named)
      * @return list<string>
      */
-    public static function words(array $vocab, int $level, array $granted): array
+    public static function words(array $vocab, int $level, array $granted, array $held = []): array
     {
         $out = [];
         $top = -1;
@@ -199,8 +240,21 @@ final class Ladder
             $top = max($top, $vocab[$w]);
         }
         $best = null;
+        $mine = false;
         foreach ($vocab as $w => $l) {
-            if ($l <= $level && ($best === null || $l > $vocab[$best])) $best = (string)$w;
+            if ($l > $level) continue;
+            /* v5.56.1: «admin», «editor» или «moderator» на ступени обычного человека —
+               не выбор, а след установки до v4.61, где чужое имя вставало на 20.
+               По числу такое слово досталось бы каждому; прямо выданное остаётся. */
+            if ($l <= 20 && RoleCatalog::levelForIncoming((string)$w) > 20) continue;
+            $named = RoleCatalog::named((string)$w);
+            $own = $named !== null && in_array($named, $held, true);
+            if ($named !== null && !$own && !($named === 'chief' && !self::hasPlainAdmin($vocab, $l))) continue;
+            /* На одной ступени своя работа точнее общего слова. */
+            if ($best === null || $l > $vocab[$best] || ($l === $vocab[$best] && $own && !$mine)) {
+                $best = (string)$w;
+                $mine = $own;
+            }
         }
         if ($best !== null && $vocab[$best] > $top) $out[] = $best;
         return array_values(array_unique($out));

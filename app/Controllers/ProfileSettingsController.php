@@ -273,7 +273,7 @@ final class ProfileSettingsController
             redirect('/profile/settings');
         }
         if (Auth::isSuperadmin()) {
-            Flash::error('Суперадмин не может удалить себя: сначала передайте права.');
+            Flash::error('Главный администратор не может удалить себя: сначала передайте права.');
             redirect('/profile/settings');
         }
         User::update((int)$user['id'], ['status' => 'deleted', 'deleted_at' => now()]);

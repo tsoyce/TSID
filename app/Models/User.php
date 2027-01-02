@@ -315,10 +315,33 @@ final class User
                 }
                 $user = self::find($userId);
                 $level = $user ? \App\Core\AccessLevel::forClient($user, $clientDbId) : 0;
-                return \App\Core\Ladder::words($vocab, $level, $granted);
+                return \App\Core\Ladder::words($vocab, $level, $granted,
+                    self::namedRoles($userId, $clientDbId, $level));
             }
         }
         return $roles;
+    }
+
+    /**
+     * Роли со своей работой, которые у человека есть в SSO и действуют на этом
+     * портале (v5.56): аудитор системы — аудитор и там. Главный администратор —
+     * по ступени: её даёт владение или роль, выше 90 стоят только они.
+     *
+     * @return list<string>
+     */
+    private static function namedRoles(int $userId, int $clientDbId, int $level): array
+    {
+        $held = $level >= 91 ? ['chief'] : [];
+        $slugs = \App\Core\AccessResolver::ready()
+            ? array_column(array_filter(
+                \App\Core\AccessResolver::rolesFor($userId, \App\Core\Scope::client($clientDbId)),
+                static fn(array $r): bool => $r['client_id'] === null), 'slug')
+            : self::globalRoleSlugs($userId);
+        foreach ($slugs as $slug) {
+            $named = \App\Core\RoleCatalog::named((string)$slug);
+            if ($named !== null && $named !== 'chief') $held[] = $named;
+        }
+        return array_values(array_unique($held));
     }
 
     /**

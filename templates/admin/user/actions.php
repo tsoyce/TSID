@@ -79,7 +79,7 @@ $act = static fn(string $action, string $label, string $btn, string $confirm = '
   <div class="bento-card col-6">
     <div class="bc-title"><?= esc(t('Доступ к аккаунту')) ?></div>
     <?php if ($targetSuper): ?>
-    <p class="hint"><?= esc(t('Это суперадмин: заблокировать или удалить его нельзя. Сначала снимите роль в разделе «Роли».')) ?></p>
+    <p class="hint"><?= esc(t('Это главный администратор: заблокировать или удалить его нельзя. Сначала снимите роль в разделе «Роли».')) ?></p>
     <?php elseif ($u['status'] === 'deleted'): ?>
     <p class="hint"><?= esc(t('Аккаунт помечен на удаление :when. Данные обезличатся через 14 дней после этого; войдёт раньше — аккаунт вернётся.', ['when' => fmt_dt($u['deleted_at'] ?? null)])) ?></p>
     <?php else: ?>

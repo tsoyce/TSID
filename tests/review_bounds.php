@@ -74,7 +74,7 @@ try {
         ['Authorization: Bearer ' . $token, 'Content-Type: application/scim+json'])[0];
     $JAR = $jar('scim');
     ok($scim('PUT', $adminId, ['active' => false]) === 403 && $status($adminId) === 'active',
-        'суперадмина PUT не блокирует', $status($adminId));
+        'главного администратора PUT не блокирует', $status($adminId));
     DB::run('UPDATE {users} SET status = ? WHERE id = ?', ['active', $adminId]);
     $u = $person('scim');
     $signIn("rb-scim-$stamp@test.local", $jar('scimuser'));

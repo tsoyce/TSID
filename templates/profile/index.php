@@ -189,7 +189,7 @@ $idLevel = App\Core\AccessLevel::of($user);
         <div>
           <div class="idcard-k"><?= esc(t('Уровень доступа')) ?></div>
           <button class="idcard-hide idcard-v" type="button"
-                  data-secret="<?= esc(App\Core\AccessLevel::title($idLevel) . ' · ' . $idLevel) ?>">
+                  data-secret="<?= esc(App\Core\AccessLevel::titleOf($user) . ' · ' . $idLevel) ?>">
             <span class="dots">•••••••</span>
             <span class="reveal"><?= esc(t('показать')) ?></span>
           </button>

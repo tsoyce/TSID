@@ -463,7 +463,7 @@ final class ToolsController extends AdminBase
         Audit::log('admin.api_token.create', ['meta' => ['name' => $name, 'id' => $id,
             'scopes' => $scopes, 'superadmin' => $isAll, 'days' => $days]]);
         Flash::success($isAll
-            ? t('Токен уровня суперадмина создан. Скопируйте его — второй раз не покажем.')
+            ? t('Токен уровня главного администратора создан. Скопируйте его — второй раз не покажем.')
               . ($days === null ? ' ' . t('Он бессрочный: отзовите его, когда надобность отпадёт.') : '')
             : t('Токен создан. Скопируйте его — второй раз не покажем.'));
         redirect('/admin/tools#api');

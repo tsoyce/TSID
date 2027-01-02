@@ -228,7 +228,7 @@ return [
     'нет соединения' => 'no connection',
     'SSO перестал отвечать по стандартным адресам' => 'SSO stopped answering at its standard addresses',
     'Discovery, ключи подписи или экран входа недоступны снаружи. Чаще всего панель хостинга перезаписала конфиг веб-сервера. Письмо приходит, когда ломается, а не каждый час.' => 'Discovery, signing keys or the sign-in screen are unreachable from outside. Most often the hosting panel has overwritten the web server config. The letter comes when it breaks, not every hour.',
-    'Всё сразу — уровень суперадмина, включая права, которые появятся позже' => 'Everything at once — superadmin level for programs, including rights added later',
+    'Всё сразу — уровень главного администратора, включая права, которые появятся позже' => 'Everything at once — superadmin level for programs, including rights added later',
     'Заведение организаций, состав, доступы' => 'Create organisations, manage members and access',
     'Заведение ролей, выдача и отзыв' => 'Create roles, grant and revoke them',
     'Изменение настроек' => 'Change settings',
@@ -238,9 +238,9 @@ return [
     'Открывать и закрывать людям доступ к порталам' => 'Open and close people’s access to services',
     'Подключение, изменение и удаление порталов' => 'Connect, change and delete services',
     'Он бессрочный: отзовите его, когда надобность отпадёт.' => 'It never expires: revoke it once you no longer need it.',
-    'Право «*» — это уровень суперадмина для программы: оно покрывает всё, включая права, которые появятся позже. Такому токену стоит задать срок.' => 'The “*” right is superadmin level for programs: it covers everything, including rights added later. Give such a token an expiry date.',
+    'Право «*» — это уровень главного администратора для программы: оно покрывает всё, включая права, которые появятся позже. Такому токену стоит задать срок.' => 'The “*” right is superadmin level for programs: it covers everything, including rights added later. Give such a token an expiry date.',
     'Токен создан. Скопируйте его — второй раз не покажем.' => 'Token created. Copy it now — it will not be shown again.',
-    'Токен уровня суперадмина создан. Скопируйте его — второй раз не покажем.' => 'Superadmin-level token created. Copy it now — it will not be shown again.',
+    'Токен уровня главного администратора создан. Скопируйте его — второй раз не покажем.' => 'Superadmin-level token created. Copy it now — it will not be shown again.',
     /* Систематизация выдачи ролей (v4.50). */
     'Отозвать роль в этой организации?' => 'Revoke the role in this organisation?',
     'Снять роль?' => 'Remove the role?',
@@ -253,7 +253,7 @@ return [
     'Эту роль нельзя выдать на организацию: её место — система или отдельный сервис.' => 'This role cannot be granted to an organisation: it belongs to the system or to a single service.',
     'Эту роль нельзя выдать в этом портале.' => 'This role cannot be granted in this service.',
     /* v5.7: лестница ролей. */
-    'Админ SSO' => 'SSO admin',
+    'Администратор SSO' => 'SSO admin',
     'Выдать можно только роль ниже своей: ваш уровень здесь :n.' => 'You can only grant a role below your own: your level here is :n.',
     'Выше потолка: здесь можно выдать не выше уровня :n.' => 'Above the ceiling: nothing above level :n can be granted here.',
     'Этого человека может менять только тот, кто выше его по лестнице ролей.' => 'Only someone above this person on the role ladder can change them.',
@@ -438,8 +438,8 @@ return [
         => 'by default the files carry the {{CLIENT_SECRET}} placeholder — include the real one deliberately (§6.1)',
     '…kit с client_secret внутри' => '…kit with the client_secret inside',
     '…то же с client_secret внутри' => '…the same with the client_secret inside',
-    'Setup-ссылка для админа портала' => 'Setup link for the portal admin',
-    'Setup-ссылка для первого админа портала' => 'Setup link for the portal’s first admin',
+    'Setup-ссылка для администратора портала' => 'Setup link for the portal admin',
+    'Setup-ссылка для первого администратора портала' => 'Setup link for the portal’s first admin',
     '(одноразовая, 7 дней)' => '(single use, 7 days)',
     'Скоуп-роль поедет в claim как' => 'The scoped role will appear in the claim as',
     'слаг-портала:роль' => 'portal-slug:role',
@@ -1162,7 +1162,7 @@ return [
     'База' => 'Database',
     'Для SQLite — путь к файлу' => 'For SQLite — path to the file',
     'Владелец инсталляции' => 'Installation owner',
-    'Суперадминов может быть много: роль выдаётся в два клика, чтобы человек завёл портал. Владелец один, и только ему доступен этот раздел.'
+    'Главных администраторов может быть много: роль выдаётся в два клика, чтобы человек завёл портал. Владелец один, и только ему доступен этот раздел.'
         => 'There can be many superadmins: the role is granted in two clicks so someone can add a portal. There is exactly one owner, and this section is theirs alone.',
     'Владелец сейчас' => 'Current owner',
     'Кому передать' => 'Transfer to',
@@ -1170,7 +1170,7 @@ return [
     'Передача владения' => 'Ownership transfer',
     'Владение переходит только после подтверждения получателем по ссылке из письма: отдать проект человеку, который в отпуске, не получится.'
         => 'Ownership moves only after the recipient confirms via the emailed link — you cannot hand the project to someone who is on holiday.',
-    'Передавать некому: суперадмин в системе один.'
+    'Передавать некому: главный администратор в системе один.'
         => 'Nobody to transfer to: there is only one superadmin.',
     'Принять владение инсталляцией?' => 'Accept ownership of this installation?',
     'Вам станут доступны смена домена, управление базой и сброс проекта.'
@@ -1192,7 +1192,7 @@ return [
     'Наберите имя аккаунта — :email — чтобы подтвердить.'
         => 'Type the account name — :email — to confirm.',
     'нет — вход только по логину' => 'none — sign-in by username only',
-    'Это суперадмин. Сначала снимите роль — иначе удаление отрежет систему от последнего, кто мог ею управлять.'
+    'Это главный администратор. Сначала снимите роль — иначе удаление отрежет систему от последнего, кто мог ею управлять.'
         => 'This is a superadmin. Remove the role first — otherwise deletion cuts the system off from the last person able to run it.',
     'Скрывать часть IP в своём профиле' => 'Hide part of the IP in one’s own profile',
     '(в админке IP всегда виден целиком)' => '(in the admin area the IP is always shown in full)',
@@ -1330,7 +1330,7 @@ return [
         => 'Audit records are not edited or deleted one by one: a log you can tidy up is not a log',
     '«Удалить настройку» не значит ничего: у каждой есть значение по умолчанию'
         => '“Delete a setting” means nothing: each one has a default',
-    'Права суперадмина не редактируются: ему разрешено всё. Галочки позволили бы снять их с себя и запереть систему.'
+    'Права главного администратора не редактируются: ему разрешено всё. Галочки позволили бы снять их с себя и запереть систему.'
         => 'Superadmin permissions are not editable: everything is allowed. Checkboxes would let you clear your own and lock yourself out.',
     'Уровень доступа' => 'Access level',
     'Это не право, а сводка для сервисов: одно число, по которому портал ветвится, не изучая наши роли. Внутри SSO уровень не решает ничего — здесь решает таблица выше.'
@@ -1349,14 +1349,25 @@ return [
     'Скачивание архива с ключами и дампом базы' => 'Downloading the archive with keys and a database dump',
     'Чистка' => 'Cleanup',
     'Удаление логов, выгрузок и файлов-сирот' => 'Deleting logs, exports and orphaned files',
-    /* Ступени уровня */
-    'Архивный' => 'Archived', 'Гость' => 'Guest',
-    'Доверенный' => 'Trusted', 'Наблюдатель' => 'Observer', 'Модератор' => 'Moderator',
-    'Выпускающий' => 'Publisher', 'Администратор сервиса' => 'Service admin',
-    'Администратор с управлением людьми' => 'Admin with people management',
+    /* Ступени и роли */
+    'Владелец SSO' => 'SSO owner', 'Доверенный' => 'Trusted',
+    'Выпускающий' => 'Publisher', 'Наблюдатель' => 'Observer',
+    'Архивный' => 'Archived', 'Гость' => 'Guest', 'Модератор' => 'Moderator',
+    'Тестер' => 'Tester', 'Тестер, аудитор, поддержка' => 'Tester, auditor, support',
+    'Администратор порталов организации' => 'Organisation portals admin',
+    'Ключи подписи, системный раздел, вход от имени. Назначает только владелец.'
+        => 'Signing keys, the system section, signing in as others. Appointed by the owner only.',
+    'Три разные работы: пробует экраны, читает журналы, отвечает людям. Каждую дают по имени.'
+        => 'Three different jobs: trying screens, reading logs, helping people. Each is given by name.',
+    'Пользуется порталами и видит только своё.' => 'Uses portals and sees only their own things.',
+    'Кто с ролями' => 'Who has roles',
+    'Кто выдал' => 'Granted by',
+    '— где угодно' => '— anywhere',
+    'удалено, #:id' => 'deleted, #:id',
+    'Все, кто может больше обычного участника. Роль меняют в карточке человека.'
+        => 'Everyone who can do more than an ordinary member. Roles are changed in the person’s card.',
     'Администратор организации' => 'Organisation admin',
-    'Наблюдатель SSO' => 'SSO observer', 'Суперадмин' => 'Superadmin',
-    'Суперадмин без системного раздела' => 'Superadmin without the system section',
+    'Главный администратор' => 'Superadmin',
     /* Реквизиты удостоверения */
     'Реквизиты удостоверения' => 'ID details',
     '(его называют в поддержке)' => '(this is what support asks for)',
@@ -1364,7 +1375,6 @@ return [
         => 'The code holds only the account number — nothing that grants access.',
 
     /* --- Организации: правка, роли, опасная зона --- */
-    'Владелец организации' => 'Organisation owner',
     'активна' => 'active',
     'выключена' => 'disabled',
     'Участники' => 'Members',
@@ -1446,7 +1456,7 @@ return [
     'из них — единственный способ входа у:' => 'of these, the only way in for:',
     'Порталы: нужно поменять issuer в их конфиге'
         => 'Portals: they must change issuer in their config',
-    'из них не с кем связаться (нет админа портала):'
+    'из них не с кем связаться (нет администратора портала):'
         => 'of these, nobody to contact (no portal admin):',
     'Неиспользованные ссылки из писем' => 'Unused links from emails',
     'Активные сессии — все завершатся' => 'Active sessions — all will end',
@@ -2099,7 +2109,7 @@ return [
     'вся система' => 'whole installation',
     'организация :name' => 'organization :name',
     'сервис :name' => 'service :name',
-    'Ролей нет — только базовая «Пользователь».' => 'No roles — only the base “User”.',
+    'Ролей нет — только базовая «Участник».' => 'No roles — only the base “Member”.',
     'Выдать роль' => 'Grant a role',
     '— выберите роль' => '— choose a role',
 
@@ -2318,7 +2328,7 @@ return [
     'Выключено — завести аккаунт можно только по ссылке-приглашению. Вход, соцвход и перенос людей с портала это не трогает: там аккаунт заводите вы.'
         => 'Off — an account can only be created via an invitation link. Sign-in, social sign-in and importing people from a portal are unaffected: there you create the account yourself.',
     'Роль нового аккаунта' => 'Role of a new account',
-    'Её получает каждый, кто появился сам: регистрацией, соцвходом, импортом или переносом с портала. В списке только роли не старше «Пользователя» — раздать администратора выпадающим списком нельзя.'
+    'Её получает каждый, кто появился сам: регистрацией, соцвходом, импортом или переносом с портала. В списке только роли не старше «Участника» — раздать администратора выпадающим списком нельзя.'
         => 'Everyone who appears on their own gets it: by registration, social sign-in, import or transfer from a portal. The list holds only roles no higher than “User” — an administrator cannot be handed out from a dropdown.',
     'Пользователь (user)' => 'User (user)',
     'Приглашение на регистрацию' => 'Registration invitation',
@@ -2910,7 +2920,7 @@ return [
     'Аватар удалён — вернулись инициалы.' => 'Avatar removed — initials are back.',
     'Аватар — до 5 МБ.' => 'Avatar — up to 5 MB.',
     'Администратор' => 'Administrator',
-    'Админ портала' => 'Portal admin',
+    'Администратор портала' => 'Portal admin',
     'Адрес изменён. Проверьте почту — там письмо со следующим шагом.' => 'Address changed. Check your email — the next step is there.',
     'Адрес инсталляции набран неверно — ничего не тронуто.' => 'The installation address was typed incorrectly — nothing was changed.',
     'Адрес убран.' => 'Address removed.',
@@ -2925,7 +2935,7 @@ return [
     'Введите этот код на экране регистрации — или просто нажмите кнопку:' => 'Enter this code on the sign-up screen — or just press the button:',
     'Вернули прежний адрес. Passkey это не восстанавливает.' => 'The previous address is back. This does not restore passkeys.',
     'Вернуть прежнюю почту?' => 'Restore the previous email?',
-    'Владельцем может стать только суперадмин.' => 'Only a superadmin can become the owner.',
+    'Владельцем может стать только главный администратор.' => 'Only a superadmin can become the owner.',
     'Владение принято.' => 'Ownership accepted.',
     'Войдите, чтобы получить права администратора портала.' => 'Sign in to receive portal administrator rights.',
     'Войдите под аккаунтом, которому предложили владение.' => 'Sign in with the account that was offered ownership.',
@@ -2998,7 +3008,7 @@ return [
     'Новая setup-ссылка сгенерирована (одноразовая, 7 дней).' => 'A new setup link has been generated (single-use, 7 days).',
     'Новый аккаунт входит только после подтверждения. В письме — и код, и кнопка: кому удобнее ввести шесть цифр, вводит, кому удобнее нажать — нажимает.' => 'A new account can sign in only after confirming. The email has both a code and a button: whoever prefers six digits types them, whoever prefers a click just clicks.',
     'Новый вход в :app' => 'New sign-in to :app',
-    'Номер аккаунта меняет только суперадмин.' => 'Only a superadmin can change the account number.',
+    'Номер аккаунта меняет только главный администратор.' => 'Only a superadmin can change the account number.',
     'Номер не подходит: девять цифр с верной контрольной цифрой.' => 'The number doesn’t fit: nine digits with a correct check digit.',
     'Нужны название и корректный URL приёмника.' => 'A name and a valid receiver URL are required.',
     'Опасная зона закрыта — подтвердите пароль заново.' => 'The danger zone is locked — confirm your password again.',
@@ -3016,7 +3026,7 @@ return [
     'Пароль не подошёл — аккаунт не тронут.' => 'Wrong password — the account was not changed.',
     'Пароль обновлён. Войдите с новым паролем.' => 'Password updated. Sign in with the new password.',
     'Пароль — от :n :word.' => 'Password — at least :n :word.',
-    'Передать владение не удалось: аккаунт больше не суперадмин.' => 'Ownership transfer failed: the account is no longer a superadmin.',
+    'Передать владение не удалось: аккаунт больше не главный администратор.' => 'Ownership transfer failed: the account is no longer a superadmin.',
     'Перейти в :portal' => 'Go to :portal',
     'Письмо отправлено.' => 'Email sent.',
     'Письмо отправлено ещё раз. Проверьте папку «Спам» — туда попадает чаще всего.' => 'The email was sent again. Check “Spam” — it most often ends up there.',
@@ -3038,7 +3048,7 @@ return [
     'Почта обновлена.' => 'Email updated.',
     'Почта подтверждена.' => 'Email confirmed.',
     'Почта подтверждена вручную.' => 'Email confirmed manually.',
-    'Права суперадмина не редактируются: снять их с себя значило бы запереть систему.' => 'Superadmin rights can’t be edited: removing them from yourself would lock the system.',
+    'Права главного администратора не редактируются: снять их с себя значило бы запереть систему.' => 'Superadmin rights can’t be edited: removing them from yourself would lock the system.',
     'Превышен лимит запросов. Подождите немного и повторите.' => 'Request limit exceeded. Wait a little and try again.',
     'Привязка удалена.' => 'Link removed.',
     'Приглашение в :portal' => 'Invitation to :portal',
@@ -3084,10 +3094,10 @@ return [
     'Ссылка устарела или уже использована.' => 'The link has expired or has already been used.',
     'Ссылка устарела или уже использована. Запросите новую.' => 'The link has expired or has already been used. Request a new one.',
     'Страница не найдена' => 'Page not found',
-    'Суперадмина нельзя заблокировать.' => 'A superadmin can’t be blocked.',
-    'Суперадмина нельзя удалить.' => 'A superadmin can’t be deleted.',
-    'Суперадмина удалить нельзя: сначала снимите роль.' => 'A superadmin can’t be deleted: remove the role first.',
-    'Суперадмин не может удалить себя: сначала передайте права.' => 'A superadmin can’t delete themselves: transfer the rights first.',
+    'Главного администратора нельзя заблокировать.' => 'A superadmin can’t be blocked.',
+    'Главного администратора нельзя удалить.' => 'A superadmin can’t be deleted.',
+    'Главного администратора удалить нельзя: сначала снимите роль.' => 'A superadmin can’t be deleted: remove the role first.',
+    'Главный администратор не может удалить себя: сначала передайте права.' => 'A superadmin can’t delete themselves: transfer the rights first.',
     'Такого фото нет.' => 'No such photo.',
     'Такой логин уже занят.' => 'This login is already taken.',
     'Такой роли в организации нет.' => 'There is no such role in the organisation.',
@@ -3345,6 +3355,7 @@ return [
     'Снимать главную портала для витрины' => 'Screenshot portal home pages for the showcase',
     'Снимок главной сайта портала :at (сервис Microlink). Обновляется раз в сутки; картинка превью ссылок (og:image), если портал её отдаст, главнее снимка.' => 'A screenshot of the portal’s home page :at (Microlink service). Refreshed once a day; a link preview image (og:image), if the portal provides one, takes priority over the screenshot.',
     'Снимок главной тоже не вышел: :why' => 'The home page screenshot didn’t work either: :why',
+    'Вместо главной портал отдаёт ошибку :code.' => 'The portal answers with error :code instead of its home page.',
     'Снят снимок главной сайта портала.' => 'A screenshot of the portal’s home page was taken.',
     'Цвета, шрифты и скругления — и на главной, и в кабинете, и в панели. Выключено — только на экранах входа; главная — тоже экран входа, она в оформлении всегда.' => 'Colours, fonts and corner radius — on the home page, in the account and in the admin panel. Off — only on sign-in screens; the home page is a sign-in screen too, so it always follows this look.',
     'Это оформление — на весь сайт' => 'Apply this look to the whole site',
@@ -3530,7 +3541,7 @@ return [
     ':provider уже привязан к другому аккаунту — эту связку не трогаем.' => ':provider is already linked to another account — that link is left as it is.',
     'Аккаунты объединены: :dup влит в :main. Перенесено: сервисов входа :i, ключей :k, доступов :a, ролей :r, организаций :o.'
         => 'Accounts merged: :dup was merged into :main. Moved: sign-in services :i, keys :k, access grants :a, roles :r, organizations :o.',
-    'Вливаемый аккаунт — суперадмин. Оставьте его, а влейте другой, или сначала снимите роль.'
+    'Вливаемый аккаунт — главный администратор. Оставьте его, а влейте другой, или сначала снимите роль.'
         => 'The account being merged is a superadmin. Keep it and merge the other one instead, or remove the role first.',
     'Возможные дубли' => 'Possible duplicates',
     'Войдите в свой аккаунт — :provider привяжется к нему.' => 'Sign in to your account — :provider will be linked to it.',
@@ -3605,7 +3616,7 @@ return [
     'Глазами владельца' => 'Through the owner’s eyes',
     'Профиль откроется так, как его видит человек. Каждый шаг — в журнал; пароль и почту в этом режиме не сменить.' => 'The profile opens the way the person sees it. Every step is logged; password and email cannot be changed in this mode.',
     'Доступ к аккаунту' => 'Account access',
-    'Это суперадмин: заблокировать или удалить его нельзя. Сначала снимите роль в разделе «Роли».' => 'This is a superadmin: they cannot be blocked or deleted. Remove the role in “Roles” first.',
+    'Это главный администратор: заблокировать или удалить его нельзя. Сначала снимите роль в разделе «Роли».' => 'This is a superadmin: they cannot be blocked or deleted. Remove the role in “Roles” first.',
     'Аккаунт помечен на удаление :when. Данные обезличатся через 14 дней после этого; войдёт раньше — аккаунт вернётся.' => 'The account was marked for deletion :when. Its data will be anonymized 14 days later; signing in before then restores it.',
     'Войти нельзя ни сюда, ни в порталы. Разблокируете — вход откроется снова.' => 'Signing in is closed here and in portals. Unblock to open it again.',
     'Вход закроется, сессии завершатся, порталы получат событие блокировки.' => 'Sign-in closes, sessions end, portals get a block event.',
@@ -3891,7 +3902,7 @@ return [
     'Здесь вы роли не выдаёте.' => 'You do not grant roles here.',
     'Роль «:role» выдана.' => 'Role “:role” granted.',
     'Роль на организацию действует во всех её порталах. В списке только роли ниже вашей ступени.' => 'A role on an organization applies to all of its portals. Only roles below your rank are listed.',
-    'Суперадмина выдаёт только суперадмин.' => 'Only a superadmin grants superadmin.',
+    'Главного администратора выдаёт только главный администратор.' => 'Only a superadmin grants superadmin.',
     'Эта роль здесь не действует.' => 'This role does not apply here.',
     /* v5.28: мост со стражем сервера */
     'Сейчас войти с этого адреса не получится. Попробуйте позже или из другой сети.' => 'Signing in from this address is not possible right now. Try again later or from another network.',
@@ -3997,7 +4008,7 @@ return [
     'Выключено — сервис работает, но сам о себе не рассказывает.' => 'Off: the service works but does not advertise itself.',
     'Главная до входа и «Мои сервисы» в профиле.' => 'The home page before sign-in and “My services” in the profile.',
     'Для разработчика' => 'For developers',
-    'Для своих сервисов. Доверие и тихий вход меняет только админ SSO.' => 'For your own services. Only an SSO admin changes trust and silent sign-in.',
+    'Для своих сервисов. Доверие и тихий вход меняет только администратор SSO.' => 'For your own services. Only an SSO admin changes trust and silent sign-in.',
     'Доверие и токены' => 'Trust and tokens',
     'Залейте каталог sso/ на сайт и откройте ссылку установки: портал сам заберёт реквизиты, ключ переноса и адреса.' => 'Upload the sso/ folder to the site and open the install link: the portal fetches its credentials, transfer key and addresses itself.',
     'Имена портала для машины: их вписывают в конфиг на его стороне.' => 'The portal’s machine names, entered in its own config.',
@@ -4011,7 +4022,7 @@ return [
     'Промпт для ИИ' => 'AI prompt',
     'Роли, выданные на организацию, действуют во всех её проектах.' => 'Roles granted on the organisation apply to all its projects.',
     'Сравниваются байт-в-байт: лишний слэш на конце — уже другой адрес.' => 'Compared byte for byte: a trailing slash makes it a different address.',
-    'Ссылку выдаёт админ SSO.' => 'An SSO admin issues the link.',
+    'Ссылку выдаёт администратор SSO.' => 'An SSO admin issues the link.',
     'Так его видят люди на экране входа и в «Моих сервисах».' => 'How people see it on the sign-in screen and in “My services”.',
     'К согласию' => 'Back to consent',
     /* v5.38: ручной проход реквизитов и подключения */

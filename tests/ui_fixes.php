@@ -458,7 +458,7 @@ ok(str_contains($rc, "t('Сохранено. Ступень роли: :n.'"), '�
 ok(str_contains($crl, '<?php if ($openCard): ?><a class="cell-main" href="/admin/roles/')
     && str_contains($crl, "<?php if (empty(\$r['is_system']) && \$mayDelete): ?>")
     && str_contains($crl, "<?php if (\$mayLevel): ?>\n  <form method=\"post\" action=\"/admin/roles/create\""),
-    'админ портала не видит ссылок и кнопок, ведущих в 403');
+    'администратор портала не видит ссылок и кнопок, ведущих в 403');
 ok(str_contains($crl, '<table class="table table-cards">'), 'роли портала на телефоне — карточками');
 ok(!str_contains($rl, '§9.3') && str_contains($rl, "t('Машинное имя')"), 'в окне новой роли нет ссылок на документ и «слага»');
 ok(str_contains($app, '.disclosure > summary.row-between { display: flex; justify-content: flex-start; }'),

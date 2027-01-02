@@ -131,7 +131,9 @@ final class Appearance
     /** Порталы витрины — те, что отмечены владельцем и включены. */
     public static function showcasePortals(): array
     {
-        return self::showcase() ? Client::publicOnes() : [];
+        if (!self::showcase()) return [];
+        /* Закрытый сайт на экран входа не зовут (v5.56.1): стоял белый «403». */
+        return array_values(array_filter(Client::publicOnes(), static fn(array $c): bool => !PortalCover::gone($c)));
     }
 
 }

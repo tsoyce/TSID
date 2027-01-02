@@ -64,6 +64,41 @@ final class RolesController extends AdminBase
     }
 
     /**
+     * Кто с ролями: все, кому выдано больше обычного входа, одним списком (v5.56).
+     *
+     * «У кого доступ к админке портала» спрашивали, открывая по очереди порталы,
+     * организации и людей. Здесь строка — одна выдача: кто, какая роль, где
+     * действует, кто и когда выдал. Меняют её по-прежнему в карточке человека.
+     */
+    public function people(): never
+    {
+        $this->requirePerm('roles.read');
+        $this->requirePerm('users.read');
+        $this->requireGlobalAdmin();
+        $grants = Role::staff();
+        $job = (string)($_GET['job'] ?? '');
+        $place = (string)($_GET['place'] ?? '');
+        $jobs = $places = [];
+        foreach ($grants as $g) {
+            $jobs[$g['job']] = \App\Core\RoleCatalog::JOBS[$g['job']];
+            $places[$g['place']] = $g['place_name'];
+        }
+        /* Порядок работ — как в справочнике, от старшей: список фильтра читается
+           лестницей, а не случайной очередью выдач. */
+        $jobs = array_intersect_key(\App\Core\RoleCatalog::JOBS, $jobs);
+        View::render('admin/role_people', [
+            'pageTitle' => t('Кто с ролями'),
+            'grants' => array_values(array_filter($grants, static fn(array $g): bool
+                => ($job === '' || $g['job'] === $job) && ($place === '' || $g['place'] === $place))),
+            'total' => count($grants),
+            'jobs' => $jobs,
+            'places' => $places,
+            'job' => $job,
+            'place' => $place,
+        ]);
+    }
+
+    /**
      * Карточка роли: таблица прав и уровень доступа (v4.3).
      *
      * Права показываются сеткой «область × действие» — это ровно rwx, и
@@ -93,7 +128,7 @@ final class RolesController extends AdminBase
         $role = Role::find((int)$id);
         if (!$role) ErrorPage::render(404);
         if ($role['slug'] === 'superadmin' && $role['client_id'] === null) {
-            Flash::error('Права суперадмина не редактируются: снять их с себя значило бы запереть систему.');
+            Flash::error('Права главного администратора не редактируются: снять их с себя значило бы запереть систему.');
             redirect('/admin/roles/' . $role['id']);
         }
 
@@ -104,7 +139,8 @@ final class RolesController extends AdminBase
             : \App\Core\Scope::client((int)$role['client_id']);
         $mine = \App\Core\Ladder::levelIn((int)\App\Core\Auth::id(), $where);
         $why = \App\Core\Ladder::refusal($mine, (int)($_POST['access_level'] ?? 20), $where)
-            ?? \App\Core\Ladder::refusal($mine, (int)($role['access_level'] ?? 0), $where);
+            ?? \App\Core\Ladder::refusal($mine, (int)($role['access_level'] ?? 0), $where,
+                \App\Core\Ladder::rank($role));
         if ($why !== null) {
             Flash::error($why);
             redirect('/admin/roles/' . $role['id']);
