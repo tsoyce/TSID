@@ -96,7 +96,8 @@ try {
     file_put_contents("$dir/code", '500');
     Client::update($clients['dead'], ['base_url' => "http://127.0.0.1:$port"]);
     PortalWatch::run();
-    ok(PortalWatch::down($clients['dead']) !== null, 'все порталы молчат разом — состояние не меняется: виновата может быть наша сеть');
+    PortalWatch::run();
+    ok(PortalWatch::down($clients['dead']) !== null && PortalWatch::down($clients['live']) === null, 'все порталы молчат разом — состояние не меняется: виновата может быть наша сеть');
     file_put_contents("$dir/code", '200');
     PortalWatch::run();
     ok(PortalWatch::down($clients['dead']) === null && $mails() > $after, 'ожил — владельцу ушло второе письмо');
