@@ -15,14 +15,14 @@ $back = '/admin/users/' . (int)$u['id'] . '/access'; ?>
   <?php else: ?>
   <div class="table-wrap">
     <table class="table table-cards table-people">
-      <thead><tr><th><?= esc(t('Портал')) ?></th><th><?= esc(t('Статус')) ?></th><th><?= esc(t('Первый вход')) ?></th><th><?= esc(t('Последний')) ?></th><th></th></tr></thead>
+      <thead><tr><th><?= esc(t('Портал')) ?></th><th><?= esc(t('Статус')) ?></th><th><?= esc(t('Первый вход')) ?></th><th><?= esc(t('Последний вход')) ?></th><th></th></tr></thead>
       <tbody>
       <?php foreach ($access as $a): ?>
       <tr>
         <td class="cell-primary"><a href="/admin/clients/<?= (int)$a['client_id'] ?>/people"><?= esc($a['name']) ?></a></td>
         <td data-label="<?= esc(t('Статус')) ?>" class="cell-status"><?= access_badge((string)$a['status']) ?></td>
         <td data-label="<?= esc(t('Первый вход')) ?>" class="hint"><?= esc($a['first_login_at'] ? fmt_dt($a['first_login_at'], 'd.m.Y') : '') ?></td>
-        <td data-label="<?= esc(t('Последний')) ?>" class="hint"><?= esc($a['last_login_at'] ? fmt_ago($a['last_login_at']) : t('ни разу')) ?></td>
+        <td data-label="<?= esc(t('Последний вход')) ?>" class="hint"><?= esc($a['last_login_at'] ? fmt_ago($a['last_login_at']) : t('ни разу')) ?></td>
         <td class="text-right">
           <div class="row gap-4">
           <?php if ($a['status'] === 'pending'): ?>

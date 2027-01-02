@@ -377,6 +377,35 @@ try {
     ok(($staff[0]['job'] ?? '') === 'owner'
         && count(array_filter($staff, static fn(array $g): bool => (int)$g['user_id'] === (int)$staff[0]['user_id'] && $g['place'] === 'system:0')) === 1,
         'первым — владелец, и одной строкой');
+    /* v5.56.2: человек — одна строка, сколько бы ролей у него ни было, и
+       считаются люди, а не выдачи. */
+    [$second] = Client::create(['name' => 'Вторые ' . $stamp, 'slug' => 'ladder-n2-' . $stamp,
+        'base_url' => "https://ladder-n2-$stamp.example", 'redirect_uris' => ["https://ladder-n2-$stamp.example/cb"],
+        'post_logout_uris' => ["https://ladder-n2-$stamp.example/"], 'backchannel_uri' => null,
+        'is_trusted' => 1, 'access_policy' => 'open']);
+    $clients[] = (int)$second;
+    $cadm = (int)Role::clientAdmin()['id'];
+    $before = Role::usersCount($cadm);
+    Role::assignScoped($buyer, $cadm, Scope::client($n), $admin);
+    Role::assignScoped($buyer, $cadm, Scope::client((int)$second), $admin);
+    ok(Role::usersCount($cadm) === $before + 1, 'роль в двух порталах у одного человека — один человек', $before . ' → ' . Role::usersCount($cadm));
+    $login('admin', $JAR);
+    [, $page] = http('GET', SSO . '/admin/roles/people');
+    ok(substr_count($page, "/admin/users/$buyer/roles") === 1 && str_contains($page, 'Слова ' . $stamp) && str_contains($page, 'Вторые ' . $stamp),
+        'в «Кто с ролями» человек — одной строкой, со всеми местами', (string)substr_count($page, "/admin/users/$buyer/roles"));
+    Role::revokeScoped($buyer, $cadm, Scope::client($n));
+    Role::revokeScoped($buyer, $cadm, Scope::client((int)$second));
+    /* Портал переименовал роль: заведённая идёт следом, правленная руками — нет. */
+    $store = new ReflectionMethod(\App\Core\PortalManifest::class, 'storeRoles');
+    $store->invoke(null, $n, [['slug' => 'admin_tester', 'title' => 'Только чтение'], ['slug' => 'auditor', 'title' => 'Проверяющий']]);
+    DB::run('UPDATE {roles} SET name = ? WHERE id = ?', ['Только чтение', $words['admin_tester']]);
+    DB::run('UPDATE {roles} SET name = ? WHERE id = ?', ['Наш аудитор', $words['auditor']]);
+    $store->invoke(null, $n, [['slug' => 'admin_tester', 'title' => 'Тестер'], ['slug' => 'auditor', 'title' => 'Аудитор']]);
+    ok((string)Role::find($words['admin_tester'])['name'] === 'Тестер', 'новое название портала доходит до заведённой роли');
+    ok((string)Role::find($words['auditor'])['name'] === 'Наш аудитор', 'а названная руками остаётся как есть');
+    DB::run('UPDATE {roles} SET name = ? WHERE id = ?', ['Администратор (только чтение)', $words['admin_tester']]);
+    (require __DIR__ . '/../migrations/040_role_titles.php')();
+    ok((string)Role::find($words['admin_tester'])['name'] === 'Тестер', 'миграция 040 поправляет оставшееся прежнее название');
     ok($of($vasya) !== [] && array_filter($staff, static fn(array $g): bool => $g['job'] === 'member') === [], 'участников в списке нет');
     $login('admin', $JAR);
     [$st, $page] = http('GET', SSO . '/admin/roles/people?job=tester');

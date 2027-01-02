@@ -563,10 +563,7 @@ final class ClientsController extends AdminBase
                давала два места для одного действия. */
             /* Сколько человек с каждой ролью — одним запросом на страницу, а не
                по запросу на строку: строк бывает три, а бывает тридцать. */
-            'roleGrantCount' => array_column(\App\Core\DB::all(
-                'SELECT ur.role_id, COUNT(*) AS n FROM {user_roles} ur
-                   JOIN {roles} r ON r.id = ur.role_id
-                  WHERE r.client_id = ? GROUP BY ur.role_id', [$cid]), 'n', 'role_id'),
+            'roleGrantCount' => \App\Models\Role::usersCounts(),
             /* Ступени, на которые можно поставить слово портала: не выше
                потолка этажа (v5.9). */
             /* Менять ступень — право roles.write: без него список только

@@ -1826,6 +1826,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
 .s2 { fill: var(--series-2); background: var(--series-2); }
 .s3 { fill: var(--series-3); background: var(--series-3); }
 .s4 { fill: var(--series-4); background: var(--series-4); }
+.s5 { fill: var(--series-5); background: var(--series-5); }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-13); color: var(--text-2); }
 .chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .chart-bars { position: relative; margin-top: 12px; }
@@ -2639,7 +2640,9 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
 /* v5.40: на телефоне плашка доступа — в шапке карточки человека, справа от
    имени: отдельной строкой «Доступ … открыт» карточка выходила в пять этажей. */
 @media (max-width: 640px) {
-  .table-people.table-cards tr { grid-template-columns: auto 1fr auto; }
+  /* minmax(0, …) и max-content: «1fr» не сжимается уже самого длинного адреса,
+     и плашка «ждёт почту» ложилась поверх почты (v5.56.2). */
+  .table-people.table-cards tr { grid-template-columns: auto minmax(0, 1fr) max-content; }
   .table-people.table-cards td.cell-status { grid-column: 3; grid-row: 1; padding: 0; }
   .table-people.table-cards td.cell-status::before { content: none; }
   /* v5.41: в журнале организации так же — время справа от события. */
@@ -2647,6 +2650,18 @@ input:focus-visible + .perm-box { box-shadow: var(--focus); }
   .table-log.table-cards td.cell-primary { grid-column: 1; grid-row: 1; }
   .table-log.table-cards td.cell-status { grid-column: 2; grid-row: 1; padding: 0; align-self: start; }
   .table-log.table-cards td.cell-status::before { content: none; }
+}
+/* v5.56.2: роли человека — название и места одной строкой; выдача роли на
+   телефоне — списками в ширину экрана: рядом они обрезали «— выберите роль». */
+.role-line { display: flex; gap: 12px; padding: 3px 0; }
+.role-name { flex: 0 0 190px; }
+.role-places { color: var(--text-2); min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .role-line { display: block; padding: 4px 0; }
+  .role-name { font-weight: 500; }
+  .role-places { display: block; font-size: var(--fs-13); }
+  .grant-role > .field { flex: 1 1 100%; }
+  .grant-role .select { width: 100%; }
 }
 /* v5.41: роль в организации — рядом с полем, по своей ширине. */
 .grant-row .select { flex: 0 1 220px; width: auto; }

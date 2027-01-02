@@ -305,6 +305,9 @@ return [
     'Срок, дней' => 'Lifetime, days',
     'Первый вход' => 'First sign-in',
     'Последний' => 'Last',
+    'Роли и где действуют' => 'Roles and where they apply',
+    'выдал :who · :when' => 'granted by :who · :when',
+    'выдана :when' => 'granted :when',
     'Последний вход' => 'Last sign-in',
     'С даты' => 'From date',
     'По дату' => 'To date',
@@ -751,8 +754,6 @@ return [
     'все расширения на месте' => 'all extensions present',
     'без sodium (шифрование через openssl)' => 'without sodium (encryption via openssl)',
     'нет расширений: :list' => 'missing extensions: :list',
-    'каталог /install ещё на сервере — удалите его'
-        => 'the /install directory is still on the server — remove it',
     'display_errors включён' => 'display_errors is on',
     'запрос пришёл без HTTPS' => 'the request arrived without HTTPS',
     'транспорт: файл-лог (разработка)' => 'transport: file log (development)',

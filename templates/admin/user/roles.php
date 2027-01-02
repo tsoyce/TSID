@@ -88,7 +88,7 @@ $gone = 0;
 ?>
 <div class="bento-card mt-16">
   <div class="bc-title"><?= esc(t('Выдать роль')) ?></div>
-  <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles" class="row">
+  <form method="post" action="/admin/users/<?= (int)$u['id'] ?>/roles" class="row grant-role">
     <?= csrf_field() ?><input type="hidden" name="action" value="assign">
     <div class="field">
       <label for="f-grant-where"><?= esc(t('Где')) ?></label>
