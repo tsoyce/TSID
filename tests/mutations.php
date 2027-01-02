@@ -1506,6 +1506,20 @@ $mutations = [
         'check' => 'tests/portal_cover.php',
     ],
     [
+        'why'   => '«admin» портала на двадцатке снова достаётся каждому (v5.56.1)',
+        'file'  => 'app/Core/Ladder.php',
+        'from'  => "            if (\$l <= 20 && RoleCatalog::levelForIncoming((string)\$w) > 20) continue;\n",
+        'to'    => "",
+        'check' => 'tests/ladder.php',
+    ],
+    [
+        'why'   => 'миграция снова оставляет администратора портала на двадцатке (v5.56.1)',
+        'file'  => 'migrations/039_nine_roles.php',
+        'from'  => "        \$level = RoleCatalog::levelForIncoming((string)\$r['slug']);",
+        'to'    => "        \$level = RoleCatalog::named((string)\$r['slug']) !== null ? RoleCatalog::NAMED_LEVEL : 20;",
+        'check' => 'tests/ladder.php',
+    ],
+    [
         'why'   => 'форма на главной снова не слушает шрифты и скругления из оформления',
         'file'  => 'templates/layouts/guest.php',
         'from'  => "<?= App\\Core\\Bridge::themeStyle(null) ?>\n",
@@ -4233,8 +4247,8 @@ $mutations = [
     [
         'why'   => 'миграция больше не поднимает тестера с двадцатки',
         'file'  => 'migrations/039_nine_roles.php',
-        'from'  => "['tester', 'auditor', 'support']",
-        'to'    => "['auditor', 'support']",
+        'from'  => "        \$level = RoleCatalog::levelForIncoming((string)\$r['slug']);",
+        'to'    => "        \$level = RoleCatalog::named((string)\$r['slug']) !== null ? 20 : RoleCatalog::levelForIncoming((string)\$r['slug']);",
         'check' => 'tests/ladder.php',
     ],
     [

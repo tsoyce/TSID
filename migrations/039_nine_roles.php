@@ -11,6 +11,9 @@ declare(strict_types=1);
  *    «admin_tester», имя было незнакомым и вставало на 20 — вровень с обычным
  *    человеком. Поднимается только умолчательная двадцатка.
  *
+ * 3. То же — у имён, которые справочник знает: «admin», «editor», «moderator»
+ *    порталов, подключённых до v4.61, так и остались на 20 (v5.56.1).
+ *
  * Права ролей не трогаются. Идемпотентен: повторный запуск ничего не находит.
  */
 
@@ -29,8 +32,7 @@ return static function (): void {
     }
     if (!DB::columnExists('roles', 'access_level')) return;
     foreach (DB::all('SELECT id, slug FROM {roles} WHERE client_id IS NOT NULL AND access_level = 20') as $r) {
-        if (in_array(RoleCatalog::named((string)$r['slug']), ['tester', 'auditor', 'support'], true)) {
-            DB::run('UPDATE {roles} SET access_level = ? WHERE id = ?', [RoleCatalog::NAMED_LEVEL, (int)$r['id']]);
-        }
+        $level = RoleCatalog::levelForIncoming((string)$r['slug']);
+        if ($level > 20) DB::run('UPDATE {roles} SET access_level = ? WHERE id = ?', [$level, (int)$r['id']]);
     }
 };

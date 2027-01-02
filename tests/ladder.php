@@ -312,6 +312,11 @@ try {
     ok(Ladder::words(['admin' => 70, 'admin_tester' => 20, 'user' => 20], 20, []) === ['user'],
         'тестер на двадцатке не достаётся обычному человеку');
     ok(Ladder::words($v, 50, [], ['auditor']) === ['user'], 'аудитор SSO тестером не становится');
+    /* v5.56.1: портал подключали до v4.61, и его «admin» остался на двадцатке — первым в списке. */
+    ok(Ladder::words(['moderator' => 55, 'admin' => 20, 'user' => 20], 20, []) === ['user'],
+        '«admin» на ступени обычного человека не достаётся каждому', json_encode(Ladder::words(['moderator' => 55, 'admin' => 20, 'user' => 20], 20, [])));
+    ok(Ladder::words(['admin' => 20, 'user' => 20], 20, ['admin']) === ['admin'], 'а выданный прямо — остаётся');
+    ok(Ladder::words(['admin' => 60, 'user' => 20], 60, []) === ['admin'], 'ступень, выбранная владельцем, работает как раньше');
     ok(Ladder::words($v, 50, [], ['support']) === ['user'], 'поддержка — тоже');
     ok(Ladder::words($v, 50, ['admin_tester']) === ['admin_tester'], 'кому тестера выдали, тот тестер');
     ok(Ladder::words($v + ['auditor' => 50], 50, [], ['auditor']) === ['auditor'], 'аудитор SSO — аудитор и на портале');
@@ -333,12 +338,13 @@ try {
     $n = (int)$n;
     $clients[] = $n;
     $words = [];
-    foreach (['global_admin' => 70, 'admin' => 70, 'admin_tester' => 20, 'auditor' => 50, 'user' => 20] as $slug => $lv) {
+    foreach (['global_admin' => 70, 'admin' => 20, 'admin_tester' => 20, 'auditor' => 50, 'user' => 20] as $slug => $lv) {
         $words[$slug] = Role::create($n, $slug, $slug);
         Role::setLevel($words[$slug], $lv);
     }
     (require __DIR__ . '/../migrations/039_nine_roles.php')();
     ok((int)Role::find($words['admin_tester'])['access_level'] === 50, 'миграция поднимает тестера с двадцатки на 50');
+    ok((int)Role::find($words['admin'])['access_level'] === 70, 'и администратора, застрявшего на двадцатке, — на 70');
     ok((int)Role::find($words['user'])['access_level'] === 20, 'а участника — нет');
     ok(User::rolesClaim($buyer, $n) === ['user'], 'обычный человек — user', json_encode(User::rolesClaim($buyer, $n)));
     ok(User::rolesClaim($auditor, $n) === ['auditor'], 'аудитор SSO — auditor', json_encode(User::rolesClaim($auditor, $n)));

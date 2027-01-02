@@ -243,6 +243,10 @@ final class Ladder
         $mine = false;
         foreach ($vocab as $w => $l) {
             if ($l > $level) continue;
+            /* v5.56.1: «admin», «editor» или «moderator» на ступени обычного человека —
+               не выбор, а след установки до v4.61, где чужое имя вставало на 20.
+               По числу такое слово досталось бы каждому; прямо выданное остаётся. */
+            if ($l <= 20 && RoleCatalog::levelForIncoming((string)$w) > 20) continue;
             $named = RoleCatalog::named((string)$w);
             $own = $named !== null && in_array($named, $held, true);
             if ($named !== null && !$own && !($named === 'chief' && !self::hasPlainAdmin($vocab, $l))) continue;
