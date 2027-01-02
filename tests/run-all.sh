@@ -168,6 +168,7 @@ step "Защита: почта, адреса, активность; вход о�
 # входа, адрес возврата отдаётся странице портала. Живой случай 24.09.
 step "Вход окном на странице портала" php $PHP_FLAGS tests/frame.php
 step "Обложка портала на витрине" php $PHP_FLAGS tests/portal_cover.php
+step "Сторож порталов: упал сайт — письмо" php $PHP_FLAGS tests/portal_watch.php
 step "Оформление сайта: главная и весь сайт" php $PHP_FLAGS tests/site_look.php
 step "Шрифты Google и готовые схемы" php $PHP_FLAGS tests/fonts_presets.php
 step "Конструктор оформления и свои схемы" php $PHP_FLAGS tests/look_builder.php

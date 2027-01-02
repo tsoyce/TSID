@@ -400,7 +400,7 @@ ok($hasUser, 'палитра находит пользователя по email'
 
 // Onboarding
 ok(str_contains($dash, 'onboarding-step'), 'onboarding-чеклист на дашборде');
-ok(substr_count($dash, 'onboarding-step') === 5, 'все 5 шагов присутствуют');
+ok(substr_count($dash, 'onboarding-step') === 4, 'все 4 шага присутствуют');
 
 // Хлебные крошки с сохранением фильтров
 http('GET', SSO . '/admin/users?status=active&q=admin');

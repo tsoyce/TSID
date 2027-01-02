@@ -1842,6 +1842,27 @@ $mutations = [
         'check' => 'tests/ui_fixes.php',
     ],
     [
+        'why'   => 'сторож пишет о портале с первой же неудачи (v5.60)',
+        'file'  => 'app/Core/PortalWatch.php',
+        'from'  => 'public const FAILS = 2;',
+        'to'    => 'public const FAILS = 1;',
+        'check' => 'tests/portal_watch.php',
+    ],
+    [
+        'why'   => 'сторож пишет о поломке каждые пять минут (v5.60)',
+        'file'  => 'app/Core/PortalWatch.php',
+        'from'  => "if (!\$s['down'] && \$s['fails'] >= self::FAILS) {",
+        'to'    => "if (\$s['fails'] >= self::FAILS) {",
+        'check' => 'tests/portal_watch.php',
+    ],
+    [
+        'why'   => 'сеть самого SSO пропала — сторож винит все порталы (v5.60)',
+        'file'  => 'app/Core/PortalWatch.php',
+        'from'  => "=== [] && count(\$seen) > 1) {",
+        'to'    => "=== [] && count(\$seen) > 99) {",
+        'check' => 'tests/portal_watch.php',
+    ],
+    [
         'why'   => 'забытый токен снова «активен» (v5.59)',
         'file'  => 'templates/admin/tools.php',
         'from'  => '<?php elseif ($idle($t)):',

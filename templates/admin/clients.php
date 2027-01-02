@@ -38,7 +38,9 @@
         <h3 class="list-card-name"><a href="/admin/clients/<?= (int)$c['id'] ?>"><?= esc($c['name']) ?></a></h3>
         <div class="hint list-card-sub"><?= esc(host_label((string)$c['base_url'])) ?><?= !empty($c['org_name']) ? ' · ' . esc($c['org_name']) : '' ?></div>
       </div>
-      <?php if (!$c['is_active']): ?><span class="badge badge-muted"><?= esc(t('выключен')) ?></span><?php endif; ?>
+      <?php $fell = $c['is_active'] ? App\Core\PortalWatch::down((int)$c['id']) : null; ?>
+      <?php if (!$c['is_active']): ?><span class="badge badge-muted"><?= esc(t('выключен')) ?></span>
+      <?php elseif ($fell !== null): ?><span class="badge badge-danger" title="<?= esc($fell['why']) ?>"><?= esc(t('не открывается')) ?></span><?php endif; ?>
     </div>
     <?php if ($tags !== []): ?>
     <div class="list-card-chips">
