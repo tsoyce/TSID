@@ -199,7 +199,7 @@ final class PortalCover
         $res = self::get($q, 'application/json', self::MAX_PAGE, $apiHost, false, 30);
         $j = json_decode($res['body'], true);
         /* statusCode — чем ответил сам портал; у отказа сервиса (лимит) это не портал. */
-        self::$shotCode = is_array($j) && ($j['status'] ?? '') === 'success' ? (int)($j['statusCode'] ?? 0) : 0;
+        self::$shotCode = is_array($j) && ($j['status'] ?? '') === 'success' ? (int)($j['statusCode'] ?? $j['data']['statusCode'] ?? 0) : 0;
         if (self::$shotCode >= 400) return t('Вместо главной портал отдаёт ошибку :code.', ['code' => self::$shotCode]);
         $img = is_array($j) ? (string)($j['data']['screenshot']['url'] ?? '') : '';
         if ($img === '') {
