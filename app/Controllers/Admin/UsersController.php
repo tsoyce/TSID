@@ -66,6 +66,13 @@ final class UsersController extends AdminBase
         }
         if ($flag === '2fa') $where[] = 'u.totp_enabled_at IS NOT NULL';
         if ($flag === 'no_email') $where[] = 'u.email_verified_at IS NULL';
+        /* v5.57: похожие на ботов в список сами не попадают — семьдесят из
+           восьмидесяти строк были ими, и живых людей приходилось искать. Любой
+           поиск или фильтр ищет среди всех: спрятанное не должно теряться. */
+        $bots = Auth::isAdmin() ? \App\Core\BotSignal::suspectCount() : 0;
+        $plain = $q === '' && $status === '' && $clientF === 0 && $roleF === 0 && $flag === '';
+        $botsHidden = $bots > 0 && $plain && ($_GET['bots'] ?? '') !== 'show';
+        if ($botsHidden) $where[] = 'NOT ' . \App\Core\BotSignal::suspectWhere('u');
 
         $whereSql = implode(' AND ', $where);
         $total = (int)DB::val("SELECT COUNT(*) FROM {users} u WHERE $whereSql", $params);
@@ -105,7 +112,8 @@ final class UsersController extends AdminBase
             'roles' => Role::all(),
             'filters' => compact('q', 'status', 'clientF', 'roleF', 'flag'),
             /* v4.95: боты разбираются своей страницей — отсюда к ней одна строка. */
-            'bots' => Auth::isAdmin() && Auth::can('users.delete') ? \App\Core\BotSignal::suspectCount() : 0,
+            'bots' => $plain ? $bots : 0,
+            'botsHidden' => $botsHidden,
         ]);
     }
 
@@ -123,8 +131,7 @@ final class UsersController extends AdminBase
     {
         $id = (int)$user['id'];
         return [
-            'access' => count($this->inScope(Access::forUser($id))),
-            'roles' => count($this->scopedGrants($id)),
+            'roles' => count($this->inScope(Access::forUser($id))),
             'sessions' => $this->permittedClientIds() === null ? count(SessionModel::activeForUser($id)) : 0,
         ];
     }
@@ -181,27 +188,26 @@ final class UsersController extends AdminBase
         ]);
     }
 
+    /** Доступ и роли — одна страница (v5.57); прежний адрес ведёт на неё. */
     public function accessSection(string $id): never
     {
         $user = $this->person($id);
-        $scope = $this->permittedClientIds();
-        $access = $this->inScope(Access::forUser((int)$user['id']));
-        /* v5.42: в «Выдать доступ» — только порталы, куда доступа ещё нет:
-           список предлагал и тот, что уже стоит строкой выше. */
-        $has = array_map(static fn(array $a): int => (int)$a['client_id'], $access);
-        $this->personPage($user, 'access', [
-            'access' => $access,
-            'clients' => array_values(array_filter(Client::all(), static fn(array $c): bool
-                => !in_array((int)$c['id'], $has, true)
-                && ($scope === null || in_array((int)$c['id'], $scope, true)))),
-        ]);
+        redirect('/admin/users/' . (int)$user['id'] . '/roles');
     }
 
     public function rolesSection(string $id): never
     {
         $user = $this->person($id);
+        $scope = $this->permittedClientIds();
+        $access = $this->inScope(Access::forUser((int)$user['id']));
+        /* v5.42: в «Открыть доступ» — только порталы, куда доступа ещё нет:
+           список предлагал и тот, что уже стоит строкой выше. */
+        $has = array_map(static fn(array $a): int => (int)$a['client_id'], $access);
         $this->personPage($user, 'roles', [
-            'roles' => Role::ofUser((int)$user['id']),
+            'access' => $access,
+            'clients' => array_values(array_filter(Client::all(), static fn(array $c): bool
+                => !in_array((int)$c['id'], $has, true)
+                && ($scope === null || in_array((int)$c['id'], $scope, true)))),
             /* v5.22: где выдающий может что-то выдать и что именно — одна форма
                «где + роль» вместо системных ролей здесь и остального по разделам. */
             'places' => \App\Core\Grant::places(),

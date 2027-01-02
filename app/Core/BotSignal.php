@@ -239,11 +239,19 @@ final class BotSignal
      */
     public static function suspectCount(): int
     {
-        return (int)DB::val(
-            "SELECT COUNT(*) FROM {users} u JOIN {audit_log} a ON a.on_user_id = u.id AND a.event = 'register'
-             WHERE u.status IN ('pending', 'active') AND u.email_verified_at IS NULL
-               AND NOT EXISTS (SELECT 1 FROM {user_client_access} x WHERE x.user_id = u.id)"
-        );
+        return (int)DB::val('SELECT COUNT(*) FROM {users} u WHERE ' . self::suspectWhere());
+    }
+
+    /**
+     * Тот же отбор условием — для списка людей, который прячет их (v5.57).
+     * Одно место на счёт и на список: иначе «спрятано 70» разошлось бы с тем,
+     * сколько строк пропало.
+     */
+    public static function suspectWhere(string $u = 'u'): string
+    {
+        return "($u.status IN ('pending', 'active') AND $u.email_verified_at IS NULL
+            AND EXISTS (SELECT 1 FROM {audit_log} bl WHERE bl.on_user_id = $u.id AND bl.event = 'register')
+            AND NOT EXISTS (SELECT 1 FROM {user_client_access} bx WHERE bx.user_id = $u.id))";
     }
 
     /** Сколько регистраций отклонено за сутки — видно, что фильтр работает. */

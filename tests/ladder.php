@@ -542,7 +542,7 @@ try {
         && str_contains($wCard, 'value="client:' . $a . '"'), 'в карточке выбор места: система, организации, порталы', "код $st");
     ok((bool)preg_match('~<option value="' . $editorId . '" data-for="[^"]*client:' . $a . '[^"]*"~', $wCard),
         'роль портала знает, где она есть');
-    ok(!preg_match('~<option value="' . (int)$adminRole['id'] . '"~', $wCard), 'роли своей ступени в списке нет');
+    ok(!preg_match('~<option value="' . (int)$adminRole['id'] . '" data-for~', $wCard), 'роли своей ступени в списке нет');
     $scopeOf = static fn(int $uid, int $rid): array => DB::all(
         'SELECT scope_type, scope_id FROM {user_roles} WHERE user_id = ? AND role_id = ?', [$uid, $rid]);
     $wCsrf = csrfOf($wCard);

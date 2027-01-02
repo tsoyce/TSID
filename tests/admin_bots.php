@@ -172,6 +172,13 @@ try {
         'галочки, «выбрать всех», «удалить и закрыть их подсети»');
     [, $list] = http('GET', SSO . '/admin/users');
     ok(str_contains($list, 'href="/admin/users/bots"'), 'со списка людей — строка к ботам');
+    /* v5.57: сами они в список не попадают, но поиском и ссылкой находятся. */
+    ok(!str_contains($list, "href=\"/admin/users/$a\"") && str_contains($list, 'href="/admin/users?bots=show"'), 'похожих на ботов в списке людей нет');
+    [, $all] = http('GET', SSO . '/admin/users?bots=show');
+    ok(str_contains($all, "href=\"/admin/users/$a\""), '«Показать» возвращает их на место');
+    $aMail = (string)DB::val('SELECT email FROM {users} WHERE id = ?', [$a]);
+    [, $one] = http('GET', SSO . '/admin/users?q=' . rawurlencode($aMail));
+    ok(str_contains($one, "href=\"/admin/users/$a\""), 'и поиск находит спрятанного');
 
     http('POST', SSO . '/admin/users/bots', ['_csrf' => csrfOf($page), 'ids' => [$a, $b, $c, $d, $f, $g], 'block' => '1']);
     $left = static fn(int $id): bool => DB::val('SELECT id FROM {users} WHERE id = ?', [$id]) !== null;

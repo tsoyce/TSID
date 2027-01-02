@@ -38,8 +38,9 @@
 <?php if (($bots ?? 0) > 0): ?>
 <div class="knock-line hint mb-12">
   <?= icon('shield', 16, 'icon-muted') ?>
-  <span><?= esc(t('Похоже на ботов: :n — завели аккаунт, не подтвердили почту и ни разу не пришли в портал.', ['n' => $bots])) ?>
-    <a href="/admin/users/bots"><?= esc(t('Разобрать')) ?></a></span>
+  <span><?= esc($botsHidden ? t('Ещё :n похожи на ботов, в списке их нет: почту не подтвердили и ни в один портал не пришли.', ['n' => $bots])
+      : t('Вместе с похожими на ботов, их :n: почту не подтвердили и ни в один портал не пришли.', ['n' => $bots])) ?>
+    <a href="/admin/users<?= $botsHidden ? '?bots=show' : '' ?>"><?= esc($botsHidden ? t('Показать') : t('Спрятать')) ?></a><?php if (App\Core\Auth::can('users.delete')): ?> · <a href="/admin/users/bots"><?= esc(t('Разобрать')) ?></a><?php endif; ?></span>
 </div>
 <?php endif; ?>
 
